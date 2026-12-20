@@ -1,0 +1,970 @@
+"""Core deterministic physics oracle engine for discovery-1913-rlvr.
+
+Implements:
+- Structured output extraction (`CURRENT_ASSUMPTION:` and `EQUATION:`)
+- Strict Python AST allowlist + restricted `sympy.sympify` parsing gate
+- Exact rational `[M, L, T]` SI dimensional exponent propagation (decoupled from lambdify)
+- Scale-invariant held-out extrapolation scoring (`1 / (1 + scale * rmsre)`)
+- Occam's razor AST parsimony penalty
+- Exact deterministic Zhang-Shasha AST tree edit distance from the 1913 classical prior
+- Mandatory experimental controls: `symbol_swap`, `random_reward`, `parsimony_weight`
+- Automated post-1913 leakage scanner
+"""
+
+from __future__ import annotations
+
+import ast
+from dataclasses import dataclass, field
+from fractions import Fraction
+import hashlib
+import math
+import random
+import re
+from typing import Any, Mapping, Sequence
+
+import numpy as np
+import sympy
+
+# Exact rational [Mass, Length, Time] dimensional exponents.
+Dim = tuple[Fraction, Fraction, Fraction]
+DIMLESS: Dim = (Fraction(0), Fraction(0), Fraction(0))
+_DIM_ANY = object()  # Additive identity (exact 0) matches any physical dimension.
+
+# Guardrail 1: Banned post-1913 names and concepts (case-insensitive check).
+BANNED_POST_1913_TERMS: tuple[str, ...] = (
+    "einstein",
+    "general relativity",
+    "special relativity",
+    "spacetime",
+    "space-time",
+    "schwarzschild",
+    "hubble",
+    "de broglie",
+    "schrödinger",
+    "schrodinger",
+    "heisenberg",
+    "dirac",
+    "quantum mechanics",
+    "wave-particle duality",
+    "expanding universe",
+    "matter waves",
+    "matter wave",
+    "big bang",
+    "redshift",
+    "uncertainty principle",
+    "wavefunction",
+    "wave function",
+    "photon",
+)
+
+ALLOWED_FUNCTIONS: dict[str, Any] = {
+    "sqrt": sympy.sqrt,
+    "Abs": sympy.Abs,
+    "abs": sympy.Abs,
+    "sin": sympy.sin,
+    "cos": sympy.cos,
+    "tan": sympy.tan,
+    "exp": sympy.exp,
+    "log": sympy.log,
+}
+
+_TRANSCENDENTAL_FUNCS = (sympy.sin, sympy.cos, sympy.tan, sympy.exp, sympy.log)
+
+_ASSUMPTION_RE = re.compile(r"(?mi)^\s*CURRENT_ASSUMPTION\s*:\s*(.*?)\s*$")
+_EQUATION_RE = re.compile(r"(?mi)^\s*EQUATION\s*:\s*(.*?)\s*$")
+
+MAX_EQUATION_CHARS = 600
+MAX_AST_NODES_RAW = 250
+MAX_LITERAL_EXPONENT = 50.0
+REL_ERR_CLIP = 1e9
+NON_CONSTANT_REWARD_FLOOR = 0.02
+CONSTANT_REWARD_FLOOR = 0.0
+SYNTAX_FAIL_REWARD = -1.0
+DIM_BONUS = 0.20
+NON_CONSTANT_BONUS = 0.05
+DEFAULT_ERROR_SCALE = 5.0
+DEFAULT_BASELINE_NODES = 10
+DEFAULT_PARSIMONY_WEIGHT = 0.02
+SOLVED_RMSRE_THRESHOLD = 1e-3
+
+
+def dim(m: int | Fraction = 0, l: int | Fraction = 0, t: int | Fraction = 0) -> Dim:
+    """Construct an exact rational [M, L, T] dimensional vector."""
+    return (Fraction(m), Fraction(l), Fraction(t))
+
+
+def append_unit_covariant_rows(
+    extrap_data: Mapping[str, np.ndarray],
+    extrap_target: np.ndarray,
+    symbol_dims: Mapping[str, Dim],
+    target_dim: Dim,
+    unit_scales: Sequence[tuple[float, float, float]] = (
+        (1.0, 1.0, 0.1),
+        (2.0, 10.0, 5.0),
+        (5.0, 0.1, 0.2),
+    ),
+) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    """Append coherently unit-rescaled copies of held-out rows to enforce dimensional covariance.
+
+    Every physically valid symbolic law is invariant under rescaling the base units
+    `(alpha_M, alpha_L, alpha_T)`, whereas hardcoded numeric constants (e.g. `70.0 * d`
+    or `1.399e-26 * M / (a * (1 - e**2))`) violate covariance and fail extrapolation.
+    """
+    n = len(extrap_target)
+    if n == 0:
+        raise ValueError("extrap_target must be non-empty")
+
+    def _factor(d: Dim, alpha_m: float, alpha_l: float, alpha_t: float) -> float:
+        return (
+            (alpha_m ** float(d[0]))
+            * (alpha_l ** float(d[1]))
+            * (alpha_t ** float(d[2]))
+        )
+
+    out_data: dict[str, list[np.ndarray]] = {
+        k: [np.asarray(v, dtype=np.float64)] for k, v in extrap_data.items()
+    }
+    out_target: list[np.ndarray] = [np.asarray(extrap_target, dtype=np.float64)]
+
+    for idx, (am, al, at) in enumerate(unit_scales):
+        row_idx = idx % n
+        for k, d in symbol_dims.items():
+            base_val = float(extrap_data[k][row_idx])
+            out_data[k].append(np.array([base_val * _factor(d, am, al, at)], dtype=np.float64))
+        base_y = float(extrap_target[row_idx])
+        out_target.append(np.array([base_y * _factor(target_dim, am, al, at)], dtype=np.float64))
+
+    merged_data = {k: np.concatenate(parts) for k, parts in out_data.items()}
+    merged_target = np.concatenate(out_target)
+    return merged_data, merged_target
+
+
+def find_banned_terms(text: str) -> list[str]:
+    """Return any banned post-1913 terms found in `text` (case-insensitive)."""
+    lowered = text.lower()
+    found: list[str] = []
+    for term in BANNED_POST_1913_TERMS:
+        if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", lowered):
+            found.append(term)
+    return found
+
+
+def extract_structured_fields(text: str) -> tuple[str | None, str | None]:
+    """Extract the last `CURRENT_ASSUMPTION:` and `EQUATION:` lines from a completion."""
+    if not isinstance(text, str):
+        return None, None
+    assumption_matches = _ASSUMPTION_RE.findall(text)
+    equation_matches = _EQUATION_RE.findall(text)
+    assumption = assumption_matches[-1].strip() if assumption_matches else None
+    if assumption == "":
+        assumption = None
+    equation = equation_matches[-1].strip() if equation_matches else None
+    if equation == "":
+        equation = None
+    return assumption, equation
+
+
+def _strip_optional_lhs(
+    equation_str: str, accepted_lhs_names: set[str]
+) -> tuple[str | None, str | None]:
+    """Strip optional `<target_lhs> =` prefix if LHS matches an active target symbol."""
+    cleaned = equation_str.strip()
+    if (
+        len(cleaned) >= 2
+        and cleaned.startswith("`")
+        and cleaned.endswith("`")
+        and "`" not in cleaned[1:-1]
+    ):
+        cleaned = cleaned[1:-1].strip()
+    if not cleaned:
+        return None, "empty_equation"
+
+    for bad_op in ("==", "!=", "<=", ">=", ":="):
+        if bad_op in cleaned:
+            return None, f"disallowed_operator:{bad_op}"
+
+    if "=" in cleaned:
+        parts = cleaned.split("=")
+        if len(parts) != 2:
+            return None, "multiple_equals"
+        lhs, rhs = parts[0].strip(), parts[1].strip()
+        if lhs not in accepted_lhs_names:
+            return None, f"unexpected_lhs:{lhs}"
+        cleaned = rhs
+
+    if not cleaned:
+        return None, "empty_rhs"
+    return cleaned, None
+
+
+def _safe_const_eval(node: ast.AST) -> float | None:
+    """Safely evaluate a purely constant arithmetic subtree, returning None if non-constant.
+
+    Raises OverflowError / ValueError if constant evaluation exceeds safe bounds.
+    """
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        val = float(node.value)
+        if not math.isfinite(val) or abs(val) > 1e100:
+            raise OverflowError("constant_out_of_bounds")
+        return val
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        inner = _safe_const_eval(node.operand)
+        if inner is None:
+            return None
+        return inner if isinstance(node.op, ast.UAdd) else -inner
+    if isinstance(node, ast.BinOp):
+        left = _safe_const_eval(node.left)
+        right = _safe_const_eval(node.right)
+        if left is None or right is None:
+            return None
+        if isinstance(node.op, ast.Add):
+            res = left + right
+        elif isinstance(node.op, ast.Sub):
+            res = left - right
+        elif isinstance(node.op, ast.Mult):
+            res = left * right
+        elif isinstance(node.op, ast.Div):
+            if right == 0.0:
+                raise ValueError("const_div_by_zero")
+            res = left / right
+        elif isinstance(node.op, ast.Pow):
+            if abs(right) > MAX_LITERAL_EXPONENT:
+                raise OverflowError("const_exponent_too_large")
+            if left == 0.0 and right < 0.0:
+                raise ValueError("const_zero_neg_pow")
+            if left < 0.0 and not right.is_integer():
+                raise ValueError("const_complex_pow")
+            if abs(left) > 1.0 and abs(right) * math.log10(abs(left)) > 100.0:
+                raise OverflowError("const_pow_overflow")
+            res = left ** right
+        else:
+            return None
+        if not math.isfinite(res) or abs(res) > 1e100:
+            raise OverflowError("const_result_out_of_bounds")
+        return float(res)
+    return None
+
+
+def _validate_python_ast(
+    tree: ast.AST, allowed_value_names: set[str]
+) -> str | None:
+    """Strictly validate a Python expression AST before passing to sympy.sympify."""
+    node_count = 0
+
+    def _visit(node: ast.AST, in_exponent: bool) -> str | None:
+        nonlocal node_count
+        node_count += 1
+        if node_count > MAX_AST_NODES_RAW:
+            return "ast_too_large"
+
+        if isinstance(node, ast.Expression):
+            return _visit(node.body, in_exponent)
+
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+                return "disallowed_constant_type"
+            val = float(node.value)
+            if not math.isfinite(val) or abs(val) > 1e300:
+                return "non_finite_or_overflow_constant"
+            return None
+
+        if isinstance(node, ast.Name):
+            if node.id.startswith("_"):
+                return f"disallowed_private_name:{node.id}"
+            if node.id not in allowed_value_names:
+                return f"unknown_or_disallowed_symbol:{node.id}"
+            return None
+
+        if isinstance(node, ast.UnaryOp):
+            if not isinstance(node.op, (ast.UAdd, ast.USub)):
+                return f"disallowed_unary_op:{type(node.op).__name__}"
+            return _visit(node.operand, in_exponent)
+
+        if isinstance(node, ast.BinOp):
+            if not isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
+                return f"disallowed_binary_op:{type(node.op).__name__}"
+            if isinstance(node.op, ast.Pow):
+                if in_exponent:
+                    return "nested_power_tower_disallowed"
+                try:
+                    exp_const = _safe_const_eval(node.right)
+                except (OverflowError, ValueError) as exc:
+                    return f"unsafe_exponent:{exc}"
+                if exp_const is not None and abs(exp_const) > MAX_LITERAL_EXPONENT:
+                    return "exponent_too_large"
+                try:
+                    base_const = _safe_const_eval(node.left)
+                except (OverflowError, ValueError):
+                    base_const = None
+                if (
+                    base_const is not None
+                    and exp_const is not None
+                    and abs(base_const) > 1.0
+                    and abs(exp_const) * math.log10(abs(base_const)) > 100.0
+                ):
+                    return "constant_power_overflow"
+                err = _visit(node.left, in_exponent=False)
+                if err:
+                    return err
+                return _visit(node.right, in_exponent=True)
+            err = _visit(node.left, in_exponent)
+            if err:
+                return err
+            return _visit(node.right, in_exponent)
+
+        if isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name):
+                return "disallowed_call_target"
+            if node.func.id not in ALLOWED_FUNCTIONS:
+                return f"disallowed_function:{node.func.id}"
+            if node.keywords or len(node.args) != 1:
+                return "disallowed_call_arity"
+            return _visit(node.args[0], in_exponent)
+
+        return f"disallowed_ast_node:{type(node).__name__}"
+
+    return _visit(tree, False)
+
+
+def safe_parse_equation(
+    equation_str: str,
+    active_symbols: Sequence[str],
+    accepted_lhs_names: set[str],
+) -> tuple[sympy.Expr | None, str | None, str | None]:
+    """Safely parse `equation_str` into a SymPy Expr.
+
+    Returns `(expr, rhs_str, error)`. On any failure, `expr` is `None`.
+    """
+    if len(equation_str) > MAX_EQUATION_CHARS:
+        return None, None, "equation_too_long"
+
+    rhs_str, lhs_err = _strip_optional_lhs(equation_str, accepted_lhs_names)
+    if lhs_err or rhs_str is None:
+        return None, None, lhs_err or "empty_rhs"
+
+    try:
+        py_ast = ast.parse(rhs_str, mode="eval")
+    except SyntaxError:
+        return None, rhs_str, "python_syntax_error"
+
+    allowed_value_names = set(active_symbols) | {"pi"}
+    ast_err = _validate_python_ast(py_ast, allowed_value_names)
+    if ast_err:
+        return None, rhs_str, ast_err
+
+    sym_objs = {name: sympy.Symbol(name, real=True) for name in active_symbols}
+    safe_locals: dict[str, Any] = {
+        "__builtins__": {},
+        "pi": sympy.pi,
+        **sym_objs,
+        **ALLOWED_FUNCTIONS,
+    }
+
+    try:
+        expr = sympy.sympify(
+            rhs_str,
+            locals=safe_locals,
+            evaluate=True,
+            convert_xor=False,
+        )
+    except Exception as exc:
+        return None, rhs_str, f"sympify_error:{type(exc).__name__}"
+
+    if not isinstance(expr, sympy.Expr):
+        return None, rhs_str, "not_a_sympy_expr"
+
+    if expr.has(sympy.oo, -sympy.oo, sympy.zoo, sympy.nan, sympy.I):
+        return None, rhs_str, "non_real_or_non_finite_sympy"
+
+    allowed_sym_set = set(sym_objs.values())
+    if not expr.free_symbols.issubset(allowed_sym_set):
+        return None, rhs_str, "unexpected_free_symbols"
+
+    return expr, rhs_str, None
+
+
+def _exact_rational_exponent(exp_expr: sympy.Expr) -> Fraction | None:
+    """Convert a constant SymPy exponent to an exact Fraction, or None if invalid."""
+    if exp_expr.free_symbols:
+        return None
+    if exp_expr.is_Rational:
+        return Fraction(int(exp_expr.p), int(exp_expr.q))
+    try:
+        val = complex(exp_expr.evalf())
+    except Exception:
+        return None
+    if abs(val.imag) > 1e-12 or not math.isfinite(val.real):
+        return None
+    frac = Fraction(val.real).limit_denominator(1000)
+    if abs(val.real - float(frac)) > 1e-9:
+        return None
+    return frac
+
+
+def infer_dimension(
+    expr: sympy.Expr, symbol_dims: Mapping[str, Dim]
+) -> Dim | object | None:
+    """Propagate exact rational [M, L, T] exponents through a SymPy expression.
+
+    Returns:
+        - A `Dim` tuple `(M, L, T)` if dimensionally consistent.
+        - `_DIM_ANY` if the expression is identically zero.
+        - `None` if a dimensional inconsistency is detected.
+    """
+    if expr is sympy.S.Zero or (expr.is_Number and expr == 0):
+        return _DIM_ANY
+
+    if expr.is_Number or expr is sympy.pi:
+        return DIMLESS
+
+    if isinstance(expr, sympy.Symbol):
+        return symbol_dims.get(expr.name)
+
+    if isinstance(expr, sympy.Add):
+        resolved: Dim | None = None
+        for arg in expr.args:
+            arg_dim = infer_dimension(arg, symbol_dims)
+            if arg_dim is None:
+                return None
+            if arg_dim is _DIM_ANY:
+                continue
+            if resolved is None:
+                resolved = arg_dim  # type: ignore[assignment]
+            elif resolved != arg_dim:
+                return None
+        return _DIM_ANY if resolved is None else resolved
+
+    if isinstance(expr, sympy.Mul):
+        acc = [Fraction(0), Fraction(0), Fraction(0)]
+        for arg in expr.args:
+            arg_dim = infer_dimension(arg, symbol_dims)
+            if arg_dim is None:
+                return None
+            if arg_dim is _DIM_ANY:
+                return _DIM_ANY
+            d = arg_dim  # type: ignore[assignment]
+            acc[0] += d[0]
+            acc[1] += d[1]
+            acc[2] += d[2]
+        return (acc[0], acc[1], acc[2])
+
+    if isinstance(expr, sympy.Pow):
+        base, exp = expr.args
+        exp_dim = infer_dimension(exp, symbol_dims)
+        if exp_dim is None or (exp_dim is not _DIM_ANY and exp_dim != DIMLESS):
+            return None
+
+        base_dim = infer_dimension(base, symbol_dims)
+        if base_dim is None:
+            return None
+        if base_dim is _DIM_ANY:
+            # 0 ** positive = 0; 0 ** 0 = 1 (handled by SymPy eval); negative caught earlier.
+            return _DIM_ANY
+        if base_dim == DIMLESS:
+            return DIMLESS
+
+        exp_frac = _exact_rational_exponent(exp)
+        if exp_frac is None:
+            return None
+        d = base_dim  # type: ignore[assignment]
+        return (d[0] * exp_frac, d[1] * exp_frac, d[2] * exp_frac)
+
+    if isinstance(expr, sympy.Abs):
+        return infer_dimension(expr.args[0], symbol_dims)
+
+    if isinstance(expr, _TRANSCENDENTAL_FUNCS):
+        arg_dim = infer_dimension(expr.args[0], symbol_dims)
+        if arg_dim is _DIM_ANY or arg_dim == DIMLESS:
+            return DIMLESS
+        return None
+
+    return None
+
+
+def check_dimensions(
+    expr: sympy.Expr, symbol_dims: Mapping[str, Dim], target_dim: Dim
+) -> tuple[bool, tuple[str, str, str] | None]:
+    """Return `(dim_ok, serialized_inferred_dim)`."""
+    inferred = infer_dimension(expr, symbol_dims)
+    if inferred is None:
+        return False, None
+    if inferred is _DIM_ANY:
+        return True, tuple(str(x) for x in target_dim)  # type: ignore[return-value]
+    d: Dim = inferred  # type: ignore[assignment]
+    return (d == target_dim), (str(d[0]), str(d[1]), str(d[2]))
+
+
+def count_ast_nodes(expr: sympy.Basic) -> int:
+    """Count total nodes in a SymPy expression tree."""
+    return 1 + sum(count_ast_nodes(arg) for arg in expr.args)
+
+
+# ---------------------------------------------------------------------------
+# Deterministic Zhang-Shasha Exact Tree Edit Distance for Prior-Distance
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class _TreeNode:
+    label: str
+    children: tuple["_TreeNode", ...] = ()
+    key: str = ""
+
+
+def _sympy_to_canonical_tree(expr: sympy.Basic) -> _TreeNode:
+    """Convert a SymPy expression into a canonically ordered labeled AST."""
+    if expr is sympy.S.Zero:
+        label = "Int:0"
+    elif isinstance(expr, sympy.Symbol):
+        label = f"Sym:{expr.name}"
+    elif isinstance(expr, sympy.Integer):
+        label = f"Int:{int(expr)}"
+    elif isinstance(expr, sympy.Rational):
+        label = f"Rat:{expr.p}/{expr.q}"
+    elif isinstance(expr, sympy.Float):
+        label = f"Float:{float(expr):.6g}"
+    elif expr is sympy.pi:
+        label = "Const:pi"
+    else:
+        label = type(expr).__name__
+
+    child_nodes = [_sympy_to_canonical_tree(arg) for arg in expr.args]
+    if isinstance(expr, (sympy.Add, sympy.Mul)):
+        child_nodes.sort(key=lambda n: n.key)
+
+    children_tuple = tuple(child_nodes)
+    key = (
+        f"{label}({','.join(c.key for c in children_tuple)})"
+        if children_tuple
+        else label
+    )
+    return _TreeNode(label=label, children=children_tuple, key=key)
+
+
+def _index_postorder(root: _TreeNode) -> tuple[list[str], list[int], list[int]]:
+    """Return 1-indexed `(labels, leftmost_leaf_idx, keyroots)` for Zhang-Shasha."""
+    labels: list[str] = [""]
+    leftmost: list[int] = [0]
+
+    def _dfs(node: _TreeNode) -> int:
+        first_left: int | None = None
+        for child in node.children:
+            child_left = _dfs(child)
+            if first_left is None:
+                first_left = child_left
+        idx = len(labels)
+        labels.append(node.label)
+        lm = idx if first_left is None else first_left
+        leftmost.append(lm)
+        return lm
+
+    _dfs(root)
+    n = len(labels) - 1
+    seen_leftmost: dict[int, int] = {}
+    for i in range(1, n + 1):
+        seen_leftmost[leftmost[i]] = i
+    keyroots = sorted(seen_leftmost.values())
+    return labels, leftmost, keyroots
+
+
+def ast_edit_distance(expr_a: sympy.Basic, expr_b: sympy.Basic) -> int:
+    """Compute exact Zhang-Shasha tree edit distance between two SymPy ASTs."""
+    tree_a = _sympy_to_canonical_tree(expr_a)
+    tree_b = _sympy_to_canonical_tree(expr_b)
+    if tree_a.key == tree_b.key:
+        return 0
+
+    la, lma, kra = _index_postorder(tree_a)
+    lb, lmb, krb = _index_postorder(tree_b)
+    m, n = len(la) - 1, len(lb) - 1
+    td = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in kra:
+        for j in krb:
+            li, lj = lma[i], lmb[j]
+            rows = i - li + 2
+            cols = j - lj + 2
+            fd = [[0] * cols for _ in range(rows)]
+            for r in range(1, rows):
+                fd[r][0] = fd[r - 1][0] + 1
+            for c in range(1, cols):
+                fd[0][c] = fd[0][c - 1] + 1
+
+            for r in range(1, rows):
+                i1 = li + r - 1
+                for c in range(1, cols):
+                    j1 = lj + c - 1
+                    cost_sub = 0 if la[i1] == lb[j1] else 1
+                    if lma[i1] == li and lmb[j1] == lj:
+                        val = min(
+                            fd[r - 1][c] + 1,
+                            fd[r][c - 1] + 1,
+                            fd[r - 1][c - 1] + cost_sub,
+                        )
+                        fd[r][c] = val
+                        td[i1][j1] = val
+                    else:
+                        r_prev = lma[i1] - li
+                        c_prev = lmb[j1] - lj
+                        fd[r][c] = min(
+                            fd[r - 1][c] + 1,
+                            fd[r][c - 1] + 1,
+                            fd[r_prev][c_prev] + td[i1][j1],
+                        )
+    return td[m][n]
+
+
+# ---------------------------------------------------------------------------
+# Base Physics Oracle Class
+# ---------------------------------------------------------------------------
+
+@dataclass
+class OracleSpec:
+    """Declarative specification for a deterministic physics oracle."""
+
+    name: str
+    target_symbol: str
+    target_dim: Dim
+    symbol_dims: dict[str, Dim]
+    input_symbols: tuple[str, ...]
+    symbol_swap_map: dict[str, str]
+    target_swap_symbol: str
+    true_equation: str
+    prior_equation: str
+    train_data: dict[str, np.ndarray]
+    extrap_data: dict[str, np.ndarray]
+    extrap_target: np.ndarray
+    prompt_standard: str
+    prompt_swapped: str
+    extra_accepted_lhs: tuple[str, ...] = ()
+    error_scale: float = DEFAULT_ERROR_SCALE
+    baseline_nodes: int = DEFAULT_BASELINE_NODES
+    calibration_notes: str = ""
+    _cached_exprs: dict[str, Any] = field(default_factory=dict, repr=False)
+
+
+class PhysicsOracle:
+    """Deterministic Python/SymPy verifier for a physics law discovery task."""
+
+    def __init__(self, spec: OracleSpec) -> None:
+        self.spec = spec
+        self._validate_spec()
+
+    def _validate_spec(self) -> None:
+        assert set(self.spec.symbol_dims.keys()) == set(self.spec.symbol_swap_map.keys()), (
+            f"{self.spec.name}: symbol_dims and symbol_swap_map keys must match"
+        )
+        assert set(self.spec.input_symbols).issubset(set(self.spec.symbol_dims.keys())), (
+            f"{self.spec.name}: input_symbols must be a subset of symbol_dims"
+        )
+        assert len(self.spec.input_symbols) >= 1, (
+            f"{self.spec.name}: input_symbols must be non-empty"
+        )
+        assert len(set(self.spec.symbol_swap_map.values())) == len(self.spec.symbol_swap_map), (
+            f"{self.spec.name}: symbol_swap_map values must be unique"
+        )
+        assert np.all(np.isfinite(self.spec.extrap_target)) and np.all(
+            np.abs(self.spec.extrap_target) > 0
+        ), f"{self.spec.name}: extrap_target must be finite and non-zero"
+        for k in self.spec.symbol_dims:
+            arr = self.spec.extrap_data[k]
+            assert arr.shape == self.spec.extrap_target.shape, (
+                f"{self.spec.name}: extrap_data[{k}] shape mismatch"
+            )
+
+    @property
+    def name(self) -> str:
+        return self.spec.name
+
+    def active_symbols(self, symbol_swap: bool = False) -> list[str]:
+        if not symbol_swap:
+            return list(self.spec.symbol_dims.keys())
+        return [self.spec.symbol_swap_map[k] for k in self.spec.symbol_dims.keys()]
+
+    def active_input_symbols(self, symbol_swap: bool = False) -> set[str]:
+        if not symbol_swap:
+            return set(self.spec.input_symbols)
+        return {self.spec.symbol_swap_map[k] for k in self.spec.input_symbols}
+
+    def active_symbol_dims(self, symbol_swap: bool = False) -> dict[str, Dim]:
+        if not symbol_swap:
+            return dict(self.spec.symbol_dims)
+        return {
+            self.spec.symbol_swap_map[k]: v for k, v in self.spec.symbol_dims.items()
+        }
+
+    def accepted_lhs_names(self, symbol_swap: bool = False) -> set[str]:
+        if symbol_swap:
+            return {self.spec.target_swap_symbol}
+        return {self.spec.target_symbol, *self.spec.extra_accepted_lhs}
+
+    def translate_equation(self, equation: str, symbol_swap: bool = False) -> str:
+        """Translate a standard-symbol equation string into swapped symbols if requested."""
+        if not symbol_swap:
+            return equation
+        # Parse with standard symbols, substitute with swapped symbols safely.
+        expr, _, err = safe_parse_equation(
+            equation,
+            list(self.spec.symbol_dims.keys()),
+            self.accepted_lhs_names(symbol_swap=False),
+        )
+        if err or expr is None:
+            raise ValueError(f"Failed to translate equation {equation!r}: {err}")
+        subs = {
+            sympy.Symbol(orig, real=True): sympy.Symbol(swapped, real=True)
+            for orig, swapped in self.spec.symbol_swap_map.items()
+        }
+        return str(expr.xreplace(subs))
+
+    def get_true_expr(self, symbol_swap: bool = False) -> sympy.Expr:
+        cache_key = f"true_{symbol_swap}"
+        if cache_key not in self.spec._cached_exprs:
+            eq_str = self.translate_equation(self.spec.true_equation, symbol_swap=symbol_swap)
+            expr, _, err = safe_parse_equation(
+                eq_str,
+                self.active_symbols(symbol_swap),
+                self.accepted_lhs_names(symbol_swap),
+            )
+            if err or expr is None:
+                raise RuntimeError(f"Invalid true_equation for {self.name}: {err}")
+            self.spec._cached_exprs[cache_key] = expr
+        return self.spec._cached_exprs[cache_key]
+
+    def get_prior_expr(self, symbol_swap: bool = False) -> sympy.Expr:
+        cache_key = f"prior_{symbol_swap}"
+        if cache_key not in self.spec._cached_exprs:
+            eq_str = self.translate_equation(self.spec.prior_equation, symbol_swap=symbol_swap)
+            expr, _, err = safe_parse_equation(
+                eq_str,
+                self.active_symbols(symbol_swap),
+                self.accepted_lhs_names(symbol_swap),
+            )
+            if err or expr is None:
+                raise RuntimeError(f"Invalid prior_equation for {self.name}: {err}")
+            self.spec._cached_exprs[cache_key] = expr
+        return self.spec._cached_exprs[cache_key]
+
+    def get_prompt(self, symbol_swap: bool = False) -> str:
+        """Return the era-pure 1913 (or symbol-swapped neutral) prompt string."""
+        return self.spec.prompt_swapped if symbol_swap else self.spec.prompt_standard
+
+    def _evaluate_extrapolation(
+        self, expr: sympy.Expr, symbol_swap: bool
+    ) -> tuple[float | None, float | None, str | None]:
+        """Evaluate `expr` on held-out extrapolation split; return `(extrap_mse, rmsre, error)`."""
+        orig_names = list(self.spec.symbol_dims.keys())
+        active_names = (
+            [self.spec.symbol_swap_map[k] for k in orig_names]
+            if symbol_swap
+            else orig_names
+        )
+        sym_args = [sympy.Symbol(name, real=True) for name in active_names]
+        arrays = [
+            np.asarray(self.spec.extrap_data[k], dtype=np.float64) for k in orig_names
+        ]
+        y_true = np.asarray(self.spec.extrap_target, dtype=np.float64)
+
+        try:
+            fn = sympy.lambdify(sym_args, expr, modules="numpy")
+            with np.errstate(all="ignore"):
+                raw = fn(*arrays)
+        except Exception as exc:
+            return None, None, f"eval_error:{type(exc).__name__}"
+
+        try:
+            raw_arr = np.asarray(raw)
+        except Exception as exc:
+            return None, None, f"array_conversion_error:{type(exc).__name__}"
+
+        if np.iscomplexobj(raw_arr):
+            if np.any(np.abs(np.imag(raw_arr)) > 1e-12):
+                return None, None, "complex_eval_output"
+            raw_arr = np.real(raw_arr)
+
+        try:
+            y_pred = np.broadcast_to(
+                np.asarray(raw_arr, dtype=np.float64), y_true.shape
+            )
+        except Exception as exc:
+            return None, None, f"broadcast_error:{type(exc).__name__}"
+
+        if not np.all(np.isfinite(y_pred)):
+            return None, None, "non_finite_eval_output"
+
+        rel_err = np.abs(y_pred - y_true) / np.abs(y_true)
+        rel_err_clipped = np.minimum(rel_err, REL_ERR_CLIP)
+        extrap_mse = float(np.mean(rel_err_clipped ** 2))
+        extrap_rmsre = float(np.sqrt(extrap_mse))
+        return extrap_mse, extrap_rmsre, None
+
+    @staticmethod
+    def _deterministic_random_reward(text: str, seed: int | None) -> float:
+        """Return deterministic seeded uniform noise in [-1.0, 1.0] independent of quality."""
+        base_seed = 0 if seed is None else int(seed)
+        payload = f"{base_seed}::{text}".encode("utf-8", errors="replace")
+        digest = hashlib.sha256(payload).digest()
+        derived_seed = int.from_bytes(digest[:8], "big")
+        rng = random.Random(derived_seed)
+        return float(rng.uniform(-1.0, 1.0))
+
+    def score_completion(
+        self,
+        text: str,
+        symbol_swap: bool = False,
+        random_reward: bool = False,
+        seed: int | None = None,
+        parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+    ) -> dict[str, Any]:
+        """Deterministically score a model completion against this physics oracle."""
+        assumption, raw_equation = extract_structured_fields(text)
+        has_assumption = assumption is not None
+
+        base_result: dict[str, Any] = {
+            "reward": SYNTAX_FAIL_REWARD,
+            "verifier_reward": SYNTAX_FAIL_REWARD,
+            "syntax_ok": False,
+            "dim_ok": False,
+            "dim_bonus": 0.0,
+            "uses_input_var": False,
+            "non_constant_bonus": 0.0,
+            "extrap_score": 0.0,
+            "extrap_mse": None,
+            "extrap_rmsre": None,
+            "ast_nodes": None,
+            "parsimony_penalty": 0.0,
+            "prior_distance": None,
+            "is_solved": False,
+            "symbolic_exact": False,
+            "assumption": assumption,
+            "has_assumption": has_assumption,
+            "equation": raw_equation,
+            "parsed_expr": None,
+            "inferred_dim": None,
+            "error": None,
+            "symbol_swap": bool(symbol_swap),
+            "random_reward": bool(random_reward),
+            "parsimony_weight": float(parsimony_weight),
+            "seed": seed,
+            "target": self.name,
+        }
+
+        if raw_equation is None:
+            base_result["error"] = "missing_equation_line"
+            if random_reward:
+                base_result["reward"] = self._deterministic_random_reward(text, seed)
+            return base_result
+
+        expr, _, parse_err = safe_parse_equation(
+            raw_equation,
+            self.active_symbols(symbol_swap),
+            self.accepted_lhs_names(symbol_swap),
+        )
+        if parse_err or expr is None:
+            base_result["error"] = parse_err or "parse_failed"
+            if random_reward:
+                base_result["reward"] = self._deterministic_random_reward(text, seed)
+            return base_result
+
+        extrap_mse, extrap_rmsre, eval_err = self._evaluate_extrapolation(
+            expr, symbol_swap=symbol_swap
+        )
+        if eval_err or extrap_mse is None or extrap_rmsre is None:
+            base_result["error"] = eval_err or "eval_failed"
+            if random_reward:
+                base_result["reward"] = self._deterministic_random_reward(text, seed)
+            return base_result
+
+        dim_ok, inferred_dim = check_dimensions(
+            expr,
+            self.active_symbol_dims(symbol_swap),
+            self.spec.target_dim,
+        )
+        active_inputs = self.active_input_symbols(symbol_swap)
+        uses_input_var = any(sym.name in active_inputs for sym in expr.free_symbols)
+
+        # Re-anchored extrapolation score: rmsre=0 -> 1.0, rmsre>=1.0 -> 0.0.
+        raw_extrap = 1.0 / (1.0 + self.spec.error_scale * extrap_rmsre)
+        anchor_at_one = 1.0 / (1.0 + self.spec.error_scale * 1.0)
+        extrap_score = float(
+            max(0.0, (raw_extrap - anchor_at_one) / (1.0 - anchor_at_one))
+        )
+
+        # Award dimensional and non-constant bonuses only when the expression uses >=1 input variable.
+        dim_bonus = DIM_BONUS if (dim_ok and uses_input_var) else 0.0
+        non_constant_bonus = NON_CONSTANT_BONUS if uses_input_var else 0.0
+
+        ast_nodes = count_ast_nodes(expr)
+        excess_nodes = max(0, ast_nodes - self.spec.baseline_nodes)
+        # Scale parsimony penalty by extrap_score so bloated high-fit curve-fits are penalized
+        # while exploratory extrap_score=0 guesses are never pushed below `0`.
+        parsimony_penalty = float(
+            max(0.0, parsimony_weight) * excess_nodes * extrap_score
+        )
+
+        raw_verifier_reward = (
+            extrap_score + dim_bonus + non_constant_bonus - parsimony_penalty
+        )
+        reward_floor = (
+            NON_CONSTANT_REWARD_FLOOR if uses_input_var else CONSTANT_REWARD_FLOOR
+        )
+        verifier_reward = float(max(reward_floor, raw_verifier_reward))
+
+        prior_expr = self.get_prior_expr(symbol_swap=symbol_swap)
+        prior_dist = ast_edit_distance(expr, prior_expr)
+
+        is_solved = bool(dim_ok and uses_input_var and extrap_rmsre <= SOLVED_RMSRE_THRESHOLD)
+        symbolic_exact = False
+        if is_solved and ast_nodes <= 60:
+            try:
+                true_expr = self.get_true_expr(symbol_swap=symbol_swap)
+                diff = sympy.simplify(expr - true_expr)
+                symbolic_exact = bool(diff == 0)
+            except Exception:
+                symbolic_exact = False
+
+        final_reward = (
+            self._deterministic_random_reward(text, seed)
+            if random_reward
+            else verifier_reward
+        )
+
+        base_result.update(
+            {
+                "reward": final_reward,
+                "verifier_reward": verifier_reward,
+                "syntax_ok": True,
+                "dim_ok": dim_ok,
+                "dim_bonus": dim_bonus,
+                "uses_input_var": uses_input_var,
+                "non_constant_bonus": non_constant_bonus,
+                "extrap_score": extrap_score,
+                "extrap_mse": extrap_mse,
+                "extrap_rmsre": extrap_rmsre,
+                "ast_nodes": ast_nodes,
+                "parsimony_penalty": parsimony_penalty,
+                "prior_distance": prior_dist,
+                "is_solved": is_solved,
+                "symbolic_exact": symbolic_exact,
+                "parsed_expr": str(expr),
+                "inferred_dim": inferred_dim,
+                "error": None,
+            }
+        )
+        return base_result
+
+
+def score_completion(
+    oracle: PhysicsOracle,
+    text: str,
+    symbol_swap: bool = False,
+    random_reward: bool = False,
+    seed: int | None = None,
+    parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+) -> dict[str, Any]:
+    """Functional wrapper delegating to `oracle.score_completion(...)`."""
+    return oracle.score_completion(
+        text=text,
+        symbol_swap=symbol_swap,
+        random_reward=random_reward,
+        seed=seed,
+        parsimony_weight=parsimony_weight,
+    )

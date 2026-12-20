@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "discovery-1913-rlvr"
+version = "0.1.0"
+description = "RLVR with deterministic SymPy physics oracles on time-frozen 1913 language models."
+requires-python = ">=3.9"
+dependencies = [
+    "sympy>=1.12",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["oracles*", "audits*", "scripts*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"
