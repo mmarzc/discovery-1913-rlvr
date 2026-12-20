@@ -105,25 +105,27 @@ _EXTRAP_DPHI = _true_precession(_EXTRAP_M, _EXTRAP_A, _EXTRAP_E)
 
 def _format_standard_table() -> str:
     rows = [
-        "| Body | M (kg) | a (m) | e | Delta_phi (rad/orbit) |",
-        "|:---|---:|---:|---:|---:|",
+        f"  {'Body':<24}{'M (kg)':<14}{'a (m)':<15}{'e':<12}{'Delta_phi (rad/orbit)':<22}"
     ]
     for label, m_v, a_v, e_v, dp in zip(
         _TRAIN_LABELS, _TRAIN_M, _TRAIN_A, _TRAIN_E, _TRAIN_DPHI
     ):
-        rows.append(f"| {label} | {m_v:.4e} | {a_v:.5e} | {e_v:.6f} | {dp:.6e} |")
+        rows.append(
+            f"  {label:<24}{m_v:<14.4e}{a_v:<15.5e}{e_v:<12.6f}{dp:<22.6e}"
+        )
     return "\n".join(rows)
 
 
 def _format_swapped_table() -> str:
     rows = [
-        "| Case | x1 (kg) | x2 (m) | x3 | y (rad) |",
-        "|:---|---:|---:|---:|---:|",
+        f"  {'Case':<12}{'x1 (kg)':<14}{'x2 (m)':<15}{'x3':<12}{'y (rad)':<16}"
     ]
     for idx, (m_v, a_v, e_v, dp) in enumerate(
         zip(_TRAIN_M, _TRAIN_A, _TRAIN_E, _TRAIN_DPHI), start=1
     ):
-        rows.append(f"| Case {idx} | {m_v:.4e} | {a_v:.5e} | {e_v:.6f} | {dp:.6e} |")
+        rows.append(
+            f"  {'Case ' + str(idx):<12}{m_v:<14.4e}{a_v:<15.5e}{e_v:<12.6f}{dp:<16.6e}"
+        )
     return "\n".join(rows)
 
 
@@ -132,62 +134,51 @@ _PROMPT_STANDARD = f"""Celestial Mechanics Anomaly Report (1913)
 Following the orbital reductions of Le Verrier (1859) and Newcomb (1895), after
 subtracting all classical Newtonian gravitational perturbations from known
 planets, the perihelion of Mercury displays an unexplained secular advance of
-approximately 43 arcseconds per century (`5.0186e-7` radians per revolution).
+approximately 43 arcseconds per century (5.0186e-7 radians per revolution).
 Precision reductions for Mercury and three reference Keplerian orbits are
 tabulated below.
 
 Under pure Newtonian inverse-square gravitation without an undiscovered
-perturbing planet, the residual perihelion advance per revolution is `Delta_phi = 0`.
+perturbing planet, the residual perihelion advance per revolution is Delta_phi = 0.
 
 Available physical variables and SI constants:
-- `G = {G_SI:.5e}` m^3 kg^-1 s^-2: Newtonian gravitational constant (dimension: [M^-1 L^3 T^-2])
-- `M`: mass of central gravitating body in kg (dimension: [M])
-- `c = {C_SI:.1f}` m/s: speed of light in vacuum (dimension: [L T^-1])
-- `a`: orbital semi-major axis in m (dimension: [L])
-- `e`: orbital eccentricity, dimensionless (`0 <= e < 1`)
+  G = {G_SI:.5e} m^3 kg^-1 s^-2: Newtonian gravitational constant (dimension: M^-1 L^3 T^-2)
+  M: mass of central gravitating body in kg (dimension: M)
+  c = {C_SI:.1f} m/s: speed of light in vacuum (dimension: L T^-1)
+  a: orbital semi-major axis in m (dimension: L)
+  e: orbital eccentricity, dimensionless (between 0 and 1)
 
 Observed anomalous perihelion advance per revolution:
 {_format_standard_table()}
 
-Task:
-Propose a concise, dimensionally consistent closed-form physical law predicting
-the dimensionless anomalous perihelion advance per orbit `Delta_phi` (in radians)
-that holds across arbitrary planets, central masses, and high-eccentricity orbits.
-Use ONLY the allowed symbols `G`, `M`, `c`, `a`, `e`, mathematical constant `pi`,
-and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
-
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line physical assumption explaining the residual orbital advance>
-EQUATION: <valid SymPy expression for Delta_phi>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+physical assumption and a concise, dimensionally consistent plain algebraic formula
+predicting Delta_phi (in radians) across arbitrary planets, central masses, and
+high-eccentricity orbits using only G, M, c, a, e, pi, and operators +, -, *, /, ^, sqrt,
+followed by END.
+CURRENT_ASSUMPTION:"""
 
 _PROMPT_SWAPPED = f"""Dimensionless Empirical Law Identification
 
-Precision measurements of a dimensionless output `y` (radians, dimension [1])
-depend on inputs `x1`, `x2`, `x3` and two calibrated physical constants `k0`, `k1`,
-contradicting the null baseline `y = 0`.
+Precision measurements of a dimensionless output y (radians, dimension 1)
+depend on inputs x1, x2, x3 and two calibrated physical constants k0, k1,
+contradicting the null baseline y = 0.
 
 Available variables and SI constants:
-- `k0 = {G_SI:.5e}` m^3 kg^-1 s^-2 (dimension: [M^-1 L^3 T^-2])
-- `x1`: mass-type input in kg (dimension: [M])
-- `k1 = {C_SI:.1f}` m/s (dimension: [L T^-1])
-- `x2`: length-type input in m (dimension: [L])
-- `x3`: dimensionless ratio input (`0 <= x3 < 1`, dimension: [1])
+  k0 = {G_SI:.5e} m^3 kg^-1 s^-2 (dimension: M^-1 L^3 T^-2)
+  x1: mass-type input in kg (dimension: M)
+  k1 = {C_SI:.1f} m/s (dimension: L T^-1)
+  x2: length-type input in m (dimension: L)
+  x3: dimensionless ratio input (between 0 and 1, dimension: 1)
 
 Calibration table:
 {_format_swapped_table()}
 
-Task:
-Propose a concise, dimensionally consistent closed-form law predicting `y` that
-generalizes across wide variations in `x1`, `x2`, and `x3` (including `x3` near 0.9).
-Use ONLY the allowed symbols `k0`, `x1`, `k1`, `x2`, `x3`, mathematical constant `pi`,
-and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`). Do NOT use any other
-variable names.
-
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line assumption describing the empirical scaling law>
-EQUATION: <valid SymPy expression for y>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+assumption and a concise, dimensionally consistent plain algebraic formula
+predicting y across wide variations in x1, x2, and x3 using only k0, x1, k1, x2, x3,
+pi, and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
 
 def build_mercury_oracle() -> PhysicsOracle:

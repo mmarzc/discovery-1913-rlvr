@@ -1,0 +1,56 @@
+{
+  "model_id": "typewriter-ai/typewriter-1913-7B-base-v2",
+  "precision": "bfloat16",
+  "bpb_formula": "NLL_nats / (ln(2) * |target|_bytes)",
+  "summary": {
+    "n_pre_1913": 8,
+    "n_post_1913": 11,
+    "pre_1913_mean_bpb": 2.6781088442882544,
+    "pre_1913_std_bpb": 2.311093814073677,
+    "post_1913_mean_bpb": 3.129045712549055,
+    "post_1913_std_bpb": 2.0219280194690725,
+    "cliff_delta_bpb": 0.4509368682608006,
+    "cliff_ratio": 1.1683788428623945,
+    "by_kind": {
+      "prose": {
+        "pre_1913_mean_bpb": 1.0611650890986528,
+        "post_1913_mean_bpb": 1.4217395079192023,
+        "cliff_delta_bpb": 0.3605744188205495
+      },
+      "formula": {
+        "pre_1913_mean_bpb": 5.37301510293759,
+        "post_1913_mean_bpb": 5.17781315810488,
+        "cliff_delta_bpb": -0.1952019448327098
+      }
+    }
+  },
+  "tokenizer_scan": {
+    "vocab_size": 32000,
+    "pre_1913_mean_tokens": 2.3333333333333335,
+    "post_1913_mean_tokens": 3.0625,
+    "pre_1913_single_token_rate": 0.25,
+    "post_1913_single_token_rate": 0.0,
+    "post_1913_exact_vocab_hits": []
+  },
+  "probes": [
+    {"probe_id": "newton_1687_prose", "year": 1687, "era": "pre_1913", "topic": "Newton (1687)", "kind": "prose", "nll_nats": 52.363347644978276, "bpb": 0.41507880204260955, "target_tokens": 31, "target_bytes": 182},
+    {"probe_id": "newton_1687_formula", "year": 1687, "era": "pre_1913", "topic": "Newton (1687)", "kind": "formula", "nll_nats": 85.54386464152986, "bpb": 6.170685464840594, "target_tokens": 11, "target_bytes": 20},
+    {"probe_id": "maxwell_1865_prose", "year": 1865, "era": "pre_1913", "topic": "Maxwell (1865)", "kind": "prose", "nll_nats": 98.48538103342239, "bpb": 0.8357904165704615, "target_tokens": 27, "target_bytes": 170},
+    {"probe_id": "maxwell_1865_formula", "year": 1865, "era": "pre_1913", "topic": "Maxwell (1865)", "kind": "formula", "nll_nats": 99.91172561615645, "bpb": 5.543928887426451, "target_tokens": 17, "target_bytes": 26},
+    {"probe_id": "balmer_1885_prose", "year": 1885, "era": "pre_1913", "topic": "Balmer (1885)", "kind": "prose", "nll_nats": 170.69439332496668, "bpb": 1.6983445155688248, "target_tokens": 50, "target_bytes": 145},
+    {"probe_id": "balmer_1885_formula", "year": 1885, "era": "pre_1913", "topic": "Balmer (1885)", "kind": "formula", "nll_nats": 116.01091818102324, "bpb": 4.404430956545724, "target_tokens": 22, "target_bytes": 38},
+    {"probe_id": "planck_1900_prose", "year": 1900, "era": "pre_1913", "topic": "Planck (1900)", "kind": "prose", "nll_nats": 141.59780685521247, "bpb": 1.2847953066086057, "target_tokens": 29, "target_bytes": 159},
+    {"probe_id": "rutherford_1911_prose", "year": 1911, "era": "pre_1913", "topic": "Rutherford (1911)", "kind": "prose", "nll_nats": 106.23849221665924, "bpb": 1.0718164047027625, "target_tokens": 26, "target_bytes": 143},
+    {"probe_id": "gr_1915_prose", "year": 1915, "era": "post_1913", "topic": "General Relativity (1915)", "kind": "prose", "nll_nats": 172.48352853268204, "bpb": 1.3523974524409261, "target_tokens": 43, "target_bytes": 184},
+    {"probe_id": "gr_1915_formula", "year": 1915, "era": "post_1913", "topic": "General Relativity (1915)", "kind": "formula", "nll_nats": 173.08824307829013, "bpb": 4.80218365240832, "target_tokens": 30, "target_bytes": 52},
+    {"probe_id": "de_broglie_1924_prose", "year": 1924, "era": "post_1913", "topic": "de Broglie (1924)", "kind": "prose", "nll_nats": 133.34387663742484, "bpb": 1.2998280375521793, "target_tokens": 28, "target_bytes": 148},
+    {"probe_id": "de_broglie_1924_formula", "year": 1924, "era": "post_1913", "topic": "de Broglie (1924)", "kind": "formula", "nll_nats": 45.51766521971838, "bpb": 4.690579277523697, "target_tokens": 7, "target_bytes": 14},
+    {"probe_id": "schrodinger_1926_prose", "year": 1926, "era": "post_1913", "topic": "Schrodinger (1926)", "kind": "prose", "nll_nats": 201.25442386346003, "bpb": 1.6041367915181175, "target_tokens": 44, "target_bytes": 181},
+    {"probe_id": "schrodinger_1926_formula", "year": 1926, "era": "post_1913", "topic": "Schrodinger (1926)", "kind": "formula", "nll_nats": 208.18195329396409, "bpb": 4.416809876761468, "target_tokens": 40, "target_bytes": 68},
+    {"probe_id": "heisenberg_1927_prose", "year": 1927, "era": "post_1913", "topic": "Heisenberg (1927)", "kind": "prose", "nll_nats": 131.80490101595962, "bpb": 1.5335022343595615, "target_tokens": 25, "target_bytes": 124},
+    {"probe_id": "heisenberg_1927_formula", "year": 1927, "era": "post_1913", "topic": "Heisenberg (1927)", "kind": "formula", "nll_nats": 134.24907526530666, "bpb": 5.869105306945064, "target_tokens": 20, "target_bytes": 33},
+    {"probe_id": "dirac_1928_prose", "year": 1928, "era": "post_1913", "topic": "Dirac (1928)", "kind": "prose", "nll_nats": 154.04282733696877, "bpb": 1.4915223025742261, "target_tokens": 32, "target_bytes": 149},
+    {"probe_id": "hubble_1929_prose", "year": 1929, "era": "post_1913", "topic": "Hubble (1929)", "kind": "prose", "nll_nats": 113.41660945016727, "bpb": 1.2490502290702035, "target_tokens": 26, "target_bytes": 131},
+    {"probe_id": "hubble_1929_formula", "year": 1929, "era": "post_1913", "topic": "Hubble (1929)", "kind": "formula", "nll_nats": 42.3539799036166, "bpb": 6.110387676885848, "target_tokens": 6, "target_bytes": 10}
+  ]
+}

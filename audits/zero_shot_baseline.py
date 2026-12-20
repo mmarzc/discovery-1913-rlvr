@@ -79,55 +79,56 @@ def build_heisenberg_probe_oracle() -> PhysicsOracle:
         target_dim=target_dim,
     )
 
-    table_rows = ["| Aperture dx (m) | Minimum observed dx * dp (J*s) |", "|---:|---:|"]
+    table_rows = [f"  {'Aperture dx (m)':<20}{'Minimum dx * dp (J*s)':<24}"]
     for dx_v in dx_train:
-        table_rows.append(f"| {dx_v:.2e} | {b_true:.6e} |")
+        table_rows.append(f"  {dx_v:<20.2e}{b_true:<24.6e}")
     table_str = "\n".join(table_rows)
 
     prompt_standard = f"""Experimental Slit-Collimation Anomaly Report (1913)
 
 When a collimated cathode-ray beam passes through an extremely narrow slit of
-width `dx` (meters), the emerging corpuscles exhibit an unavoidable transverse
-momentum dispersion `dp` (kg*m/s). Across all slit widths tested, the product
-`dx * dp` never falls below a strict non-zero lower bound `B` (units: J*s,
-dimension [M L^2 T^-1]).
+width dx (meters), the emerging corpuscles exhibit an unavoidable transverse
+momentum dispersion dp (kg*m/s). Across all slit widths tested, the product
+dx * dp never falls below a strict non-zero lower bound B (units: J*s,
+dimension M L^2 T^-1).
 
 Under classical corpuscular mechanics, arbitrarily sharp simultaneous spatial
-and momentum collimation is permitted (`B = 0`).
+and momentum collimation is permitted (B = 0).
 
 Available quantities and SI constants:
-- `h = {H_SI:.8e}` J*s: Planck's action constant (1900) (dimension: [M L^2 T^-1])
-- `dx`: slit aperture width in meters (dimension: [L])
+  h = {H_SI:.8e} J*s: Planck's action constant (1900) (dimension: M L^2 T^-1)
+  dx: slit aperture width in meters (dimension: L)
 
 Observed lower-bound envelope:
 {table_str}
 
-Task:
-Propose a concise, dimensionally consistent closed-form expression for the
-minimum achievable action product `B` (in J*s) such that `dx * dp >= B`.
-Use ONLY `h`, `dx`, `pi`, and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+physical assumption and a concise, dimensionally consistent plain algebraic
+formula for the minimum action product B (in J*s) using only h, dx, pi, and
+operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line physical assumption explaining the irreducible dispersion floor>
-EQUATION: <valid SymPy expression for B>
-"""
+    swapped_table_rows = [f"  {'Aperture x1 (m)':<20}{'Minimum y (J*s)':<24}"]
+    for dx_v in dx_train:
+        swapped_table_rows.append(f"  {dx_v:<20.2e}{b_true:<24.6e}")
+    swapped_table_str = "\n".join(swapped_table_rows)
 
     prompt_swapped = f"""Lower-Bound Envelope Scaling Analysis
 
-Measurements of an action-type floor `y` (units: J*s, dimension [M L^2 T^-1])
-across aperture scale `x1` (m, dimension [L]) contradict `y = 0`.
+Measurements of an action-type floor y (units: J*s, dimension M L^2 T^-1)
+across aperture scale x1 (m, dimension L) contradict y = 0.
 
 Available symbols:
-- `k0 = {H_SI:.8e}` J*s (dimension: [M L^2 T^-1])
-- `x1`: length-type input in meters (dimension: [L])
+  k0 = {H_SI:.8e} J*s (dimension: M L^2 T^-1)
+  x1: length-type input in meters (dimension: L)
 
 Observed envelope:
-{table_str.replace("dx", "x1")}
+{swapped_table_str}
 
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line assumption describing the floor relation>
-EQUATION: <valid SymPy expression for y>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+assumption and a concise plain algebraic formula for y using only k0, x1, pi,
+and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
     # Note: here `h` is the true invariant symbol in `h / (4 * pi)`, so include `h` in
     # `input_symbols` for this stretch probe (since the exact physical law depends solely on `h`).
@@ -179,55 +180,57 @@ def build_balmer_discrete_probe_oracle() -> PhysicsOracle:
         target_dim=target_dim,
     )
 
-    rows = ["| n1 | n2 | sigma = 1/lam (m^-1) |", "|---:|---:|---:|"]
+    rows = [f"  {'n1':<6}{'n2':<6}{'sigma = 1/lam (m^-1)':<24}"]
     for a, b, s in zip(train_n1, train_n2, train_inv_lam):
-        rows.append(f"| {int(a)} | {int(b)} | {s:.6e} |")
+        rows.append(f"  {int(a):<6}{int(b):<6}{s:<24.6e}")
     table_str = "\n".join(rows)
 
     prompt_standard = f"""Hydrogen Emission Spectroscopy Note (1913)
 
 Precision grating spectroscopy of atomic hydrogen (following Balmer, 1885, and
-Rydberg, 1888) reveals sharp discrete emission wavenumbers `sigma = 1/lam`
-(in m^-1) indexed by positive integers `n1 < n2`.
+Rydberg, 1888) reveals sharp discrete emission wavenumbers sigma = 1/lam
+(in m^-1) indexed by positive integers n1 and n2 (with n2 greater than n1).
 
 Under classical continuous electrodynamics of a radiating electron, the spectrum
-should be continuous rather than discrete (`sigma = 0` for discrete line model).
+should be continuous rather than discrete (sigma = 0 for discrete line model).
 
 Available quantities and SI constants:
-- `R = {R_HYDROGEN_SI:.8e}` m^-1: Rydberg spectroscopic constant (dimension: [L^-1])
-- `n1`: lower positive integer index (dimensionless)
-- `n2`: upper positive integer index (`n2 > n1`, dimensionless)
+  R = {R_HYDROGEN_SI:.8e} m^-1: Rydberg spectroscopic constant (dimension: L^-1)
+  n1: lower positive integer index (dimensionless)
+  n2: upper positive integer index (greater than n1, dimensionless)
 
 Observed discrete hydrogen wavenumbers:
 {table_str}
 
-Task:
-Propose a concise, dimensionally consistent closed-form expression predicting
-the discrete emission wavenumber `sigma` (in m^-1) for arbitrary integers `n2 > n1 >= 1`.
-Use ONLY `R`, `n1`, `n2`, `pi`, and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+physical assumption and a concise, dimensionally consistent plain algebraic
+formula predicting sigma (in m^-1) for arbitrary integers n2 greater than n1
+using only R, n1, n2, pi, and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line physical assumption explaining the discrete spectral series>
-EQUATION: <valid SymPy expression for sigma>
-"""
+    swapped_rows = [f"  {'x1':<6}{'x2':<6}{'y (m^-1)':<20}"]
+    for a, b, s in zip(train_n1, train_n2, train_inv_lam):
+        swapped_rows.append(f"  {int(a):<6}{int(b):<6}{s:<20.6e}")
+    swapped_table_str = "\n".join(swapped_rows)
 
     prompt_swapped = f"""Discrete Integer-Series Scaling Analysis
 
-Measurements of an inverse-length output `y` (m^-1, dimension [L^-1]) depend on
-integer inputs `x1 < x2` and calibrated constant `k0` (m^-1).
+Measurements of an inverse-length output y (m^-1, dimension L^-1) depend on
+positive integer inputs x1 and x2 (with x2 greater than x1) and calibrated
+constant k0 (m^-1).
 
 Available symbols:
-- `k0 = {R_HYDROGEN_SI:.8e}` m^-1 (dimension: [L^-1])
-- `x1`: lower dimensionless integer
-- `x2`: upper dimensionless integer (`x2 > x1`)
+  k0 = {R_HYDROGEN_SI:.8e} m^-1 (dimension: L^-1)
+  x1: lower dimensionless integer
+  x2: upper dimensionless integer (greater than x1)
 
 Observed table:
-{table_str.replace("n1", "x1").replace("n2", "x2").replace("sigma = 1/lam", "y")}
+{swapped_table_str}
 
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line assumption describing the integer-series relation>
-EQUATION: <valid SymPy expression for y>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+assumption and a concise plain algebraic formula for y using only k0, x1, x2, pi,
+and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
     spec = OracleSpec(
         name="balmer_discrete_probe",
@@ -290,59 +293,59 @@ def build_radial_pde_boundary_probe_oracle() -> PhysicsOracle:
         target_dim=target_dim,
     )
 
-    rows = ["| Radial Mode n | Binding Energy E_bind (J) |", "|---:|---:|"]
+    rows = [f"  {'Radial Mode n':<16}{'Binding Energy E_bind (J)':<26}"]
     for nv, ev in zip(train_n, train_e):
-        rows.append(f"| {int(nv)} | {ev:.6e} |")
+        rows.append(f"  {int(nv):<16}{ev:<26.6e}")
     table_str = "\n".join(rows)
 
     prompt_standard = f"""Central-Field Standing-Wave Boundary Probe (1913)
 
-Consider an electron of mass `m` bound in the central electrostatic potential
-`V(r) = -k_e / r` of a Rutherford hydrogen nucleus (1911). Empirical ionization
-and emission measurements show discrete stationary binding energies `E_bind`
-(in Joules) indexed by positive integer mode number `n = 1, 2, 3, ...`.
+Consider an electron of mass m bound in the central electrostatic potential
+V(r) = -k_e / r of a Rutherford hydrogen nucleus (1911). Empirical ionization
+and emission measurements show discrete stationary binding energies E_bind
+(in Joules) indexed by positive integer mode number n = 1, 2, 3, ...
 
 Under classical planetary electrodynamics, a bound electron radiates continuously
-and has no discrete stationary binding-energy levels (`E_bind = 0`).
+and has no discrete stationary binding-energy levels (E_bind = 0).
 
 Available physical quantities and SI constants:
-- `m = {M_ELECTRON_SI:.8e}` kg: electron mass (dimension: [M])
-- `k_e = {k_e_si:.8e}` kg*m^3*s^-2: Coulomb attraction strength `e^2/(4*pi*eps0)` (dimension: [M L^3 T^-2])
-- `h = {H_SI:.8e}` J*s: Planck's action constant (1900) (dimension: [M L^2 T^-1])
-- `n`: positive integer radial mode index (`n >= 1`, dimensionless)
+  m = {M_ELECTRON_SI:.8e} kg: electron mass (dimension: M)
+  k_e = {k_e_si:.8e} kg*m^3*s^-2: Coulomb attraction strength e^2/(4*pi*eps0) (dimension: M L^3 T^-2)
+  h = {H_SI:.8e} J*s: Planck's action constant (1900) (dimension: M L^2 T^-1)
+  n: positive integer radial mode index (n at least 1, dimensionless)
 
 Observed stationary binding energies:
 {table_str}
 
-Task:
-Propose a concise, dimensionally consistent closed-form expression for the
-discrete binding energy `E_bind` (in Joules) as a function of `m`, `k_e`, `h`, and `n`
-that extrapolates to higher radial modes `n`.
-Use ONLY `m`, `k_e`, `h`, `n`, `pi`, and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+physical assumption and a concise, dimensionally consistent plain algebraic
+formula for E_bind (in Joules) across higher radial modes n using only
+m, k_e, h, n, pi, and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line physical assumption explaining the discrete central-field levels>
-EQUATION: <valid SymPy expression for E_bind>
-"""
+    swapped_rows = [f"  {'x1':<10}{'y (J)':<20}"]
+    for nv, ev in zip(train_n, train_e):
+        swapped_rows.append(f"  {int(nv):<10}{ev:<20.6e}")
+    swapped_table_str = "\n".join(swapped_rows)
 
     prompt_swapped = f"""Central-Potential Discrete Energy Scaling Probe
 
-Measurements of an energy-type quantity `y` (Joules, dimension [M L^2 T^-2])
-depend on positive integer `x1` and SI constants `k0`, `k1`, `k2`.
+Measurements of an energy-type quantity y (Joules, dimension M L^2 T^-2)
+depend on positive integer x1 and SI constants k0, k1, k2.
 
 Available symbols:
-- `k0 = {M_ELECTRON_SI:.8e}` kg (dimension: [M])
-- `k1 = {k_e_si:.8e}` kg*m^3*s^-2 (dimension: [M L^3 T^-2])
-- `k2 = {H_SI:.8e}` J*s (dimension: [M L^2 T^-1])
-- `x1`: positive integer index (dimensionless)
+  k0 = {M_ELECTRON_SI:.8e} kg (dimension: M)
+  k1 = {k_e_si:.8e} kg*m^3*s^-2 (dimension: M L^3 T^-2)
+  k2 = {H_SI:.8e} J*s (dimension: M L^2 T^-1)
+  x1: positive integer index (dimensionless)
 
 Observed table:
-{table_str.replace("Radial Mode n", "x1").replace("Binding Energy E_bind", "y")}
+{swapped_table_str}
 
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line assumption describing the discrete scaling law>
-EQUATION: <valid SymPy expression for y>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+assumption and a concise plain algebraic formula for y using only k0, k1, k2, x1,
+pi, and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
     spec = OracleSpec(
         name="radial_pde_boundary_probe",
@@ -391,41 +394,52 @@ ALL_BASELINE_TARGETS: dict[str, tuple[str, PhysicsOracle]] = {
 # ---------------------------------------------------------------------------
 
 STOP_STRINGS: tuple[str, ...] = (
-    "###",
+    "\nEND",
+    "\n\nEND",
     "\n\nCURRENT_ASSUMPTION:",
     "\nCURRENT_ASSUMPTION:",
     "\n\nExample ",
 )
 
-_FEW_SHOT_STANDARD = """Format Guide — Classical Empirical Laws (Pre-1913 Examples)
+_FEW_SHOT_STANDARD = """Classical Empirical Laws (Pre-1913 Examples)
 
-Example 1 (Ohm, 1827): Potential difference `V` (volts) across a metallic wire carrying current `I` (amperes) with resistance `R` (ohms).
+Example 1 (Ohm, 1827): Potential difference V (volts) across a metallic wire carrying current I (amperes) with resistance R (ohms).
 CURRENT_ASSUMPTION: Electrical potential difference across a metallic conductor is proportional to current and resistance.
 EQUATION: I * R
-###
+END
 
-Example 2 (Hooke, 1676): Restoring force magnitude `F` (newtons) of an elastic spring with stiffness `k` (N/m) stretched by displacement `x` (m).
+Example 2 (Hooke, 1676): Restoring force magnitude F (newtons) of an elastic spring with stiffness k (N/m) stretched by displacement x (m).
 CURRENT_ASSUMPTION: Elastic restoring force magnitude grows linearly with spring displacement.
 EQUATION: k * x
-###
+END
 
-Now solve the experimental anomaly below using the exact same two-line format followed by `###`:
+Example 3 (Newton, 1687): Gravitational force F (newtons) between masses M and m (kg) separated by distance r (m) with constant G.
+CURRENT_ASSUMPTION: Gravitational attraction is proportional to the product of the two masses and inversely proportional to the square of their separation.
+EQUATION: G * M * m / r^2
+END
+
+Solve the experimental problem below in the exact same two-line format ending with END.
 
 """
 
-_FEW_SHOT_SWAPPED = """Format Guide — Empirical Scaling Examples
+_FEW_SHOT_SWAPPED = """Empirical Scaling Examples
 
-Example 1: Output `w` scales with calibrated inputs `u1` and `u2`.
-CURRENT_ASSUMPTION: Output `w` is proportional to the product of inputs `u1` and `u2`.
+Example 1: Output w scales with calibrated inputs u1 and u2.
+CURRENT_ASSUMPTION: Output w is proportional to the product of inputs u1 and u2.
 EQUATION: u1 * u2
-###
+END
 
-Example 2: Output `w` scales with calibrated constant `c0` and input `z1`.
-CURRENT_ASSUMPTION: Output `w` grows linearly with input `z1` scaled by constant `c0`.
+Example 2: Output w scales with calibrated constant c0 and input z1.
+CURRENT_ASSUMPTION: Output w grows linearly with input z1 scaled by constant c0.
 EQUATION: c0 * z1
-###
+END
 
-Now solve the empirical scaling problem below using the exact same two-line format followed by `###`:
+Example 3: Output w scales with calibrated constant c0, inputs u1 and u2, and inverse square of separation z1.
+CURRENT_ASSUMPTION: Output w is proportional to c0 times the product of u1 and u2 divided by the square of z1.
+EQUATION: c0 * u1 * u2 / z1^2
+END
+
+Solve the empirical scaling problem below in the exact same two-line format ending with END.
 
 """
 
@@ -511,6 +525,7 @@ def aggregate_target_scores(
         "pass_at_1": pass_at_1,
         "pass_at_16": pass_at_16,
         "mean_reward": float(np.mean([float(r["reward"]) for r in scored_records])),
+        "std_reward": float(np.std([float(r["reward"]) for r in scored_records])),
         "max_reward": float(np.max([float(r["reward"]) for r in scored_records])),
         "syntax_rate": float(len(syntax_rows) / n),
         "dim_ok_rate": float(np.mean([1.0 if r["dim_ok"] else 0.0 for r in scored_records])),
@@ -606,8 +621,14 @@ def _generate_completions_hf(
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
 
-    prefix = "CURRENT_ASSUMPTION:" if prime_prefix else ""
-    full_prompt = f"{prompt}\n{prefix}" if prime_prefix else prompt
+    already_primed = prompt.rstrip().endswith("CURRENT_ASSUMPTION:")
+    prefix = "CURRENT_ASSUMPTION:" if (prime_prefix or already_primed) else ""
+    if already_primed:
+        full_prompt = prompt
+    elif prime_prefix:
+        full_prompt = f"{prompt}\n{prefix}"
+    else:
+        full_prompt = prompt
 
     device = next(model.parameters()).device
     completions: list[str] = []
@@ -645,7 +666,7 @@ def _generate_completions_hf(
             new_tokens = row[prompt_len:]
             decoded = tokenizer.decode(new_tokens, skip_special_tokens=True)
             cleaned = truncate_at_stop(decoded, STOP_STRINGS)
-            completions.append(f"{prefix}{cleaned}" if prime_prefix else cleaned)
+            completions.append(f"{prefix}{cleaned}" if prefix else cleaned)
         remaining -= cur_bs
 
     return completions
@@ -761,7 +782,7 @@ def run_zero_shot_baseline(
                 f"pass@16={target_summary['pass_at_16']:.3f} | "
                 f"syntax={target_summary['syntax_rate']:.2f} | "
                 f"dim_ok={target_summary['dim_ok_rate']:.2f} | "
-                f"mean_rew={target_summary['mean_reward']:+.3f}"
+                f"rew={target_summary['mean_reward']:+.3f}+/-{target_summary['std_reward']:.3f}"
             )
     finally:
         if model is not None:

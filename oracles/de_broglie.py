@@ -73,82 +73,70 @@ _EXTRAP_LAM = H_SI / _EXTRAP_P
 
 
 def _format_standard_table() -> str:
-    rows = [
-        "| Beam Run | m (kg) | p (kg*m/s) | lam (m) |",
-        "|:---|---:|---:|---:|",
-    ]
+    rows = [f"  {'Beam Run':<16}{'m (kg)':<14}{'p (kg*m/s)':<14}{'lam (m)':<14}"]
     for idx, (m_v, p_v, l_v) in enumerate(zip(_TRAIN_M, _TRAIN_P, _TRAIN_LAM), start=1):
-        rows.append(f"| Cathode Run {idx} | {m_v:.4e} | {p_v:.3e} | {l_v:.5e} |")
+        rows.append(
+            f"  {'Cathode Run ' + str(idx):<16}{m_v:<14.4e}{p_v:<14.3e}{l_v:<14.5e}"
+        )
     return "\n".join(rows)
 
 
 def _format_swapped_table() -> str:
-    rows = [
-        "| Run | x2 (kg) | x1 (kg*m/s) | y (m) |",
-        "|:---|---:|---:|---:|",
-    ]
+    rows = [f"  {'Run':<10}{'x2 (kg)':<14}{'x1 (kg*m/s)':<14}{'y (m)':<14}"]
     for idx, (m_v, p_v, l_v) in enumerate(zip(_TRAIN_M, _TRAIN_P, _TRAIN_LAM), start=1):
-        rows.append(f"| Run {idx} | {m_v:.4e} | {p_v:.3e} | {l_v:.5e} |")
+        rows.append(
+            f"  {'Run ' + str(idx):<10}{m_v:<14.4e}{p_v:<14.3e}{l_v:<14.5e}"
+        )
     return "\n".join(rows)
 
 
 _PROMPT_STANDARD = f"""Experimental Corpuscular Diffraction Note (1913)
 
-Monochromatic cathode-ray beams of known corpuscular mass `m` (measured following
-J. J. Thomson, 1897) and linear momentum `p` directed upon a nickel crystal
+Monochromatic cathode-ray beams of known corpuscular mass m (measured following
+J. J. Thomson, 1897) and linear momentum p directed upon a nickel crystal
 grating (analogous to the 1912-1913 crystal-lattice diffraction experiments of
 von Laue and Bragg) yield sharp angular interference maxima. Applying the grating
-condition determines an effective diffraction wavelength `lam` (in meters) for
+condition determines an effective diffraction wavelength lam (in meters) for
 each beam momentum.
 
 Under classical corpuscular mechanics, material particles possess no
-momentum-dependent wave periodicity (`lam = 0`).
+momentum-dependent wave periodicity (lam = 0).
 
 Available physical variables and SI constants:
-- `h = {H_SI:.8e}` J*s (kg m^2 s^-1): Planck's action constant from black-body radiation (1900) (dimension: [M L^2 T^-1])
-- `p`: corpuscular linear momentum in kg*m/s (dimension: [M L T^-1])
-- `m`: corpuscular mass in kg (dimension: [M])
-- `c = {C_SI:.1f}` m/s: speed of light in vacuum (dimension: [L T^-1])
+  h = {H_SI:.8e} J*s (kg m^2 s^-1): Planck's action constant from black-body radiation (1900) (dimension: M L^2 T^-1)
+  p: corpuscular linear momentum in kg*m/s (dimension: M L T^-1)
+  m: corpuscular mass in kg (dimension: M)
+  c = {C_SI:.1f} m/s: speed of light in vacuum (dimension: L T^-1)
 
 Observed cathode-ray diffraction table:
 {_format_standard_table()}
 
-Task:
-Propose a concise, dimensionally consistent closed-form physical law predicting
-the effective diffraction wavelength `lam` (in meters) that extrapolates to high
-momenta and heavier corpuscles. Use ONLY the allowed symbols `h`, `p`, `m`, `c`,
-mathematical constant `pi`, and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
-
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line physical assumption explaining the observed corpuscular diffraction>
-EQUATION: <valid SymPy expression for lam>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+physical assumption and a concise, dimensionally consistent plain algebraic formula
+predicting lam (in meters) across high momenta and heavier corpuscles using only
+h, p, m, c, pi, and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
 _PROMPT_SWAPPED = f"""Empirical Wavelength-Type Scaling Analysis
 
-Precision measurements of a length-type output `y` (units: m, dimension [L])
-vary with inputs `x1`, `x2` and calibrated physical constants `k0`, `k1`,
-contradicting the null baseline `y = 0`.
+Precision measurements of a length-type output y (units: m, dimension L)
+vary with inputs x1, x2 and calibrated physical constants k0, k1,
+contradicting the null baseline y = 0.
 
 Available variables and SI constants:
-- `k0 = {H_SI:.8e}` kg m^2 s^-1 (dimension: [M L^2 T^-1])
-- `x1`: momentum-type input in kg*m/s (dimension: [M L T^-1])
-- `x2`: mass-type input in kg (dimension: [M])
-- `k1 = {C_SI:.1f}` m/s (dimension: [L T^-1])
+  k0 = {H_SI:.8e} kg m^2 s^-1 (dimension: M L^2 T^-1)
+  x1: momentum-type input in kg*m/s (dimension: M L T^-1)
+  x2: mass-type input in kg (dimension: M)
+  k1 = {C_SI:.1f} m/s (dimension: L T^-1)
 
 Calibration table:
 {_format_swapped_table()}
 
-Task:
-Propose a concise, dimensionally consistent closed-form law predicting `y` (in meters)
-that generalizes to much larger `x1` and `x2`. Use ONLY the allowed symbols `k0`,
-`x1`, `x2`, `k1`, mathematical constant `pi`, and standard SymPy operators
-(`+`, `-`, `*`, `/`, `**`, `sqrt`). Do NOT use any other variable names.
-
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line assumption describing the empirical scaling law>
-EQUATION: <valid SymPy expression for y>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+assumption and a concise, dimensionally consistent plain algebraic formula
+predicting y (in meters) for larger x1 and x2 using only k0, x1, x2, k1, pi,
+and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
 
 def build_de_broglie_oracle() -> PhysicsOracle:

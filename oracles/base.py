@@ -70,8 +70,9 @@ ALLOWED_FUNCTIONS: dict[str, Any] = {
 
 _TRANSCENDENTAL_FUNCS = (sympy.sin, sympy.cos, sympy.tan, sympy.exp, sympy.log)
 
-_ASSUMPTION_RE = re.compile(r"(?mi)^\s*CURRENT_ASSUMPTION\s*:\s*(.*?)\s*$")
-_EQUATION_RE = re.compile(r"(?mi)^\s*EQUATION\s*:\s*(.*?)\s*$")
+_ASSUMPTION_RE = re.compile(r"(?mi)(?:^|\s)CURRENT_ASSUMPTION\s*:\s*([^\r\n]*)")
+_EQUATION_RE = re.compile(r"(?mi)(?:^|\s)EQUATION\s*:\s*([^\r\n]*)")
+_INLINE_EQ_TAIL_RE = re.compile(r"(?i)\s*\bEQUATION\s*:.*$")
 
 MAX_EQUATION_CHARS = 600
 MAX_AST_NODES_RAW = 250
@@ -150,17 +151,19 @@ def find_banned_terms(text: str) -> list[str]:
 
 
 def extract_structured_fields(text: str) -> tuple[str | None, str | None]:
-    """Extract the last `CURRENT_ASSUMPTION:` and `EQUATION:` lines from a completion."""
+    """Extract the last `CURRENT_ASSUMPTION:` and `EQUATION:` fields (multiline or inline)."""
     if not isinstance(text, str):
         return None, None
     assumption_matches = _ASSUMPTION_RE.findall(text)
     equation_matches = _EQUATION_RE.findall(text)
-    assumption = assumption_matches[-1].strip() if assumption_matches else None
-    if assumption == "":
-        assumption = None
-    equation = equation_matches[-1].strip() if equation_matches else None
-    if equation == "":
-        equation = None
+    assumption: str | None = None
+    if assumption_matches:
+        cleaned_a = _INLINE_EQ_TAIL_RE.sub("", assumption_matches[-1]).strip()
+        assumption = cleaned_a if cleaned_a else None
+    equation: str | None = None
+    if equation_matches:
+        cleaned_e = equation_matches[-1].strip()
+        equation = cleaned_e if cleaned_e else None
     return assumption, equation
 
 
@@ -342,8 +345,12 @@ def safe_parse_equation(
     if lhs_err or rhs_str is None:
         return None, None, lhs_err or "empty_rhs"
 
+    # Translate standard math exponentiation `^` to Python `**` BEFORE AST/DoS validation.
+    # Bitwise XOR (`ast.BitXor`) remains disallowed by the AST allowlist.
+    normalized_rhs = rhs_str.replace("^", "**")
+
     try:
-        py_ast = ast.parse(rhs_str, mode="eval")
+        py_ast = ast.parse(normalized_rhs, mode="eval")
     except SyntaxError:
         return None, rhs_str, "python_syntax_error"
 
@@ -362,7 +369,7 @@ def safe_parse_equation(
 
     try:
         expr = sympy.sympify(
-            rhs_str,
+            normalized_rhs,
             locals=safe_locals,
             evaluate=True,
             convert_xor=False,

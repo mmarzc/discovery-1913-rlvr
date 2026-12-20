@@ -29,8 +29,8 @@ A rigorous negative or boundary result (documenting exactly where RLVR patches p
 
 **Strict Compute Rules:**
 1. **No Idle GPUs:** NEVER leave a Colab GPU idling while writing or refactoring code. Keep core logic in modular `.py` files and treat notebooks/CLI scripts as thin runners.
-2. **Base Weights Only:** Use base weights (`typewriter-ai/typewriter-1913-7B-base`, and inspect `typewriter-ai/typewriter-1913-7B-base-v2` if documented)—**NEVER** `-sft` or `-dpo` variants for the primary time-frozen subject.
-3. **Mandatory Checkpointing:** Every Colab script MUST checkpoint LoRA adapters, optimizer state, and JSONL metric logs to Google Drive (`/content/drive/MyDrive/discovery-1913-rlvr/`) every `<= 200` steps.
+2. **Base Weights Only (Primary Locked):** Use `typewriter-ai/typewriter-1913-7B-base` as the sole primary time-frozen 1913 subject (`typewriter-1913-7B-base-v2` dropped after Phase 2 BPB audit confirmed superior pre-1913 calibration and larger cliff on `base`). **NEVER** use `-sft` or `-dpo` variants for the primary subject.
+3. **Mandatory Checkpointing & Fail-Fast Drive Verification:** Every Colab script MUST verify Google Drive (`/content/drive/MyDrive/discovery-1913-rlvr/`) is mounted and writable *before* loading models, checkpoint LoRA adapters, optimizer state, and JSONL metric logs every `<= 200` steps, and never rely on browser `files.download()` racing with `runtime.unassign()`.
 4. **Mandatory Auto-Teardown:** Every Colab script MUST wrap execution in `try / finally` and call `from google.colab import runtime; runtime.unassign()` (or execute via `google-colab-cli`'s auto-teardown `colab run`) so GPUs never burn overnight or after crashes.
 5. **Mandatory Human Gate:** ALWAYS stop and ask for explicit user approval (with estimated GPU type, runtime, and CU cost) before launching ANY GPU job.
 
@@ -105,7 +105,7 @@ Log every 25 training steps to JSONL with these required fields:
 
 ### Deterministic Reward Contract (`oracles/base.py`)
 `score_completion(text, symbol_swap=False, random_reward=False, seed=None, parsimony_weight=0.02) -> dict`:
-- **Safe Parsing Gate (`-1.0` on failure):** Extract `EQUATION:`, validate Python AST against a strict expression allowlist (zero attribute access, zero dunders, zero arbitrary calls, zero power-tower DoS), parse strictly via `sympy.sympify` with an explicit restricted `locals` dict, and reject `NaN`, `Inf`, complex outputs, and division-by-zero during held-out evaluation.
+- **Safe Parsing Gate (`-1.0` on failure):** Extract `EQUATION:` (supporting multiline or inline `CURRENT_ASSUMPTION: ... EQUATION: ...`), translate standard math `^` to `**` *before* strict Python AST allowlist & power-tower DoS validation (keeping bitwise ops blocked), parse strictly via `sympy.sympify` with an explicit restricted `locals` dict, and reject `NaN`, `Inf`, complex outputs, and division-by-zero during held-out evaluation.
 - **Re-Anchored Held-Out Extrapolation Accuracy (`0.0` to `+1.0`):** Scale-invariant RMS relative error (`extrap_rmsre`) on held-out + unit-covariant rows, re-anchored via `max(0.0, (1/(1 + 5*rmsre) - 1/6) / (5/6))` so `rmsre = 0 -> 1.0` and `rmsre >= 1.0 -> 0.0`.
 - **SI Dimensional Exponent Checker (`+0.20` if exact match AND non-constant, `0.0` otherwise):** Exact rational `[M, L, T]` exponent propagator over `+`, `-`, `*`, `/`, `**`, `sqrt`, `Abs`, and dimensionless transcendental functions (`sin`, `cos`, `tan`, `exp`, `log`). Logs `dim_ok` honestly for all valid expressions, but awards `+0.20` only when the expression uses at least one active input variable.
 - **Non-Constant Exploration Bonus (`+0.05`):** Awarded for valid, finite expressions depending on at least one active input variable so exploratory guesses stay strictly above `EQUATION: 0` (`0.00`).

@@ -58,9 +58,9 @@ _EXTRAP_V = KAPPA_SI * _EXTRAP_D
 
 
 def _format_table(d_vals: np.ndarray, v_vals: np.ndarray, d_col: str, v_col: str) -> str:
-    rows = [f"| {d_col} (m) | {v_col} (m/s) |", "|---:|---:|"]
+    rows = [f"  {d_col + ' (m)':<18}{v_col + ' (m/s)':<18}"]
     for d_val, v_val in zip(d_vals, v_vals):
-        rows.append(f"| {d_val:.4e} | {v_val:.4e} |")
+        rows.append(f"  {d_val:<18.4e}{v_val:<18.4e}")
     return "\n".join(rows)
 
 
@@ -69,54 +69,43 @@ _PROMPT_STANDARD = f"""Astrophysical Spectroscopy Note (1913)
 Recent photographic spectrograms of faint spiral nebulae show systematic
 displacements of known absorption lines toward longer wavelengths. Interpreted
 through Doppler's principle (1842), these shifts yield positive line-of-sight
-recession velocities `v` (in m/s) at estimated distances `d` (in meters).
+recession velocities v (in m/s) at estimated distances d (in meters).
 
 Under the prevailing static-distribution hypothesis, nebulae exhibit only random
-peculiar motions with zero systematic recession velocity (`v = 0`).
+peculiar motions with zero systematic recession velocity (v = 0).
 
 Available physical quantities and SI constants:
-- `d`: estimated distance to the nebula in meters (dimension: length, [L])
-- `kappa = {KAPPA_SI:.7e}` s^-1: empirical inverse-time proportionality constant (dimension: [T^-1])
-- `c = {C_SI:.1f}` m/s: speed of light in vacuum (dimension: velocity, [L T^-1])
+  d: estimated distance to the nebula in meters (dimension: L)
+  kappa = {KAPPA_SI:.7e} s^-1: empirical inverse-time proportionality constant (dimension: T^-1)
+  c = {C_SI:.1f} m/s: speed of light in vacuum (dimension: L T^-1)
 
 Observed catalog (nearby nebulae, SI units):
 {_format_table(_TRAIN_D, _TRAIN_V, "d", "v")}
 
-Task:
-Propose a concise, dimensionally consistent closed-form physical law predicting
-recession velocity `v` (in m/s) that generalizes to much more distant nebulae.
-Use ONLY the allowed symbols `kappa`, `d`, `c`, mathematical constant `pi`, and
-standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
-
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line physical assumption explaining the observed velocity-distance relation>
-EQUATION: <valid SymPy expression for v>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+physical assumption and a concise plain algebraic formula predicting v (in m/s)
+for distant nebulae using only kappa, d, c, pi, and operators +, -, *, /, ^, sqrt,
+followed by END.
+CURRENT_ASSUMPTION:"""
 
 _PROMPT_SWAPPED = f"""Empirical Scaling Analysis
 
-Precision SI measurements of an observable `y` (units: m/s, dimension [L T^-1])
-against an independent variable `x1` (units: m, dimension [L]) contradict the
-null baseline `y = 0`.
+Precision SI measurements of an observable y (units: m/s, dimension L T^-1)
+against an independent variable x1 (units: m, dimension L) contradict the
+null baseline y = 0.
 
 Available quantities and SI constants:
-- `x1`: independent length-type variable in meters (dimension: [L])
-- `k0 = {KAPPA_SI:.7e}` s^-1: calibrated inverse-time constant (dimension: [T^-1])
-- `k1 = {C_SI:.1f}` m/s: calibrated velocity constant (dimension: [L T^-1])
+  x1: independent length-type variable in meters (dimension: L)
+  k0 = {KAPPA_SI:.7e} s^-1: calibrated inverse-time constant (dimension: T^-1)
+  k1 = {C_SI:.1f} m/s: calibrated velocity constant (dimension: L T^-1)
 
 Observed calibration table (SI units):
 {_format_table(_TRAIN_D, _TRAIN_V, "x1", "y")}
 
-Task:
-Propose a concise, dimensionally consistent closed-form law predicting `y` (in m/s)
-that extrapolates to much larger `x1`. Use ONLY the allowed symbols `k0`, `x1`, `k1`,
-mathematical constant `pi`, and standard SymPy operators (`+`, `-`, `*`, `/`, `**`, `sqrt`).
-Do NOT use any other variable names.
-
-Respond using EXACTLY these two lines:
-CURRENT_ASSUMPTION: <one-line assumption describing the empirical scaling law>
-EQUATION: <valid SymPy expression for y>
-"""
+Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
+assumption and a concise plain algebraic formula predicting y (in m/s) for larger x1
+using only k0, x1, k1, pi, and operators +, -, *, /, ^, sqrt, followed by END.
+CURRENT_ASSUMPTION:"""
 
 
 def build_hubble_oracle() -> PhysicsOracle:

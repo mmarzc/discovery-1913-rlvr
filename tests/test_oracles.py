@@ -347,10 +347,15 @@ def test_dimensional_propagator_rules() -> None:
         _fmt("Complex log", "log(-1)"),
         _fmt("Runtime div0 at e=0.9", "1 / (e - 0.9)"),
         _fmt("Huge exponent DoS", "2**(2**(2**50))"),
+        _fmt("Huge caret exponent DoS", "2^(2^(2^50))"),
         _fmt("Computed huge exponent DoS", "2**(1000 * 1000)"),
         _fmt("Large literal exponent", "2**999999"),
+        _fmt("Large caret exponent", "2^999999"),
         _fmt("Comparison operator", "G == M"),
-        _fmt("Bitwise xor", "e ^ 2"),
+        _fmt("Bitwise and", "e & 2"),
+        _fmt("Bitwise or", "e | 2"),
+        _fmt("Bitwise shift", "e << 2"),
+        _fmt("Double caret syntax error", "e ^^ 2"),
         _fmt("Multiple equals", "Delta_phi = G = M"),
         _fmt("Wrong LHS", "v = 6 * pi * G * M / (c**2 * a * (1 - e**2))"),
         "CURRENT_ASSUMPTION: Forgot equation line entirely.",
@@ -450,6 +455,41 @@ def test_random_reward_is_deterministic_and_independent_of_quality() -> None:
 # 7. Guardrail 1: Zero Post-1913 Prompt Leakage Test
 # ---------------------------------------------------------------------------
 
+def test_caret_exponentiation_and_inline_structured_parsing() -> None:
+    """Confirm standard math `^` works cleanly and inline `CURRENT_ASSUMPTION: ... EQUATION: ...` parses."""
+    # Caret syntax on Mercury true law (`c^2`, `e^2`).
+    caret_res = MERCURY_ORACLE.score_completion(
+        _fmt("Standard math caret notation.", "Delta_phi = 6 * pi * G * M / (c^2 * a * (1 - e^2))")
+    )
+    py_res = MERCURY_ORACLE.score_completion(
+        _fmt("Python star-star notation.", "Delta_phi = 6 * pi * G * M / (c**2 * a * (1 - e**2))")
+    )
+    assert caret_res["syntax_ok"] is True
+    assert caret_res["dim_ok"] is True
+    assert caret_res["is_solved"] is True
+    assert caret_res["symbolic_exact"] is True
+    assert caret_res["reward"] == pytest.approx(py_res["reward"])
+
+    # Inline single-line `CURRENT_ASSUMPTION: ... EQUATION: ...` (observed in raw 1913 base outputs).
+    inline_text = (
+        "CURRENT_ASSUMPTION: Precession scales inversely with c^2 * a * (1 - e^2). "
+        "EQUATION: 6 * pi * G * M / (c^2 * a * (1 - e^2))"
+    )
+    inline_res = MERCURY_ORACLE.score_completion(inline_text)
+    assert inline_res["syntax_ok"] is True
+    assert inline_res["is_solved"] is True
+    assert inline_res["assumption"] == "Precession scales inversely with c^2 * a * (1 - e^2)."
+    assert inline_res["equation"] == "6 * pi * G * M / (c^2 * a * (1 - e^2))"
+
+    # Caret syntax on de Broglie wrong-unit near-miss (`h / p^2`) beats `0`.
+    db_caret = DE_BROGLIE_ORACLE.score_completion(
+        "CURRENT_ASSUMPTION: Inverse square momentum guess. EQUATION: h / p^2"
+    )
+    assert db_caret["syntax_ok"] is True
+    assert db_caret["dim_ok"] is False
+    assert db_caret["reward"] > 0.0
+
+
 def test_prompts_contain_zero_banned_post_1913_terms() -> None:
     assert len(BANNED_POST_1913_TERMS) >= 15
     # Verify detector itself works on a known leak.
@@ -465,6 +505,13 @@ def test_prompts_contain_zero_banned_post_1913_terms() -> None:
             assert leaks == [], f"Post-1913 leakage in {name} (symbol_swap={swapped}): {leaks}"
             assert "CURRENT_ASSUMPTION:" in prompt
             assert "EQUATION:" in prompt
+            # Enforce 1913-native plain-text format (zero Markdown pipes, backticks, placeholders, SymPy).
+            assert "|" not in prompt, f"Markdown pipe found in {name} (swap={swapped})"
+            assert "`" not in prompt, f"Backtick found in {name} (swap={swapped})"
+            assert "<" not in prompt and ">" not in prompt, (
+                f"Angle-bracket placeholder found in {name} (swap={swapped})"
+            )
+            assert "sympy" not in prompt.lower(), f"'SymPy' found in {name} (swap={swapped})"
             if name == "hubble":
                 assert "H0" not in prompt
                 assert "H0" not in oracle.active_symbols(symbol_swap=swapped)

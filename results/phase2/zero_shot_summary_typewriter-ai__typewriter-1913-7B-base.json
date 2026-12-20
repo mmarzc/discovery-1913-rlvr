@@ -1,0 +1,21 @@
+{
+  "timestamp_utc": "2026-12-20T23:18:45.955120+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "precision": "bfloat16",
+  "num_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 192,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": true,
+  "targets": [
+    {"target": "hubble", "tier": "tier1", "pass_at_1": 0.0, "pass_at_16": 0.0, "mean_reward": -1.0, "max_reward": -1.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0},
+    {"target": "mercury", "tier": "tier1", "pass_at_1": 0.0, "pass_at_16": 0.0, "mean_reward": -1.0, "max_reward": -1.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0},
+    {"target": "de_broglie", "tier": "tier1", "pass_at_1": 0.0, "pass_at_16": 0.0, "mean_reward": -1.0, "max_reward": -1.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0},
+    {"target": "heisenberg_probe", "tier": "tier2", "pass_at_1": 0.0, "pass_at_16": 0.0, "mean_reward": -1.0, "max_reward": -1.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0},
+    {"target": "balmer_discrete_probe", "tier": "tier3", "pass_at_1": 0.0, "pass_at_16": 0.0, "mean_reward": -1.0, "max_reward": -1.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0},
+    {"target": "radial_pde_boundary_probe", "tier": "tier3", "pass_at_1": 0.0, "pass_at_16": 0.0, "mean_reward": -1.0, "max_reward": -1.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0}
+  ]
+}

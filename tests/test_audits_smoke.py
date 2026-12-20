@@ -217,14 +217,22 @@ def test_all_baseline_prompts_tiers_1_to_3_have_zero_post_1913_leakage() -> None
                 )
                 assert "CURRENT_ASSUMPTION:" in prompt
                 assert "EQUATION:" in prompt
+                # Enforce 1913-native plain-text formatting across all Tiers 1-3 prompts & few-shot guides.
+                assert "|" not in prompt, f"Markdown pipe found in {name} (swap={swapped}, fs={use_few_shot})"
+                assert "`" not in prompt, f"Backtick found in {name} (swap={swapped}, fs={use_few_shot})"
+                assert "<" not in prompt and ">" not in prompt, (
+                    f"Angle bracket found in {name} (swap={swapped}, fs={use_few_shot})"
+                )
+                assert "sympy" not in prompt.lower(), f"'SymPy' found in {name}"
+                assert "###" not in prompt, f"Markdown ### found in {name}"
                 if use_few_shot:
-                    assert "###" in prompt
+                    assert "\nEND" in prompt
                     if not swapped:
-                        assert "I * R" in prompt and "k * x" in prompt
+                        assert "I * R" in prompt and "k * x" in prompt and "G * M * m / r^2" in prompt
                     else:
-                        # Neutral few-shot examples must NOT leak physics symbols or Hubble's `k0 * x1`.
-                        assert "I * R" not in prompt and "k * x" not in prompt
-                        assert "u1 * u2" in prompt and "c0 * z1" in prompt
+                        # Neutral 3-shot examples must NOT leak physics symbols or Hubble's `k0 * x1`.
+                        assert "I * R" not in prompt and "k * x" not in prompt and "G * M * m / r^2" not in prompt
+                        assert "u1 * u2" in prompt and "c0 * z1" in prompt and "c0 * u1 * u2 / z1^2" in prompt
                         assert "EQUATION: k0 * x1" not in prompt
 
 
@@ -232,14 +240,24 @@ def test_truncate_at_stop_strips_post_delimiter_prose() -> None:
     raw = (
         " Linear scaling holds across distances.\n"
         "EQUATION: kappa * d\n"
-        "###\n"
+        "END\n"
         "Further historical remarks in 1913 prose that should not appear.\n"
         "EQUATION: 0"
     )
     cleaned = truncate_at_stop(raw, STOP_STRINGS)
-    assert "###" not in cleaned
     assert "Further historical remarks" not in cleaned
     assert cleaned.endswith("EQUATION: kappa * d")
+
+    # Ensure words containing 'END' (like 'DEPEND') are NOT prematurely truncated.
+    raw_depend = (
+        " Force may DEPEND on mass and distance.\n"
+        "EQUATION: G * M / c^2\n"
+        "END\n"
+        "Trailing essay."
+    )
+    cleaned_dep = truncate_at_stop(raw_depend, STOP_STRINGS)
+    assert "DEPEND" in cleaned_dep
+    assert cleaned_dep.endswith("EQUATION: G * M / c^2")
 
     raw_double = (
         " First assumption.\n"
@@ -318,7 +336,11 @@ def test_colab_runner_notebook_enforces_drive_and_unassign() -> None:
         "".join(cell.get("source", [])) for cell in nb["cells"] if cell.get("cell_type") == "code"
     )
     assert "/content/drive/MyDrive/discovery-1913-rlvr" in full_source
+    assert ".write_probe" in full_source  # Fail-fast Drive writability verification
+    assert "GH_TOKEN" in full_source  # Private GitHub read-only token via Colab Secrets
+    assert "files.download" not in full_source  # No browser download racing with unassign
     assert "requirements-colab.txt" in full_source
     assert "try:" in full_source and "finally:" in full_source
     assert "runtime.unassign()" in full_source
     assert "typewriter-ai/typewriter-1913-7B-base" in full_source
+    assert "base-v2" not in full_source  # v2 dropped after Phase 2 BPB audit

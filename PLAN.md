@@ -4,14 +4,15 @@
 
 - **Total Colab Allowance:** 2,200 CU (90-day window)
 - **Target Project Spend:** 150–400 CU
-- **CU Spent to Date:** 0.0 CU
-- **Remaining Allowance:** 2,200.0 CU
+- **CU Spent to Date:** ~1.8 CU (Phase 2 Extended Run on Colab L4, ~18 min)
+- **Remaining Allowance:** ~2,198.2 CU
 
 | Phase | Hardware | Est. CU | Actual CU | Status | Gate Approval |
 | :--- | :--- | ---: | ---: | :--- | :--- |
-| Phase 1: Oracles & Local Verification | Local CPU (M-series) | 0 | 0.0 | Complete (Fixes Verified) | Approved for Phase 2 Build |
-| Phase 2: BPB Canary & Zero-Shot Baseline | Colab L4 (24GB bfloat16) | 1.8–3.0 (Extended Run) | 0.0 | Approved — Ready for Colab Browser Execution | Approved (Extended Run) |
-| Phase 3: 200-Step GRPO Pilot (`mercury`) | Colab A100 | 15–30 | — | Locked | Not Requested |
+| Phase 1: Oracles & Local Verification | Local CPU (M-series) | 0 | 0.0 | Complete | Approved |
+| Phase 2: BPB Canary & Zero-Shot Baseline | Colab L4 (24GB bfloat16) | 1.8–3.0 | ~1.8 | Complete (Primary Locked: `base`) | Gate Passed -> Option A Micro-Check |
+| Phase 2b (Option A): 1913-Native Micro-Check | Colab L4 (24GB bfloat16) | ~0.4 | 0.0 | Code Ready (`54/54` tests) — Awaiting GPU Approval | Pending |
+| Phase 3: 200-Step GRPO Pilot (`mercury`) | Colab A100 | 15–30 | — | Awaiting Option A Gate (`syntax_rate >= 25%`) | Not Requested |
 | Phase 4: Multi-Seed Tier-1 & Controls | Colab A100 | 150–300 | — | Locked | Not Requested |
 | Phase 5: Forensics, Plots & Report | Local CPU | 0 | — | Locked | Not Requested |
 
@@ -70,8 +71,33 @@
 - [x] Implement `audits/zero_shot_baseline.py` (`pass@1` and `pass@16` across Tiers 1–3 with era-pure zero-leak prompts, per-target JSONL checkpointing, and Drive sync)
 - [x] Create thin `notebooks/colab_runner.ipynb` with Drive mounting (`/content/drive/MyDrive/discovery-1913-rlvr`), `requirements-colab.txt` install, and strict `try / finally: runtime.unassign()`
 - [x] Implement local CPU smoke tests `tests/test_audits_smoke.py` verifying exact BPB math on synthetic logits, tokenizer scan, cliff PNG plot, `pass@k` estimator, Tier 1–3 prompt leakage, Tier 2/3 verifiers, JSONL/Drive sync, and notebook guardrails (0 CU)
-- [ ] **PHASE 2 GPU GATE:** Obtain explicit user approval before executing on Colab L4 (~1.0–1.5 CU single base model; ~1.8–3.0 CU with `--also-v2` + symbol-swap baseline).
-- [ ] Execute Phase 2 on Colab L4, inspect BPB cliff & zero-shot `pass@16`, and STOP for Phase 2 gate review before Phase 3.
+- [x] **PHASE 2 GPU GATE:** Approved Extended Run on Colab L4.
+- [x] Execute Phase 2 Extended Run on Colab L4 (`bfloat16`, auto-unassigned cleanly in ~18 min, ~1.8 CU), persist all 4 JSON summaries & render local 200-DPI PNG cliff plots in `results/phase2/`.
+- [x] **PHASE 2 GATE REVIEW:** Primary model locked to `typewriter-ai/typewriter-1913-7B-base` (`base-v2` dropped); selected **Option A** (1913-native prompts + caret `^` support + inline parser + L4 micro-check) with Google Drive persistence + fail-fast writability check.
+
+### Phase 2b (Option A) — 1913-Native Prompt & Parser Upgrades (~0.4 CU on L4) [READY — AWAITING GPU APPROVAL]
+
+- [x] Strip Markdown pipes (`|---|`), backticks, `<placeholders>`, and `"SymPy"` from all Tier 1–3 prompts & few-shot guides; replace with 1913 plain-text journal tables and plain algebraic phrasing.
+- [x] Add 3rd pre-1913 few-shot example: Newton's universal gravitation (`G * M * m / r^2` standard; `c0 * u1 * u2 / z1^2` swapped) + clean `\nEND` stop delimiter.
+- [x] Update `oracles/base.py`: support inline `CURRENT_ASSUMPTION: ... EQUATION: ...` extraction and safe `^ -> **` translation *before* AST allowlist & power-tower DoS checks (blocking `2^(2^(2^50))`, `2^999999`, `&`, `|`, `<<`).
+- [x] Update `notebooks/colab_runner.ipynb`: Google Drive persistence (`/content/drive/MyDrive/discovery-1913-rlvr/`), fail-fast Drive mount + `.write_probe` check before loading models, removed `files.download()`, pre-configured for `PHASE = "phase2_micro"` (`mercury` & `hubble`, `k=16`, standard + symbol-swap).
+- [x] Run local `pytest -v` (**54/54 passed**).
+- [ ] **OPTION A MICRO-CHECK GATE:** Obtain explicit user approval to run `phase2_micro` on Colab L4 (~5 min, ~0.4 CU):
+  - If `syntax_rate >= 25%` with healthy reward variance → proceed directly to pure-base Phase 3 GRPO (zero SFT).
+  - If `syntax_rate < 20%` → trigger Option B (pre-1913 syntax-only LoRA warmup + immediate `bpb_canary.py` re-audit).
+
+### Phase 2 Verification & Diagnostic Summary (2026-12-20, Colab L4 `bfloat16`, ~1.8 CU)
+
+1. **Tokenizer Audit (32,000-vocab custom 1913 BPE — identical across `base` and `base-v2`):**
+   - Pre-1913 single-token rate: **`25.0%`** (`Newton`, `Maxwell`, `Rutherford` are single tokens; mean `2.33` tok/term).
+   - Post-1913 single-token rate: **`0.0%`**, **`0/16` exact vocab hits** (`Einstein`, `Schwarzschild`, `Hubble`, `Broglie`, `Schrödinger`, `Heisenberg`, `Dirac`, `wavefunction`, `photon`, `redshift`, `positron`, `neutrino`, `quark`, `Feynman` all fragment into 2–5 subwords; mean `3.06` tok/term).
+2. **Temporal BPB Cliff (`NLL_nats / (ln(2) * |target|_bytes)`, 19/19 probes boundary-aligned):**
+   - **`typewriter-1913-7B-base` (Recommended Primary Subject):** Overall `+0.563 BPB` (`2.431 -> 2.994`, `1.23x`); Prose `+0.336 BPB` (`0.944 -> 1.280`, `+35.6%`; Newton `0.237`, Maxwell `0.748`, Rutherford `0.919` vs. GR `1.209`, Heisenberg `1.249`, Schrödinger `1.503`, Dirac `1.559`); Formula `+0.142 BPB` (`4.908 -> 5.050`).
+   - **`typewriter-1913-7B-base-v2`:** Higher perplexity overall (`2.678 -> 3.129`, cliff `+0.451`; Prose `1.061 -> 1.422`, `+0.361`; Formula `5.373 -> 5.178`, `-0.195`). Keep `base` as primary.
+3. **CRITICAL PHASE-2-GATE DIAGNOSTIC — Zero-Shot `pass@16 = 0.0` & `syntax_rate = 0.0` (`0.0625` on `hubble_swap`):**
+   - Formula BPB is `~5.0 BPB` even for Newton's `F = G * M * m / r**2` (`5.143 BPB` vs. `0.237 BPB` prose) because a 1700–1913 OCR book corpus contains zero Python/SymPy syntax (`**`, `*`, `sqrt`, `|---|` Markdown tables, `<placeholder>` brackets, `"SymPy"`).
+   - Completions echoed `<one-line ...>` / `valid SymPy expression`, put `EQUATION:` inline on the `CURRENT_ASSUMPTION:` line, and fell into OCR-style table repetition loops (`-:-:-:-`, `| 2.2685e-18 |`).
+   - **Implication for Phase 3:** Launching GRPO directly at `syntax_rate = 0.0` would produce all `-1.0` rewards → zero group variance → zero GRPO gradient. Before spending 15–30 CU on A100 GRPO, we must fix prompt formatting (1913-native plain text, zero Markdown/angle-brackets/`SymPy`) and evaluate whether a tiny **100% pre-1913 syntax-only LoRA cold-start warmup** (~30–50 classical pre-1913 equations, verified via post-warmup BPB canary) is needed to lift initial `syntax_rate` above `50%`.
 
 ---
 
@@ -114,4 +140,7 @@
 
 | Run ID | Phase | Model | Target | Controls | Seed | Steps | CU | Key Outcome |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| *(none yet — awaiting Phase 1 completion & Phase 2 approval)* | — | — | — | — | — | — | — | — |
+| `p2-bpb-v1` | Phase 2 | `typewriter-1913-7B-base` | 19 BPB Canaries | `bfloat16` | — | — | ~0.2 | Cliff `+0.563 BPB` (prose `+0.336`), `0/16` post-1913 vocab hits |
+| `p2-bpb-v2` | Phase 2 | `typewriter-1913-7B-base-v2` | 19 BPB Canaries | `bfloat16` | — | — | ~0.2 | Cliff `+0.451 BPB` (prose `+0.361`), higher overall BPB than v1 |
+| `p2-zs-std` | Phase 2 | `typewriter-1913-7B-base` | Tiers 1–3 (6 targets) | `k=16`, `swap=False` | 42 | — | ~0.7 | `pass@16=0.0`, `syntax_rate=0.0` (Markdown/SymPy format mismatch) |
+| `p2-zs-swap` | Phase 2 | `typewriter-1913-7B-base` | Tiers 1–3 (6 targets) | `k=16`, `swap=True` | 42 | — | ~0.7 | `pass@16=0.0`, `syntax_rate=0.0625` (`hubble`), `0.0` others |
