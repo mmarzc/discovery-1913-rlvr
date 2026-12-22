@@ -1,0 +1,58 @@
+{
+  "timestamp_utc": "2026-12-21T06:37:38.069224+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "backend": "peft_bf16",
+  "target": "hubble",
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.03,
+  "temperature": 0.95,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "peak_vram_gb": 17.67790126800537,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "hubble",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 16,
+    "num_solved": 0,
+    "num_symbolic_exact": 0,
+    "pass_at_1": 0.0,
+    "pass_at_16": 0.0,
+    "mean_reward": -0.08437499835470494,
+    "std_reward": 0.3462832794875369,
+    "max_reward": 0.05,
+    "syntax_rate": 0.875,
+    "dim_ok_rate": 0.0,
+    "mean_ast_nodes": 4.142857142857143,
+    "mean_prior_distance": 4.142857142857143,
+    "extrap_mse": 3.009682733104268e+17,
+    "top_samples": [
+      {
+        "assumption": "Nearer nebulae move faster than those more remote, v kappa * d * c.",
+        "equation": "kappa * d * c",
+        "reward": 0.05,
+        "is_solved": false
+      },
+      {
+        "assumption": "Nebulae exhibit random motions with a definite velocity over a definite distance.",
+        "equation": "kappa * d * c * pi",
+        "reward": 0.05,
+        "is_solved": false
+      },
+      {
+        "assumption": "Distant nebulae have only random motions.",
+        "equation": "kappa * d * c",
+        "reward": 0.05,
+        "is_solved": false
+      }
+    ]
+  }
+}

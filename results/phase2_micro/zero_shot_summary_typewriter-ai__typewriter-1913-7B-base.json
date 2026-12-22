@@ -1,0 +1,100 @@
+{
+  "timestamp_utc": "2026-12-20T23:52:32.533715+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "precision": "bfloat16",
+  "num_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 192,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": true,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -1.0,
+      "std_reward": 0.0,
+      "max_reward": -1.0,
+      "syntax_rate": 0.0,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": null,
+      "mean_prior_distance": null,
+      "extrap_mse": null,
+      "top_samples": [
+        {
+          "assumption": "and",
+          "equation": "giving a brief physical assumption and a concise, dimensionally consistent plain algebraic formula predicting Delta_phi (in radians) across arbitrary planets, central masses, and high-eccentric orbits using only G, M, c, a, e, pi, and operators +, -, 1, 1, 1, 1, etc., with only I, J, K, and K, G, M, c, a, e, Pi, and operators.",
+          "reward": -1.0,
+          "is_solved": false
+        },
+        {
+          "assumption": null,
+          "equation": "with a brief physical assumption and with numerical and trigonometric constants.",
+          "reward": -1.0,
+          "is_solved": false
+        },
+        {
+          "assumption": "and",
+          "equation": "a plain algebraic formula giving Delta_phi (in seconds) across an arbitrary planetary orbit and the four arbitrary reference planets.",
+          "reward": -1.0,
+          "is_solved": false
+        }
+      ]
+    },
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.934375,
+      "std_reward": 0.25416453209486173,
+      "max_reward": 0.05,
+      "syntax_rate": 0.0625,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": 1.0,
+      "mean_prior_distance": 1.0,
+      "extrap_mse": 1e+18,
+      "top_samples": [
+        {
+          "assumption": "Resistance to light in space is proportional to the square of the distance.",
+          "equation": "d",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": null,
+          "equation": "v (in m/s) 5 0.9580e-19 1+ 16 0.0909e-09 1+ 15 0.0693e-17 1+ 14 0.0738e-22 1+ 14 0.0835e-17 1+ 13 0.0722e-18 1+ 13 0.0755e-18 1+ 13 0.0795e-15 1+ 12 0.0753e-22 1+ 11 0.0774e-19 1+ 11 0.0772e-21 1+ 10 0.0771e-23 1+ 9 0.0743e-22 1",
+          "reward": -1.0,
+          "is_solved": false
+        },
+        {
+          "assumption": "gravitational force F (newtons) between masses M and m (kg) separated by distance r (m) with constant G (in m/s).",
+          "equation": "G* M* m* (kg) 2r2 \u221an\u00b2 + (m\u00b2 + r\u00b2)\u00b2 2r2/3 \u221an\u00b2+(m\u00b2+r\u00b2)\u00b2 2r2 \u221a n\u00b2 + (m\u00b2 + r\u00b2)\u00b2 2r2 \u221an\u00b2+(m\u00b2+r\u00b2)\u00b2 2r2 \u221an\u00b2+(m\u00b2+r\u00b2)\u00b2 2r2 \u221an\u00b2+(m\u00b2+r\u00b2)\u00b2 2",
+          "reward": -1.0,
+          "is_solved": false
+        }
+      ]
+    }
+  ]
+}

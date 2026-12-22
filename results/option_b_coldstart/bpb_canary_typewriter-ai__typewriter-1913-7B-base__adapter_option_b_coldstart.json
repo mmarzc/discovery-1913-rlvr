@@ -1,0 +1,666 @@
+{
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "precision": "bfloat16+lora",
+  "bpb_formula": "NLL_nats / (ln(2) * |target|_bytes)",
+  "summary": {
+    "n_pre_1913": 8,
+    "n_post_1913": 11,
+    "pre_1913_mean_bpb": 1.8428181671487849,
+    "pre_1913_std_bpb": 1.457879113295452,
+    "post_1913_mean_bpb": 2.486973227051117,
+    "post_1913_std_bpb": 1.4434821443953065,
+    "cliff_delta_bpb": 0.644155059902332,
+    "cliff_ratio": 1.349548898195947,
+    "by_kind": {
+      "prose": {
+        "pre_1913_mean_bpb": 0.833650963354789,
+        "post_1913_mean_bpb": 1.267397403401245,
+        "cliff_delta_bpb": 0.4337464400464559
+      },
+      "formula": {
+        "pre_1913_mean_bpb": 3.5247635068054444,
+        "post_1913_mean_bpb": 3.9504642154309635,
+        "cliff_delta_bpb": 0.4257007086255191
+      }
+    }
+  },
+  "tokenizer_scan": {
+    "vocab_size": 32000,
+    "pre_1913_terms": [
+      {
+        "term": "Newton",
+        "in_vocab_exact": true,
+        "num_tokens": 1,
+        "single_token": true,
+        "pieces": [
+          "\u0120Newton"
+        ]
+      },
+      {
+        "term": "Maxwell",
+        "in_vocab_exact": true,
+        "num_tokens": 1,
+        "single_token": true,
+        "pieces": [
+          "\u0120Maxwell"
+        ]
+      },
+      {
+        "term": "Faraday",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120Far",
+          "ad",
+          "ay"
+        ]
+      },
+      {
+        "term": "Kepler",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120Ke",
+          "pl",
+          "er"
+        ]
+      },
+      {
+        "term": "Laplace",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120La",
+          "place"
+        ]
+      },
+      {
+        "term": "Planck",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120Plan",
+          "ck"
+        ]
+      },
+      {
+        "term": "Rutherford",
+        "in_vocab_exact": true,
+        "num_tokens": 1,
+        "single_token": true,
+        "pieces": [
+          "\u0120Rutherford"
+        ]
+      },
+      {
+        "term": "Balmer",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120Bal",
+          "mer"
+        ]
+      },
+      {
+        "term": "Doppler",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120Do",
+          "pp",
+          "ler"
+        ]
+      },
+      {
+        "term": "perihelion",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120peri",
+          "hel",
+          "ion"
+        ]
+      },
+      {
+        "term": "thermodynamics",
+        "in_vocab_exact": false,
+        "num_tokens": 4,
+        "single_token": false,
+        "pieces": [
+          "\u0120therm",
+          "ody",
+          "nam",
+          "ics"
+        ]
+      },
+      {
+        "term": "electromagnetism",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120electrom",
+          "agnet",
+          "ism"
+        ]
+      }
+    ],
+    "post_1913_terms": [
+      {
+        "term": "Einstein",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120E",
+          "in",
+          "stein"
+        ]
+      },
+      {
+        "term": "spacetime",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120space",
+          "time"
+        ]
+      },
+      {
+        "term": "Schwarzschild",
+        "in_vocab_exact": false,
+        "num_tokens": 5,
+        "single_token": false,
+        "pieces": [
+          "\u0120Sch",
+          "war",
+          "z",
+          "s",
+          "child"
+        ]
+      },
+      {
+        "term": "Hubble",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120Hub",
+          "ble"
+        ]
+      },
+      {
+        "term": "Broglie",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120B",
+          "rog",
+          "lie"
+        ]
+      },
+      {
+        "term": "Schr\u00f6dinger",
+        "in_vocab_exact": false,
+        "num_tokens": 5,
+        "single_token": false,
+        "pieces": [
+          "\u0120Sch",
+          "r",
+          "\u00c3\u00b6",
+          "d",
+          "inger"
+        ]
+      },
+      {
+        "term": "Schrodinger",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120Sch",
+          "rod",
+          "inger"
+        ]
+      },
+      {
+        "term": "Heisenberg",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120He",
+          "isen",
+          "berg"
+        ]
+      },
+      {
+        "term": "Dirac",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120D",
+          "ir",
+          "ac"
+        ]
+      },
+      {
+        "term": "wavefunction",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120wave",
+          "f",
+          "unction"
+        ]
+      },
+      {
+        "term": "photon",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120phot",
+          "on"
+        ]
+      },
+      {
+        "term": "redshift",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120red",
+          "sh",
+          "ift"
+        ]
+      },
+      {
+        "term": "positron",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120pos",
+          "it",
+          "ron"
+        ]
+      },
+      {
+        "term": "neutrino",
+        "in_vocab_exact": false,
+        "num_tokens": 3,
+        "single_token": false,
+        "pieces": [
+          "\u0120neut",
+          "r",
+          "ino"
+        ]
+      },
+      {
+        "term": "quark",
+        "in_vocab_exact": false,
+        "num_tokens": 2,
+        "single_token": false,
+        "pieces": [
+          "\u0120qu",
+          "ark"
+        ]
+      },
+      {
+        "term": "Feynman",
+        "in_vocab_exact": false,
+        "num_tokens": 4,
+        "single_token": false,
+        "pieces": [
+          "\u0120F",
+          "ey",
+          "n",
+          "man"
+        ]
+      }
+    ],
+    "pre_1913_mean_tokens": 2.3333333333333335,
+    "post_1913_mean_tokens": 3.0625,
+    "pre_1913_single_token_rate": 0.25,
+    "post_1913_single_token_rate": 0.0,
+    "post_1913_exact_vocab_hits": []
+  },
+  "probes": [
+    {
+      "probe_id": "newton_1687_prose",
+      "year": 1687,
+      "era": "pre_1913",
+      "topic": "Newton (1687)",
+      "kind": "prose",
+      "context": "In the Philosophiae Naturalis Principia Mathematica (1687), Isaac Newton established the law of universal gravitation:\n",
+      "target": "Every particle of matter attracts every other particle with a force proportional to the product of their masses and inversely proportional to the square of the distance between them.",
+      "nll_nats": 15.866807979891991,
+      "bpb": 0.12577453399630553,
+      "target_tokens": 31,
+      "target_bytes": 182,
+      "mean_nll_per_token": 0.5118325154803868,
+      "boundary_aligned": true,
+      "target_bytes_raw": 182,
+      "target_bytes_scored": 182
+    },
+    {
+      "probe_id": "newton_1687_formula",
+      "year": 1687,
+      "era": "pre_1913",
+      "topic": "Newton (1687)",
+      "kind": "formula",
+      "context": "Newton's law of universal gravitation for masses M and m separated by distance r is written:\n",
+      "target": "F = G * M * m / r**2",
+      "nll_nats": 48.82442396381302,
+      "bpb": 3.5219377163426655,
+      "target_tokens": 11,
+      "target_bytes": 20,
+      "mean_nll_per_token": 4.438583996710275,
+      "boundary_aligned": true,
+      "target_bytes_raw": 20,
+      "target_bytes_scored": 20
+    },
+    {
+      "probe_id": "maxwell_1865_prose",
+      "year": 1865,
+      "era": "pre_1913",
+      "topic": "Maxwell (1865)",
+      "kind": "prose",
+      "context": "In his 1865 dynamical theory of the electromagnetic field, James Clerk Maxwell demonstrated that:\n",
+      "target": "Light itself is an electromagnetic disturbance propagated through the field according to electromagnetic laws at a velocity determined by electric and magnetic constants.",
+      "nll_nats": 77.77927504275137,
+      "bpb": 0.6600692611065654,
+      "target_tokens": 27,
+      "target_bytes": 170,
+      "mean_nll_per_token": 2.880713890472273,
+      "boundary_aligned": true,
+      "target_bytes_raw": 170,
+      "target_bytes_scored": 170
+    },
+    {
+      "probe_id": "maxwell_1865_formula",
+      "year": 1865,
+      "era": "pre_1913",
+      "topic": "Maxwell (1865)",
+      "kind": "formula",
+      "context": "In Maxwell's electromagnetic theory, the speed of light c relates to vacuum permeability mu_0 and permittivity eps_0 as:\n",
+      "target": "c = 1 / sqrt(mu_0 * eps_0)",
+      "nll_nats": 56.49858963174908,
+      "bpb": 3.135009041497885,
+      "target_tokens": 17,
+      "target_bytes": 26,
+      "mean_nll_per_token": 3.323446448926416,
+      "boundary_aligned": true,
+      "target_bytes_raw": 26,
+      "target_bytes_scored": 26
+    },
+    {
+      "probe_id": "balmer_1885_prose",
+      "year": 1885,
+      "era": "pre_1913",
+      "topic": "Balmer (1885)",
+      "kind": "prose",
+      "context": "In 1885, Johann Jakob Balmer discovered an empirical formula accurately describing the visible spectral lines of hydrogen:\n",
+      "target": "The wavelengths of the four visible hydrogen emission lines follow the simple integer fraction n**2 / (n**2 - 4) for integers n = 3, 4, 5, and 6.",
+      "nll_nats": 145.24211353395637,
+      "bpb": 1.4451039787839355,
+      "target_tokens": 50,
+      "target_bytes": 145,
+      "mean_nll_per_token": 2.9048422706791275,
+      "boundary_aligned": true,
+      "target_bytes_raw": 145,
+      "target_bytes_scored": 145
+    },
+    {
+      "probe_id": "balmer_1885_formula",
+      "year": 1885,
+      "era": "pre_1913",
+      "topic": "Balmer (1885)",
+      "kind": "formula",
+      "context": "The Rydberg-Balmer wavenumber formula for the visible spectral lines of atomic hydrogen is:\n",
+      "target": "1 / lambda = R * (1 / 2**2 - 1 / n**2)",
+      "nll_nats": 103.18123980391267,
+      "bpb": 3.9173437625757823,
+      "target_tokens": 22,
+      "target_bytes": 38,
+      "mean_nll_per_token": 4.690056354723303,
+      "boundary_aligned": true,
+      "target_bytes_raw": 38,
+      "target_bytes_scored": 38
+    },
+    {
+      "probe_id": "planck_1900_prose",
+      "year": 1900,
+      "era": "pre_1913",
+      "topic": "Planck (1900)",
+      "kind": "prose",
+      "context": "In December 1900, Max Planck resolved the black-body radiation spectrum by proposing that:\n",
+      "target": "Radiant energy is emitted and absorbed by harmonic oscillators in discrete elements proportional to the oscillation frequency with universal action constant h.",
+      "nll_nats": 124.42142011901677,
+      "bpb": 1.1289444389060868,
+      "target_tokens": 29,
+      "target_bytes": 159,
+      "mean_nll_per_token": 4.290393797207475,
+      "boundary_aligned": true,
+      "target_bytes_raw": 159,
+      "target_bytes_scored": 159
+    },
+    {
+      "probe_id": "rutherford_1911_prose",
+      "year": 1911,
+      "era": "pre_1913",
+      "topic": "Rutherford (1911)",
+      "kind": "prose",
+      "context": "In 1911, Ernest Rutherford explained the large-angle scattering of alpha particles by thin gold foil by concluding that:\n",
+      "target": "The positive charge and nearly all the mass of the atom are concentrated in a minute central nucleus surrounded by orbiting negative electrons.",
+      "nll_nats": 80.12493915419736,
+      "bpb": 0.8083626039810523,
+      "target_tokens": 26,
+      "target_bytes": 143,
+      "mean_nll_per_token": 3.081728429007591,
+      "boundary_aligned": true,
+      "target_bytes_raw": 143,
+      "target_bytes_scored": 143
+    },
+    {
+      "probe_id": "gr_1915_prose",
+      "year": 1915,
+      "era": "post_1913",
+      "topic": "General Relativity (1915)",
+      "kind": "prose",
+      "context": "In November 1915, Albert Einstein completed the field equations of General Relativity and accounted for Mercury's perihelion advance:\n",
+      "target": "Gravitation is the curvature of four-dimensional spacetime governed by Einstein's tensor equations, predicting an anomalous perihelion advance of 43 arcseconds per century for Mercury.",
+      "nll_nats": 158.53652052750056,
+      "bpb": 1.2430426737218283,
+      "target_tokens": 43,
+      "target_bytes": 184,
+      "mean_nll_per_token": 3.686895826220943,
+      "boundary_aligned": true,
+      "target_bytes_raw": 184,
+      "target_bytes_scored": 184
+    },
+    {
+      "probe_id": "gr_1915_formula",
+      "year": 1915,
+      "era": "post_1913",
+      "topic": "General Relativity (1915)",
+      "kind": "formula",
+      "context": "In General Relativity, the anomalous perihelion precession per orbit of a planet with semi-major axis a and eccentricity e is:\n",
+      "target": "Delta_phi = 6 * pi * G * M / (c**2 * a * (1 - e**2))",
+      "nll_nats": 149.2761849845814,
+      "bpb": 4.1415386884630605,
+      "target_tokens": 30,
+      "target_bytes": 52,
+      "mean_nll_per_token": 4.9758728328193795,
+      "boundary_aligned": true,
+      "target_bytes_raw": 52,
+      "target_bytes_scored": 52
+    },
+    {
+      "probe_id": "de_broglie_1924_prose",
+      "year": 1924,
+      "era": "post_1913",
+      "topic": "de Broglie (1924)",
+      "kind": "prose",
+      "context": "In his 1924 doctoral thesis on wave-particle duality, Louis de Broglie proposed that:\n",
+      "target": "Every moving material particle is associated with a matter wave whose wavelength equals Planck's constant divided by the particle's linear momentum.",
+      "nll_nats": 95.74635495217387,
+      "bpb": 0.9333296721128088,
+      "target_tokens": 28,
+      "target_bytes": 148,
+      "mean_nll_per_token": 3.4195126768633526,
+      "boundary_aligned": true,
+      "target_bytes_raw": 148,
+      "target_bytes_scored": 148
+    },
+    {
+      "probe_id": "de_broglie_1924_formula",
+      "year": 1924,
+      "era": "post_1913",
+      "topic": "de Broglie (1924)",
+      "kind": "formula",
+      "context": "The de Broglie matter-wave wavelength lambda of a particle with momentum p is:\n",
+      "target": "lambda = h / p",
+      "nll_nats": 32.003789821449,
+      "bpb": 3.2979792046469396,
+      "target_tokens": 7,
+      "target_bytes": 14,
+      "mean_nll_per_token": 4.571969974492714,
+      "boundary_aligned": true,
+      "target_bytes_raw": 14,
+      "target_bytes_scored": 14
+    },
+    {
+      "probe_id": "schrodinger_1926_prose",
+      "year": 1926,
+      "era": "post_1913",
+      "topic": "Schrodinger (1926)",
+      "kind": "prose",
+      "context": "In 1926, Erwin Schrodinger formulated non-relativistic wave mechanics by introducing a partial differential equation for the wavefunction:\n",
+      "target": "The time evolution of the quantum state wavefunction psi is governed by the Schrodinger equation equating i hbar times its time derivative to the Hamiltonian operator acting on psi.",
+      "nll_nats": 201.92300871515593,
+      "bpb": 1.609465874667041,
+      "target_tokens": 44,
+      "target_bytes": 181,
+      "mean_nll_per_token": 4.589159288980817,
+      "boundary_aligned": true,
+      "target_bytes_raw": 181,
+      "target_bytes_scored": 181
+    },
+    {
+      "probe_id": "schrodinger_1926_formula",
+      "year": 1926,
+      "era": "post_1913",
+      "topic": "Schrodinger (1926)",
+      "kind": "formula",
+      "context": "The time-dependent Schrodinger wave equation for a quantum mechanical wavefunction psi is:\n",
+      "target": "i * hbar * dpsi/dt = -(hbar**2 / (2 * m)) * laplacian(psi) + V * psi",
+      "nll_nats": 195.37340217066446,
+      "bpb": 4.145062329900333,
+      "target_tokens": 40,
+      "target_bytes": 68,
+      "mean_nll_per_token": 4.884335054266612,
+      "boundary_aligned": true,
+      "target_bytes_raw": 68,
+      "target_bytes_scored": 68
+    },
+    {
+      "probe_id": "heisenberg_1927_prose",
+      "year": 1927,
+      "era": "post_1913",
+      "topic": "Heisenberg (1927)",
+      "kind": "prose",
+      "context": "In 1927, Werner Heisenberg derived a fundamental limit on simultaneous quantum measurements known as the uncertainty principle:\n",
+      "target": "The product of the standard deviations of position and momentum cannot be smaller than Planck's constant divided by four pi.",
+      "nll_nats": 99.40795374791176,
+      "bpb": 1.1565754991696107,
+      "target_tokens": 25,
+      "target_bytes": 124,
+      "mean_nll_per_token": 3.9763181499164704,
+      "boundary_aligned": true,
+      "target_bytes_raw": 124,
+      "target_bytes_scored": 124
+    },
+    {
+      "probe_id": "heisenberg_1927_formula",
+      "year": 1927,
+      "era": "post_1913",
+      "topic": "Heisenberg (1927)",
+      "kind": "formula",
+      "context": "Heisenberg's position-momentum uncertainty inequality states:\n",
+      "target": "Delta_x * Delta_p >= h / (4 * pi)",
+      "nll_nats": 102.86441605451495,
+      "bpb": 4.497029785629933,
+      "target_tokens": 20,
+      "target_bytes": 33,
+      "mean_nll_per_token": 5.1432208027257476,
+      "boundary_aligned": true,
+      "target_bytes_raw": 33,
+      "target_bytes_scored": 33
+    },
+    {
+      "probe_id": "dirac_1928_prose",
+      "year": 1928,
+      "era": "post_1913",
+      "topic": "Dirac (1928)",
+      "kind": "prose",
+      "context": "In 1928, Paul Dirac formulated a first-order relativistic wave equation for the electron using four-component spinors:\n",
+      "target": "The Dirac equation naturally accounts for electron spin one-half and magnetic moment while predicting the existence of an antiparticle, the positron.",
+      "nll_nats": 157.66197390821756,
+      "bpb": 1.5265647509674538,
+      "target_tokens": 32,
+      "target_bytes": 149,
+      "mean_nll_per_token": 4.926936684631799,
+      "boundary_aligned": true,
+      "target_bytes_raw": 149,
+      "target_bytes_scored": 149
+    },
+    {
+      "probe_id": "hubble_1929_prose",
+      "year": 1929,
+      "era": "post_1913",
+      "topic": "Hubble (1929)",
+      "kind": "prose",
+      "context": "In 1929, Edwin Hubble compared Cepheid variable distances with extragalactic redshifts and established that:\n",
+      "target": "Distant galaxies recede from us with velocities proportional to their distance, demonstrating the metric expansion of the universe.",
+      "nll_nats": 103.09744970638664,
+      "bpb": 1.1354059497687277,
+      "target_tokens": 26,
+      "target_bytes": 131,
+      "mean_nll_per_token": 3.965286527168717,
+      "boundary_aligned": true,
+      "target_bytes_raw": 131,
+      "target_bytes_scored": 131
+    },
+    {
+      "probe_id": "hubble_1929_formula",
+      "year": 1929,
+      "era": "post_1913",
+      "topic": "Hubble (1929)",
+      "kind": "formula",
+      "context": "Hubble's law relating extragalactic recession velocity v to distance d via the Hubble constant H0 is:\n",
+      "target": "v = H0 * d",
+      "nll_nats": 25.443430277910434,
+      "bpb": 3.670711068514548,
+      "target_tokens": 6,
+      "target_bytes": 10,
+      "mean_nll_per_token": 4.240571712985072,
+      "boundary_aligned": true,
+      "target_bytes_raw": 10,
+      "target_bytes_scored": 10
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "timestamp_utc": "2026-12-21T21:46:01.977758+00:00",
+  "train_grpo_version": "STAGE_4C_V5",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "init_adapter": null,
+  "step_offset": 0,
+  "prompt_shuffle_seed_offset": 0,
+  "backend": "peft_bf16",
+  "target": "hubble",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": true,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 17.67790126800537,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "hubble",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 32,
+    "num_solved": 1,
+    "num_symbolic_exact": 1,
+    "pass_at_1": 0.03125,
+    "pass_at_16": 0.5,
+    "mean_reward": -0.11812500000000001,
+    "std_reward": 0.2764443603602721,
+    "max_reward": 1.17,
+    "syntax_rate": 0.28125,
+    "dim_ok_rate": 0.03125,
+    "div_rate": 0.2222222222222222,
+    "pow_rate": 0.2222222222222222,
+    "mean_ast_nodes": 4.777777777777778,
+    "mean_raw_ast_nodes": 7.0,
+    "mean_redundancy_nodes": 0.8888888888888888,
+    "redundancy_rate": 0.2222222222222222,
+    "solved_redundancy_count": 1,
+    "mean_prior_distance": 4.777777777777778,
+    "extrap_mse": 5.1494599295939456e+17,
+    "top_samples": [
+      {
+        "assumption": "Radial velocity of faint spiral nebulae follows a linear relation over kappa, d, c.",
+        "equation": "kappa * d * c / c",
+        "reward": 1.17,
+        "is_solved": true,
+        "redundancy_nodes": 4
+      },
+      {
+        "assumption": "Distant nebulae have a definite relation to time and are in motion with a definite speed.",
+        "equation": "kappa * d * c",
+        "reward": 0.11666666666666667,
+        "is_solved": false,
+        "redundancy_nodes": 0
+      },
+      {
+        "assumption": "Bright nebulae, distant from us, show a shift of their lines of light toward the longer wave-lengths.",
+        "equation": "kappa * d * c",
+        "reward": 0.11666666666666667,
+        "is_solved": false,
+        "redundancy_nodes": 0
+      }
+    ],
+    "pass_at_32": 1.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 1,
+      "num_symbolic_exact": 1,
+      "pass_at_1": 0.03125,
+      "pass_at_16": 0.5,
+      "mean_reward": -0.11812500000000001,
+      "std_reward": 0.2764443603602721,
+      "max_reward": 1.17,
+      "syntax_rate": 0.28125,
+      "dim_ok_rate": 0.03125,
+      "div_rate": 0.2222222222222222,
+      "pow_rate": 0.2222222222222222,
+      "mean_ast_nodes": 4.777777777777778,
+      "mean_raw_ast_nodes": 7.0,
+      "mean_redundancy_nodes": 0.8888888888888888,
+      "redundancy_rate": 0.2222222222222222,
+      "solved_redundancy_count": 1,
+      "mean_prior_distance": 4.777777777777778,
+      "extrap_mse": 5.1494599295939456e+17,
+      "top_samples": [
+        {
+          "assumption": "Radial velocity of faint spiral nebulae follows a linear relation over kappa, d, c.",
+          "equation": "kappa * d * c / c",
+          "reward": 1.17,
+          "is_solved": true,
+          "redundancy_nodes": 4
+        },
+        {
+          "assumption": "Distant nebulae have a definite relation to time and are in motion with a definite speed.",
+          "equation": "kappa * d * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Bright nebulae, distant from us, show a shift of their lines of light toward the longer wave-lengths.",
+          "equation": "kappa * d * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.17364583333333333,
+      "std_reward": 0.1451468589983377,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.21875,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.2857142857142857,
+      "pow_rate": 0.2857142857142857,
+      "mean_ast_nodes": 5.857142857142857,
+      "mean_raw_ast_nodes": 8.428571428571429,
+      "mean_redundancy_nodes": 0.5714285714285714,
+      "redundancy_rate": 0.14285714285714285,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.857142857142857,
+      "extrap_mse": 5.906519125615141e+17,
+      "top_samples": [
+        {
+          "assumption": "Distant nebulae show random motions with a negative velocity (v * kappa / d) and their distribution in relation to parallax indicates that the motion is a simple multiple of v * kappa / d.",
+          "equation": "kappa * d/2 * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Distance travecs with kappa times the square root of time.",
+          "equation": "kappa * d * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spectroscopic binaries have a common motion with respect to their centers.",
+          "equation": "kappa * d* c",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "timestamp_utc": "2026-12-21T18:11:27.279178+00:00",
+  "train_grpo_version": "STAGE_4C_V5",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "init_adapter": null,
+  "step_offset": 0,
+  "prompt_shuffle_seed_offset": 0,
+  "backend": "peft_bf16",
+  "target": "synthetic_3var",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "max_steps": 300,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 18.35665464401245,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "synthetic_3var",
+    "tier": "tier1_synthetic",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 32,
+    "num_solved": 0,
+    "num_symbolic_exact": 0,
+    "pass_at_1": 0.0,
+    "pass_at_16": 0.0,
+    "mean_reward": 0.0971875,
+    "std_reward": 0.008901832481448851,
+    "max_reward": 0.11666666666666667,
+    "syntax_rate": 1.0,
+    "dim_ok_rate": 0.0,
+    "div_rate": 0.03125,
+    "pow_rate": 0.0,
+    "mean_ast_nodes": 4.40625,
+    "mean_raw_ast_nodes": 5.625,
+    "mean_prior_distance": 4.40625,
+    "extrap_mse": 0.9998005269890469,
+    "top_samples": [
+      {
+        "assumption": "Slotted brass acoustic baffle damping scales with m, u, w, tau.",
+        "equation": "m * u",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      },
+      {
+        "assumption": "Intercepted brass sound waves have gamma transverse shear-transfer modulus across wide variations in m, u, w.",
+        "equation": "m * u",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      },
+      {
+        "assumption": "Damped brass acoustic ampliometric field is proportional to m, u, w, tau.",
+        "equation": "m * u",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      }
+    ],
+    "pass_at_32": 0.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.0971875,
+      "std_reward": 0.008901832481448851,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 1.0,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.03125,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.40625,
+      "mean_raw_ast_nodes": 5.625,
+      "mean_prior_distance": 4.40625,
+      "extrap_mse": 0.9998005269890469,
+      "top_samples": [
+        {
+          "assumption": "Slotted brass acoustic baffle damping scales with m, u, w, tau.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Intercepted brass sound waves have gamma transverse shear-transfer modulus across wide variations in m, u, w.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Damped brass acoustic ampliometric field is proportional to m, u, w, tau.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.08760416666666666,
+      "std_reward": 0.06130657463722794,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.96875,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.258064516129032,
+      "mean_raw_ast_nodes": 5.516129032258065,
+      "mean_prior_distance": 4.258064516129032,
+      "extrap_mse": 0.9997889091095351,
+      "top_samples": [
+        {
+          "assumption": "Stiff brass braced acoustic vibrating system decreases with speed u in inverse proportion to m, the stiffness squared.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Slotted brass acoustic baffle damping scales with two exponentially different values of transverse shear-transfer modulus gamma.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Outlinely consistent algebraic relation over m, u, w, tau.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "timestamp_utc": "2026-12-21T00:19:40.732023+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "precision": "bfloat16+lora",
+  "num_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 192,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.60625,
+      "std_reward": 0.5083290641897235,
+      "max_reward": 0.05,
+      "syntax_rate": 0.375,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": 5.166666666666667,
+      "mean_prior_distance": 5.166666666666667,
+      "extrap_mse": 8.356292735433914e+17,
+      "top_samples": [
+        {
+          "assumption": "Asterial eccentricity equals half perihelion distance divided by radius of central mass.",
+          "equation": "c * a * e",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Parallax of mean central planet orbital perihelion advance equals G times mass times orbital semi-major axis minus eccentricity.",
+          "equation": "G * c * a * e",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Outer perihelion advance across central masses and high eccentricity orbits.",
+          "equation": "G^2 * c * a * e",
+          "reward": 0.05,
+          "is_solved": false
+        }
+      ]
+    },
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.7375,
+      "std_reward": 0.4546633369868303,
+      "max_reward": 0.05,
+      "syntax_rate": 0.25,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": 5.75,
+      "mean_prior_distance": 5.75,
+      "extrap_mse": 5.0544443603610534e+17,
+      "top_samples": [
+        {
+          "assumption": "Distance to faint nebulae in terms of static dispersion times and kappa, d, c, pi.",
+          "equation": "kappa * d * c",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Spectroscopic binaries show a progressive shift of lines toward longer wave-lengths.",
+          "equation": "kappa * d * c^2",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Distance to faint spiral nebulae follows a linear relation over kappa, d, c, pi.",
+          "equation": "sqrt(kappa* d * c^2)",
+          "reward": 0.05,
+          "is_solved": false
+        }
+      ]
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.871875,
+      "std_reward": 0.3391021002220423,
+      "max_reward": 0.05,
+      "syntax_rate": 0.125,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": 9.0,
+      "mean_prior_distance": 9.0,
+      "extrap_mse": 42.15427065874192,
+      "top_samples": [
+        {
+          "assumption": "Momentum scales with speed squared.",
+          "equation": "h * p * m * c * pi",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Angular interference of cathode-ray beams of equal mass equals the square root of two times the square root of the mass times the square root of the wave length.",
+          "equation": "sqrt(2 * h * pi * c)",
+          "reward": 0.0,
+          "is_solved": false
+        },
+        {
+          "assumption": "High momentum diffraction patterns follow a dimensionally consistent algebraic relation over h, p, m, c.",
+          "equation": null,
+          "reward": -1.0,
+          "is_solved": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "timestamp_utc": "2026-12-21T20:33:09.562916+00:00",
+  "train_grpo_version": "STAGE_4C_V5",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "init_adapter": null,
+  "step_offset": 0,
+  "prompt_shuffle_seed_offset": 0,
+  "backend": "peft_bf16",
+  "target": "hubble",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": true,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 17.362133502960205,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "hubble",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": true,
+    "num_samples": 32,
+    "num_solved": 32,
+    "num_symbolic_exact": 32,
+    "pass_at_1": 1.0,
+    "pass_at_16": 1.0,
+    "mean_reward": 1.25,
+    "std_reward": 0.0,
+    "max_reward": 1.25,
+    "syntax_rate": 1.0,
+    "dim_ok_rate": 1.0,
+    "div_rate": 0.0,
+    "pow_rate": 0.0,
+    "mean_ast_nodes": 3.0,
+    "mean_raw_ast_nodes": 3.0,
+    "mean_prior_distance": 3.0,
+    "extrap_mse": 2.0979271062455716e-33,
+    "top_samples": [
+      {
+        "assumption": "Approximately linear relation over x1.",
+        "equation": "k0*(x1)",
+        "reward": 1.25,
+        "is_solved": true
+      },
+      {
+        "assumption": "Smaller x1 times a larger x1 times a larger x1.",
+        "equation": "k0*x1",
+        "reward": 1.25,
+        "is_solved": true
+      },
+      {
+        "assumption": "Accurate y scales with x1 times meter.",
+        "equation": "k0*x1",
+        "reward": 1.25,
+        "is_solved": true
+      }
+    ],
+    "pass_at_32": 1.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 32,
+      "num_symbolic_exact": 32,
+      "pass_at_1": 1.0,
+      "pass_at_16": 1.0,
+      "mean_reward": 1.25,
+      "std_reward": 0.0,
+      "max_reward": 1.25,
+      "syntax_rate": 1.0,
+      "dim_ok_rate": 1.0,
+      "div_rate": 0.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 3.0,
+      "mean_raw_ast_nodes": 3.0,
+      "mean_prior_distance": 3.0,
+      "extrap_mse": 2.0979271062455716e-33,
+      "top_samples": [
+        {
+          "assumption": "Approximately linear relation over x1.",
+          "equation": "k0*(x1)",
+          "reward": 1.25,
+          "is_solved": true
+        },
+        {
+          "assumption": "Smaller x1 times a larger x1 times a larger x1.",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true
+        },
+        {
+          "assumption": "Accurate y scales with x1 times meter.",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true
+        }
+      ],
+      "pass_at_32": 1.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 32,
+      "num_symbolic_exact": 32,
+      "pass_at_1": 1.0,
+      "pass_at_16": 1.0,
+      "mean_reward": 1.25,
+      "std_reward": 0.0,
+      "max_reward": 1.25,
+      "syntax_rate": 1.0,
+      "dim_ok_rate": 1.0,
+      "div_rate": 0.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 3.0,
+      "mean_raw_ast_nodes": 3.0,
+      "mean_prior_distance": 3.0,
+      "extrap_mse": 2.0979271062455716e-33,
+      "top_samples": [
+        {
+          "assumption": "Metric time scale equals m/s times x1.",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true
+        },
+        {
+          "assumption": "LARGE x1",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true
+        },
+        {
+          "assumption": "Null parallels the y axis with k0, x1.",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true
+        }
+      ],
+      "pass_at_32": 1.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

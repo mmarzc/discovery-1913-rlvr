@@ -1,0 +1,168 @@
+{
+  "timestamp_utc": "2026-12-21T19:43:46.687920+00:00",
+  "train_grpo_version": "STAGE_4C_V5",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "init_adapter": null,
+  "step_offset": 0,
+  "prompt_shuffle_seed_offset": 0,
+  "backend": "peft_bf16",
+  "target": "mercury",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 18.314810752868652,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "mercury",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 32,
+    "num_solved": 0,
+    "num_symbolic_exact": 0,
+    "pass_at_1": 0.0,
+    "pass_at_16": 0.0,
+    "mean_reward": 0.0692013888888889,
+    "std_reward": 0.08348642621569399,
+    "max_reward": 0.11000000000000001,
+    "syntax_rate": 0.9375,
+    "dim_ok_rate": 0.0,
+    "div_rate": 0.03333333333333333,
+    "pow_rate": 0.0,
+    "mean_ast_nodes": 4.166666666666667,
+    "mean_raw_ast_nodes": 5.4,
+    "mean_prior_distance": 4.166666666666667,
+    "extrap_mse": 1e+18,
+    "top_samples": [
+      {
+        "assumption": "Aphelion anomaly decreases with time..2",
+        "equation": "(1 / 3) * pi * a * e",
+        "reward": 0.11000000000000001,
+        "is_solved": false
+      },
+      {
+        "assumption": "Outer perihelion of Mercury follows a mean proportional relation over central mass and high eccentricity.",
+        "equation": "c * a",
+        "reward": 0.1,
+        "is_solved": false
+      },
+      {
+        "assumption": "Perihelion advance equals half the major semi-major axis times planet's mass times orbital semi-major axis plus central mass times orbital semi-major axis.",
+        "equation": "c * a * e",
+        "reward": 0.1,
+        "is_solved": false
+      }
+    ],
+    "pass_at_32": 0.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.0692013888888889,
+      "std_reward": 0.08348642621569399,
+      "max_reward": 0.11000000000000001,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.03333333333333333,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.166666666666667,
+      "mean_raw_ast_nodes": 5.4,
+      "mean_prior_distance": 4.166666666666667,
+      "extrap_mse": 1e+18,
+      "top_samples": [
+        {
+          "assumption": "Aphelion anomaly decreases with time..2",
+          "equation": "(1 / 3) * pi * a * e",
+          "reward": 0.11000000000000001,
+          "is_solved": false
+        },
+        {
+          "assumption": "Outer perihelion of Mercury follows a mean proportional relation over central mass and high eccentricity.",
+          "equation": "c * a",
+          "reward": 0.1,
+          "is_solved": false
+        },
+        {
+          "assumption": "Perihelion advance equals half the major semi-major axis times planet's mass times orbital semi-major axis plus central mass times orbital semi-major axis.",
+          "equation": "c * a * e",
+          "reward": 0.1,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.060243055555555564,
+      "std_reward": 0.08189993347377797,
+      "max_reward": 0.1,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.03333333333333333,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.633333333333334,
+      "mean_raw_ast_nodes": 6.4,
+      "mean_prior_distance": 4.633333333333334,
+      "extrap_mse": 1e+18,
+      "top_samples": [
+        {
+          "assumption": "Outwardly-peripheral orbital perihelion longitude equals inverse-square times eccentricity times orbital eccentricity.",
+          "equation": "c * a * e",
+          "reward": 0.1,
+          "is_solved": false
+        },
+        {
+          "assumption": "Node anomaly increases with eccentricity.",
+          "equation": "c * a * e",
+          "reward": 0.1,
+          "is_solved": false
+        },
+        {
+          "assumption": "Equal eccentricity and high eccentricity orbits.",
+          "equation": "c * a * e",
+          "reward": 0.1,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

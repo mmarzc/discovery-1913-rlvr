@@ -1,0 +1,168 @@
+{
+  "timestamp_utc": "2026-12-21T16:43:31.380935+00:00",
+  "train_grpo_version": "STAGE_4C_V5",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "init_adapter": "/content/drive/MyDrive/discovery-1913-rlvr/phase4c_de_broglie_v2/final_adapter",
+  "step_offset": 200,
+  "prompt_shuffle_seed_offset": 1000,
+  "backend": "peft_bf16_continued",
+  "target": "de_broglie",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.6,
+  "shuffle_prompt_rows": true,
+  "max_steps": 150,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 5e-06,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 18.06499433517456,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "de_broglie",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 32,
+    "num_solved": 0,
+    "num_symbolic_exact": 0,
+    "pass_at_1": 0.0,
+    "pass_at_16": 0.0,
+    "mean_reward": 0.06719268578643578,
+    "std_reward": 0.0244639080419013,
+    "max_reward": 0.11666666666666667,
+    "syntax_rate": 1.0,
+    "dim_ok_rate": 0.0,
+    "div_rate": 0.03125,
+    "pow_rate": 0.1875,
+    "mean_ast_nodes": 5.03125,
+    "mean_raw_ast_nodes": 7.3125,
+    "mean_prior_distance": 5.03125,
+    "extrap_mse": 9.91086051356101e+16,
+    "top_samples": [
+      {
+        "assumption": "High momentum and thicker corpuscles yield sharply separated, damped interference maxima over bright-centered interference maxima.",
+        "equation": "m * c * pi",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      },
+      {
+        "assumption": "High momentum and heavier corpuscles yield a short-wave radiation with linear momentum equal to twice their mass times light velocity.",
+        "equation": "2 * pi * m * c",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      },
+      {
+        "assumption": "Momentum scales with wave length times corpuscular mass times linear momentum.",
+        "equation": "4 * pi * m * c^2",
+        "reward": 0.09,
+        "is_solved": false
+      }
+    ],
+    "pass_at_32": 0.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.06719268578643578,
+      "std_reward": 0.0244639080419013,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 1.0,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.03125,
+      "pow_rate": 0.1875,
+      "mean_ast_nodes": 5.03125,
+      "mean_raw_ast_nodes": 7.3125,
+      "mean_prior_distance": 5.03125,
+      "extrap_mse": 9.91086051356101e+16,
+      "top_samples": [
+        {
+          "assumption": "High momentum and thicker corpuscles yield sharply separated, damped interference maxima over bright-centered interference maxima.",
+          "equation": "m * c * pi",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "High momentum and heavier corpuscles yield a short-wave radiation with linear momentum equal to twice their mass times light velocity.",
+          "equation": "2 * pi * m * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Momentum scales with wave length times corpuscular mass times linear momentum.",
+          "equation": "4 * pi * m * c^2",
+          "reward": 0.09,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.01700892857142857,
+      "std_reward": 0.11774581288051332,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.84375,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.1111111111111111,
+      "pow_rate": 0.07407407407407407,
+      "mean_ast_nodes": 4.888888888888889,
+      "mean_raw_ast_nodes": 7.074074074074074,
+      "mean_prior_distance": 4.888888888888889,
+      "extrap_mse": 7.407407420161645e+16,
+      "top_samples": [
+        {
+          "assumption": "Corpuscular linear momentum equals black-body radiation times corpuscle mass.",
+          "equation": "pi * m * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Angular cathode-ray diffraction accompanies a high momentum-volume-directed wave-length proportional to wave-length and thick ness multiplied by atomic mass.",
+          "equation": "4 * pi * m * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "High momentum and larger corpuscles give smaller than bright line diffraction images.",
+          "equation": "h * pi * m",
+          "reward": 0.09,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

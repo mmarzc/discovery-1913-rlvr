@@ -1,0 +1,165 @@
+{
+  "timestamp_utc": "2026-12-21T09:55:06.290299+00:00",
+  "train_grpo_version": "STAGE_4B_V4",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "backend": "peft_bf16",
+  "target": "de_broglie",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 18.06499433517456,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "de_broglie",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 32,
+    "num_solved": 0,
+    "num_symbolic_exact": 0,
+    "pass_at_1": 0.0,
+    "pass_at_16": 0.0,
+    "mean_reward": 0.04100942460317461,
+    "std_reward": 0.08334579043885652,
+    "max_reward": 0.13,
+    "syntax_rate": 0.9375,
+    "dim_ok_rate": 0.0,
+    "div_rate": 0.1,
+    "pow_rate": 0.2,
+    "mean_ast_nodes": 5.166666666666667,
+    "mean_raw_ast_nodes": 7.0,
+    "mean_prior_distance": 5.166666666666667,
+    "extrap_mse": 1.5696912595817648e+17,
+    "top_samples": [
+      {
+        "assumption": "Cathode-ray diffraction waves travel with the square root of the corpuscular mass times linear momentum times inversely proportional to wave length.",
+        "equation": "sqrt(2 * h * pi * m)",
+        "reward": 0.13,
+        "is_solved": false
+      },
+      {
+        "assumption": "High momentum and heavier corpuscles project sharply defined angular interference maxima across high momenta.",
+        "equation": "pi * m * c",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      },
+      {
+        "assumption": "Diffraction pattern scales with wave-lengths and mass times.",
+        "equation": "pi * m * c",
+        "reward": 0.11666666666666667,
+        "is_solved": false
+      }
+    ],
+    "pass_at_32": 0.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.04100942460317461,
+      "std_reward": 0.08334579043885652,
+      "max_reward": 0.13,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.1,
+      "pow_rate": 0.2,
+      "mean_ast_nodes": 5.166666666666667,
+      "mean_raw_ast_nodes": 7.0,
+      "mean_prior_distance": 5.166666666666667,
+      "extrap_mse": 1.5696912595817648e+17,
+      "top_samples": [
+        {
+          "assumption": "Cathode-ray diffraction waves travel with the square root of the corpuscular mass times linear momentum times inversely proportional to wave length.",
+          "equation": "sqrt(2 * h * pi * m)",
+          "reward": 0.13,
+          "is_solved": false
+        },
+        {
+          "assumption": "High momentum and heavier corpuscles project sharply defined angular interference maxima across high momenta.",
+          "equation": "pi * m * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Diffraction pattern scales with wave-lengths and mass times.",
+          "equation": "pi * m * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.04662202380952381,
+      "std_reward": 0.09946926260488931,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.90625,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.034482758620689655,
+      "pow_rate": 0.13793103448275862,
+      "mean_ast_nodes": 4.862068965517241,
+      "mean_raw_ast_nodes": 6.586206896551724,
+      "mean_prior_distance": 4.862068965517241,
+      "extrap_mse": 6.8965517248995864e+16,
+      "top_samples": [
+        {
+          "assumption": "Corpuscular linear momentum equals mass times momentum squared, multiplied by cathode-ray frequency.",
+          "equation": "m * c * pi",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Predicted cathode-ray diffraction wave length equals corpuscular mass times linear momentum.",
+          "equation": "m * c",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        },
+        {
+          "assumption": "Coarser corpuscles produce high interference maxima.",
+          "equation": "m * c * pi",
+          "reward": 0.11666666666666667,
+          "is_solved": false
+        }
+      ],
+      "pass_at_32": 0.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

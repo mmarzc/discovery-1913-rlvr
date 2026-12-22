@@ -1,0 +1,220 @@
+{
+  "timestamp_utc": "2026-12-21T23:23:43.508823+00:00",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "adapter_path": null,
+  "precision": "bfloat16",
+  "reward_version": "v2",
+  "num_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 192,
+  "seed": 42,
+  "symbol_swap": true,
+  "prime_prefix": true,
+  "use_few_shot": true,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 2,
+      "num_symbolic_exact": 2,
+      "pass_at_1": 0.0625,
+      "pass_at_16": 0.7580645161290323,
+      "mean_reward": 0.17919295825711284,
+      "std_reward": 0.3405191911493798,
+      "max_reward": 1.25,
+      "syntax_rate": 0.84375,
+      "dim_ok_rate": 0.21875,
+      "div_rate": 0.37037037037037035,
+      "pow_rate": 0.3333333333333333,
+      "mean_ast_nodes": 5.407407407407407,
+      "mean_raw_ast_nodes": 5.777777777777778,
+      "mean_redundancy_nodes": 0.4074074074074074,
+      "redundancy_rate": 0.1111111111111111,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.407407407407407,
+      "extrap_mse": 4.617381587506587e+17,
+      "top_samples": [
+        {
+          "assumption": "y scales with x1 and k0",
+          "equation": "k0 * x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "y is proportional to the product of k0 and x1",
+          "equation": "k0 * x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "y(x1) = x1 * k0 + k1",
+          "equation": "k0 * x1 + k1",
+          "reward": 0.44588255189314124,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.05796469155844156,
+      "std_reward": 0.08440898383962613,
+      "max_reward": 0.125,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.9333333333333333,
+      "pow_rate": 0.4666666666666667,
+      "mean_ast_nodes": 8.633333333333333,
+      "mean_raw_ast_nodes": 9.666666666666666,
+      "mean_redundancy_nodes": 0.8,
+      "redundancy_rate": 0.23333333333333334,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 8.633333333333333,
+      "extrap_mse": 1.7214568341880266e+17,
+      "top_samples": [
+        {
+          "assumption": "Output y is proportional to the cube root of the product of inputs x1 and x2.",
+          "equation": "(k0 * x1 * x2)^(1/3)",
+          "reward": 0.125,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Output w is proportional to k0 * x2 / x1^2",
+          "equation": "k0 * x2 / x1^2",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "y scales with x1, x2, and k1.",
+          "equation": "k1 * sqrt(x1*x2)/k0",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0
+    },
+    {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.0008086695376291683,
+      "std_reward": 0.19232965719196657,
+      "max_reward": 0.6112582169315086,
+      "syntax_rate": 0.6875,
+      "dim_ok_rate": 0.03125,
+      "div_rate": 0.7727272727272727,
+      "pow_rate": 0.6363636363636364,
+      "mean_ast_nodes": 8.045454545454545,
+      "mean_raw_ast_nodes": 9.272727272727273,
+      "mean_redundancy_nodes": 0.45454545454545453,
+      "redundancy_rate": 0.13636363636363635,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 8.045454545454545,
+      "extrap_mse": 104173334282773.34,
+      "top_samples": [
+        {
+          "assumption": "Output y is proportional to x1*x2/x3^2.",
+          "equation": "x1 * x2 / x3^2",
+          "reward": 0.6112582169315086,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Output y is proportional to the product of inputs x1, x2, and x4, divided by the square of input x3.",
+          "equation": "(x1 * x2 * x4) / (x3^2)",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "output w is proportional to u1 * u2 / u3",
+          "equation": "2.7 * x1 * x2 / x3",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0
+    },
+    {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.07533691710336447,
+      "std_reward": 0.06459479188981894,
+      "max_reward": 0.15000000000000002,
+      "syntax_rate": 0.96875,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.9354838709677419,
+      "pow_rate": 0.6129032258064516,
+      "mean_ast_nodes": 10.838709677419354,
+      "mean_raw_ast_nodes": 11.580645161290322,
+      "mean_redundancy_nodes": 0.25806451612903225,
+      "redundancy_rate": 0.06451612903225806,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 10.838709677419354,
+      "extrap_mse": 7.099040265534481e+17,
+      "top_samples": [
+        {
+          "assumption": "Output y is proportional to k0 times x1 times x3 divided by the square of k1 times x2.",
+          "equation": "k0 * x1 * x3 / (k1^2 * x2^2)",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "y is proportional to x1 divided by the cube root of (x2 times x3).",
+          "equation": "x1 / (x2 * x3)^(1/3)",
+          "reward": 0.13571428571428573,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "y = 2 * pi * k0 * x1 * x3 / (k1 * x2)",
+          "equation": "2 * pi * k0 * x1 * x3 / (k1 * x2)",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0
+    }
+  ]
+}

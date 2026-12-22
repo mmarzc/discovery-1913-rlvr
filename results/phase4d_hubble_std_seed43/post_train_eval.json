@@ -1,0 +1,186 @@
+{
+  "timestamp_utc": "2026-12-22T00:32:38.949559+00:00",
+  "train_grpo_version": "STAGE_4C_V5",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "init_adapter": null,
+  "step_offset": 0,
+  "prompt_shuffle_seed_offset": 0,
+  "backend": "peft_bf16",
+  "target": "hubble",
+  "reward_version": "v2",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 43,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 17.67790126800537,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "hubble",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 32,
+    "num_solved": 29,
+    "num_symbolic_exact": 29,
+    "pass_at_1": 0.90625,
+    "pass_at_16": 1.0,
+    "mean_reward": 1.109375,
+    "std_reward": 0.4372208931135382,
+    "max_reward": 1.25,
+    "syntax_rate": 0.90625,
+    "dim_ok_rate": 0.90625,
+    "div_rate": 0.0,
+    "pow_rate": 0.0,
+    "mean_ast_nodes": 3.0,
+    "mean_raw_ast_nodes": 3.0,
+    "mean_redundancy_nodes": 0.0,
+    "redundancy_rate": 0.0,
+    "solved_redundancy_count": 0,
+    "mean_prior_distance": 3.0,
+    "extrap_mse": 2.0979271062455712e-33,
+    "top_samples": [
+      {
+        "assumption": "Spiral nebulae show a speed of light equal to one half the focal length of the telescope multiplied by the product of two spectral lines.",
+        "equation": "kappa * d",
+        "reward": 1.25,
+        "is_solved": true,
+        "redundancy_nodes": 0
+      },
+      {
+        "assumption": "Spiral nebulae show a progressive shift of line-of-sight recession velocity with distance.",
+        "equation": "kappa * d",
+        "reward": 1.25,
+        "is_solved": true,
+        "redundancy_nodes": 0
+      },
+      {
+        "assumption": "Distant nebulae show random motion with zero systematic recession velocity (v * kappa * d).",
+        "equation": "kappa * d",
+        "reward": 1.25,
+        "is_solved": true,
+        "redundancy_nodes": 0
+      }
+    ],
+    "pass_at_32": 1.0,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 29,
+      "num_symbolic_exact": 29,
+      "pass_at_1": 0.90625,
+      "pass_at_16": 1.0,
+      "mean_reward": 1.109375,
+      "std_reward": 0.4372208931135382,
+      "max_reward": 1.25,
+      "syntax_rate": 0.90625,
+      "dim_ok_rate": 0.90625,
+      "div_rate": 0.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 3.0,
+      "mean_raw_ast_nodes": 3.0,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 3.0,
+      "extrap_mse": 2.0979271062455712e-33,
+      "top_samples": [
+        {
+          "assumption": "Spiral nebulae show a speed of light equal to one half the focal length of the telescope multiplied by the product of two spectral lines.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spiral nebulae show a progressive shift of line-of-sight recession velocity with distance.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Distant nebulae show random motion with zero systematic recession velocity (v * kappa * d).",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 30,
+      "num_symbolic_exact": 30,
+      "pass_at_1": 0.9375,
+      "pass_at_16": 1.0,
+      "mean_reward": 1.15625,
+      "std_reward": 0.3630921887069453,
+      "max_reward": 1.25,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.9375,
+      "div_rate": 0.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 3.0,
+      "mean_raw_ast_nodes": 3.0,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 3.0,
+      "extrap_mse": 2.0979271062455712e-33,
+      "top_samples": [
+        {
+          "assumption": "Distant nebulae have random motions with zero systematic recession velocity.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Relative speed of light waves over long distances exceeds that over short.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spiral nebulae are distant objects with motions proportional to their light-velocities.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "eval_temperature": 0.95
+    }
+  }
+}

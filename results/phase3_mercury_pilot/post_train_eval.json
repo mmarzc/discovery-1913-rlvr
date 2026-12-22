@@ -1,0 +1,58 @@
+{
+  "timestamp_utc": "2026-12-21T05:33:40.762308+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "backend": "peft_bf16",
+  "target": "mercury",
+  "max_steps": 200,
+  "group_size": 16,
+  "kl_beta": 0.03,
+  "temperature": 0.95,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": false,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "peak_vram_gb": 18.314810752868652,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "mercury",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": false,
+    "num_samples": 16,
+    "num_solved": 0,
+    "num_symbolic_exact": 0,
+    "pass_at_1": 0.0,
+    "pass_at_16": 0.0,
+    "mean_reward": 0.05,
+    "std_reward": 0.0,
+    "max_reward": 0.05,
+    "syntax_rate": 1.0,
+    "dim_ok_rate": 0.0,
+    "mean_ast_nodes": 4.75,
+    "mean_prior_distance": 4.75,
+    "extrap_mse": 1e+18,
+    "top_samples": [
+      {
+        "assumption": "Outer perihelion and high eccentricity orbit describe a common circle.",
+        "equation": "G * M * c * a",
+        "reward": 0.05,
+        "is_solved": false
+      },
+      {
+        "assumption": "Perihelion advance equals central mass divided by eccentricity.",
+        "equation": "c * a * e",
+        "reward": 0.05,
+        "is_solved": false
+      },
+      {
+        "assumption": "Projection of anomaly along orbital line over two reference orbits.",
+        "equation": "G * M * c * a",
+        "reward": 0.05,
+        "is_solved": false
+      }
+    ]
+  }
+}

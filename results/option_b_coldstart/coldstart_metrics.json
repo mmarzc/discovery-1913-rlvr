@@ -1,0 +1,125 @@
+{
+  "timestamp_utc": "2026-12-21T00:17:41.496488+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "train_examples": 80,
+  "val_examples": 20,
+  "epochs": 3,
+  "optimizer_steps": 60,
+  "batch_size": 2,
+  "grad_accum": 2,
+  "lr": 0.00015,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "seed": 42,
+  "val_loss_init": 4.493103098869324,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "optimizer_step": 20,
+      "train_loss": 2.5280914112925528,
+      "val_loss": 0.938514518737793
+    },
+    {
+      "epoch": 2,
+      "optimizer_step": 40,
+      "train_loss": 0.7416690111160278,
+      "val_loss": 0.5873128920793533
+    },
+    {
+      "epoch": 3,
+      "optimizer_step": 60,
+      "train_loss": 0.33004233352839946,
+      "val_loss": 0.5164795070886612
+    }
+  ],
+  "val_generation_metrics": {
+    "overall": {
+      "n": 20,
+      "format_rate": 0.45,
+      "syntax_rate": 0.4,
+      "dim_ok_rate": 0.1
+    },
+    "standard": {
+      "n": 10,
+      "format_rate": 0.9,
+      "syntax_rate": 0.8,
+      "dim_ok_rate": 0.2
+    },
+    "symbol_swap": {
+      "n": 10,
+      "format_rate": 0.0,
+      "syntax_rate": 0.0,
+      "dim_ok_rate": 0.0
+    },
+    "samples": [
+      {
+        "id": "elastic_potential_std",
+        "symbol_swap": false,
+        "format_ok": true,
+        "syntax_ok": true,
+        "dim_ok": false,
+        "assumption": "Stored elastic energy equals one half the square root of stiffness times displacement.",
+        "equation": "k * x * sqrt(2)",
+        "parsed_expr": "sqrt(2)*k*x",
+        "error": null
+      },
+      {
+        "id": "elastic_potential_swap",
+        "symbol_swap": true,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "assumption": "Output r_out follows a dimensionally consistent algebraic relation over q1, u3.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": null
+      },
+      {
+        "id": "buoyant_force_std",
+        "symbol_swap": false,
+        "format_ok": true,
+        "syntax_ok": true,
+        "dim_ok": false,
+        "assumption": "Upward buoyant force equals volume times density times displacement times gravitational acceleration.",
+        "equation": "(2 * pi * rho) * V^2",
+        "parsed_expr": "2*pi*V**2*rho",
+        "error": null
+      },
+      {
+        "id": "buoyant_force_swap",
+        "symbol_swap": true,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "assumption": "Output r_out follows a dimensionally consistent algebraic relation over z3, u3, c1.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": null
+      },
+      {
+        "id": "centripetal_force_std",
+        "symbol_swap": false,
+        "format_ok": true,
+        "syntax_ok": true,
+        "dim_ok": false,
+        "assumption": "Radial cord tension equals mass times circle radius times speed squared.",
+        "equation": "m * v^2",
+        "parsed_expr": "m*v**2",
+        "error": null
+      },
+      {
+        "id": "centripetal_force_swap",
+        "symbol_swap": true,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "assumption": "Output w follows a dimensionally consistent algebraic relation over u3, z1, q1.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": null
+      }
+    ]
+  },
+  "adapter_weights_file": "adapter_model.safetensors",
+  "adapter_weights_bytes": 167832240
+}

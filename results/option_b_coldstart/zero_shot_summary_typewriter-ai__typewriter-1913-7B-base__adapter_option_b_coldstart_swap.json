@@ -1,0 +1,140 @@
+{
+  "timestamp_utc": "2026-12-21T00:21:18.766655+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "precision": "bfloat16+lora",
+  "num_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 192,
+  "seed": 42,
+  "symbol_swap": true,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.7375,
+      "std_reward": 0.4546633369868303,
+      "max_reward": 0.05,
+      "syntax_rate": 0.25,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": 6.25,
+      "mean_prior_distance": 6.25,
+      "extrap_mse": 7.708468400964275e+17,
+      "top_samples": [
+        {
+          "assumption": "Dimensionally consistent algebraic relation over x1, x2, x3.",
+          "equation": "k0*(x1^2/x1)",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Output y scales with a dimensionally consistent algebraic relation over x1, x2, x3.",
+          "equation": "k0*(x1/x2)",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Output y scales with x1, x2, x3.",
+          "equation": "k1*x1/(x1 + x2)",
+          "reward": 0.05,
+          "is_solved": false
+        }
+      ]
+    },
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.7816964285714285,
+      "std_reward": 0.45979260485249307,
+      "max_reward": 0.39285714285714285,
+      "syntax_rate": 0.1875,
+      "dim_ok_rate": 0.0625,
+      "mean_ast_nodes": 4.0,
+      "mean_prior_distance": 4.0,
+      "extrap_mse": 6.666666666666666e+17,
+      "top_samples": [
+        {
+          "assumption": "Large x1 times small x1 times small equals large x1 times small x1 times small times long distance.",
+          "equation": "(1 / 2) * k0 * x1/(2 / 2)",
+          "reward": 0.39285714285714285,
+          "is_solved": false
+        },
+        {
+          "assumption": "Metrical y equals a larger x1 times a constant divided by a length-type variable over the independent variable.",
+          "equation": "(1 + x1) *(x1)",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Smaller x1 times larger x1.",
+          "equation": "k1*(x1)",
+          "reward": 0.05,
+          "is_solved": false
+        }
+      ]
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 16,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.7375,
+      "std_reward": 0.4546633369868303,
+      "max_reward": 0.05,
+      "syntax_rate": 0.25,
+      "dim_ok_rate": 0.0,
+      "mean_ast_nodes": 6.25,
+      "mean_prior_distance": 6.25,
+      "extrap_mse": 1.0,
+      "top_samples": [
+        {
+          "assumption": "Output y scales with k0, x1, x2.",
+          "equation": "k0*x1*sqrt(k0^2/2)",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Output y scales with x1, x2.",
+          "equation": "k0*(x1/2)",
+          "reward": 0.05,
+          "is_solved": false
+        },
+        {
+          "assumption": "Output y scales with k0, x1, x2.",
+          "equation": "k0*sqrt(x1 + x2)",
+          "reward": 0.05,
+          "is_solved": false
+        }
+      ]
+    }
+  ]
+}

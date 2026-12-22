@@ -1,0 +1,220 @@
+{
+  "timestamp_utc": "2026-12-21T23:19:11.486786+00:00",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "adapter_path": null,
+  "precision": "bfloat16",
+  "reward_version": "v2",
+  "num_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 192,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": true,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 13,
+      "num_symbolic_exact": 13,
+      "pass_at_1": 0.40625,
+      "pass_at_16": 0.9999983879028228,
+      "mean_reward": 0.579609871990838,
+      "std_reward": 0.5669142190716483,
+      "max_reward": 1.25,
+      "syntax_rate": 0.96875,
+      "dim_ok_rate": 0.53125,
+      "div_rate": 0.16129032258064516,
+      "pow_rate": 0.0967741935483871,
+      "mean_ast_nodes": 4.645161290322581,
+      "mean_raw_ast_nodes": 4.935483870967742,
+      "mean_redundancy_nodes": 0.12903225806451613,
+      "redundancy_rate": 0.06451612903225806,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.580645161290323,
+      "extrap_mse": 6.929750652429721e+16,
+      "top_samples": [
+        {
+          "assumption": "The ratio of the observed nebula velocity and the estimated nebula distance has a constant value",
+          "equation": "v= kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The observed velocity is a linear function of distance from the sun.",
+          "equation": "v = kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The observed shifts of known absorption lines toward longer wavelengths, interpreted through Doppler's principle, yield positive line-of-sight recession velocities v (in m/s) at estimated distances d (in meters).",
+          "equation": "v = kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 17,
+      "num_symbolic_exact": 17,
+      "pass_at_1": 0.53125,
+      "pass_at_16": 1.0,
+      "mean_reward": 0.6727083333333334,
+      "std_reward": 0.624782983156285,
+      "max_reward": 1.25,
+      "syntax_rate": 0.875,
+      "dim_ok_rate": 0.53125,
+      "div_rate": 1.0,
+      "pow_rate": 0.10714285714285714,
+      "mean_ast_nodes": 7.464285714285714,
+      "mean_raw_ast_nodes": 5.5,
+      "mean_redundancy_nodes": 0.07142857142857142,
+      "redundancy_rate": 0.03571428571428571,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 7.464285714285714,
+      "extrap_mse": 1.4285714286071182e+17,
+      "top_samples": [
+        {
+          "assumption": "Planck's action constant and particle momentum determine the wavelength of matter waves.",
+          "equation": "h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Momentum is proportional to wavelength with a proportionality constant",
+          "equation": "lam = h/p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Material particles are massless. The particle momentum is related to the wavelength by the de Broglie relation.",
+          "equation": "lam = h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0
+    },
+    {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": -0.03283234126984127,
+      "std_reward": 0.15910911662629149,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.65625,
+      "dim_ok_rate": 0.03125,
+      "div_rate": 0.9523809523809523,
+      "pow_rate": 0.47619047619047616,
+      "mean_ast_nodes": 10.333333333333334,
+      "mean_raw_ast_nodes": 11.666666666666666,
+      "mean_redundancy_nodes": 0.6666666666666666,
+      "redundancy_rate": 0.14285714285714285,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 10.285714285714286,
+      "extrap_mse": 13330311816.74904,
+      "top_samples": [
+        {
+          "assumption": "The anomalous transverse shear-transfer modulus gamma is proportional to the product of suspended brass bob mass and steady air-jet drift speed, and inversely proportional to the product of baffle slot aperture width and strobe observation interval.",
+          "equation": "gamma = (m * u) / (w * tau)",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Rotational damping is proportional to air-jet speed, slot width, and square of bob mass.",
+          "equation": "0.625 * pi * m^2 * u / w",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Baffle damping is proportional to bob mass and velocity, inversely proportional to slot width.",
+          "equation": "m * u / w * pi * tau",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0
+    },
+    {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_16": 0.0,
+      "mean_reward": 0.0176856133394,
+      "std_reward": 0.20920828825824656,
+      "max_reward": 0.5076122039762976,
+      "syntax_rate": 0.6875,
+      "dim_ok_rate": 0.1875,
+      "div_rate": 0.9090909090909091,
+      "pow_rate": 0.9090909090909091,
+      "mean_ast_nodes": 21.0,
+      "mean_raw_ast_nodes": 21.863636363636363,
+      "mean_redundancy_nodes": 0.045454545454545456,
+      "redundancy_rate": 0.045454545454545456,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 20.90909090909091,
+      "extrap_mse": 3.181818181818182e+17,
+      "top_samples": [
+        {
+          "assumption": "Mercury's perihelion anomaly is due to a previously undiscovered planet.",
+          "equation": "2 * pi * G * M / c^2 * (1 - e^2) / (a * (1 - e))",
+          "reward": 0.5076122039762976,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Mercury's perihelion advance is due to the presence of another",
+          "equation": "Delta_phi = (G * M * (1 - e^2) / (c^2 * a)) * (1 + e^2 / (1 - e^2))",
+          "reward": 0.38183123100145544,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The anomalous perihelion advance per revolution of Mercury can be predicted by considering the influence of a nearby binary star system on its orbit.",
+          "equation": "Delta_phi = G * M / (a * c^2) * (1 - e^2) / (1 + sqrt(1 - e^2))",
+          "reward": 0.3620128341510099,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0
+    }
+  ]
+}
