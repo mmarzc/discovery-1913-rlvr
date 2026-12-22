@@ -275,8 +275,14 @@ def validate_base_model_id(model_id: str, allow_non_base: bool = False) -> None:
         )
 
 
-def model_slug(model_id: str) -> str:
-    return model_id.replace("/", "__").replace(":", "_")
+def model_slug(model_id: str, adapter_path: str | None = None) -> str:
+    slug = model_id.replace("/", "__").replace(":", "_")
+    if adapter_path:
+        ap = Path(adapter_path)
+        tag = ap.parent.name if ap.name == "adapter" else ap.name
+        safe_tag = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in tag)
+        slug = f"{slug}__adapter_{safe_tag}"
+    return slug
 
 
 def compute_bpb_from_logits(
@@ -482,12 +488,17 @@ def plot_bpb_cliff(
     return output_png
 
 
-def _load_hf_model_and_tokenizer(model_id: str, quantization: str = "auto") -> tuple[Any, Any, str]:
-    """Load causal LM and tokenizer cleanly on Colab GPU (or CPU fallback)."""
+def _load_hf_model_and_tokenizer(
+    model_id: str,
+    quantization: str = "auto",
+    adapter_path: str | None = None,
+) -> tuple[Any, Any, str]:
+    """Load causal LM (with optional PEFT LoRA adapter) and tokenizer on Colab GPU or CPU."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
+    ensure_tokenizer_pad_eos(tokenizer)
     use_4bit = False
     if quantization == "4bit":
         use_4bit = True
@@ -525,8 +536,67 @@ def _load_hf_model_and_tokenizer(model_id: str, quantization: str = "auto") -> t
         )
         precision_label = str(dtype).replace("torch.", "")
 
+    if adapter_path:
+        ap = Path(adapter_path)
+        if not ap.is_dir() or not (ap / "adapter_config.json").is_file():
+            raise FileNotFoundError(
+                f"Invalid --adapter-path {adapter_path!r}: missing adapter_config.json"
+            )
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, str(ap))
+        precision_label = f"{precision_label}+lora"
+
     model.eval()
     return model, tokenizer, precision_label
+
+
+def ensure_tokenizer_pad_eos(tokenizer: Any) -> tuple[int | None, int | None]:
+    """Ensure pad_token/pad_token_id is safely initialized (handling Qwen2.5 bos_token=None)."""
+    eos_id = getattr(tokenizer, "eos_token_id", None)
+    eos_tok = getattr(tokenizer, "eos_token", None)
+    pad_id = getattr(tokenizer, "pad_token_id", None)
+    if pad_id is None and eos_tok is not None:
+        tokenizer.pad_token = eos_tok
+        pad_id = getattr(tokenizer, "pad_token_id", None)
+    if pad_id is None and eos_id is not None:
+        try:
+            tokenizer.pad_token_id = eos_id
+        except Exception:
+            pass
+        pad_id = getattr(tokenizer, "pad_token_id", None)
+        if pad_id is None:
+            pad_id = eos_id
+    return pad_id, eos_id
+
+
+def prepare_bpb_probe_tokens(
+    tokenizer: Any, probe: CanaryProbe
+) -> dict[str, Any]:
+    """Tokenize a BPB canary probe safely across Llama-3 and bos_token=None (Qwen2.5) tokenizers."""
+    ctx_ids = list(tokenizer.encode(probe.context, add_special_tokens=True))
+    full_ids = list(tokenizer.encode(probe.context + probe.target, add_special_tokens=True))
+    if len(full_ids) < 2:
+        raise ValueError(
+            f"Probe {probe.probe_id!r} tokenized to < 2 tokens ({full_ids}); cannot compute causal BPB."
+        )
+
+    # Guard against BPE boundary merge altering the final context token.
+    lcp = 0
+    while lcp < len(ctx_ids) and lcp < len(full_ids) and ctx_ids[lcp] == full_ids[lcp]:
+        lcp += 1
+    target_start_idx = max(1, min(lcp, len(full_ids) - 1))
+    scored_target_ids = full_ids[target_start_idx:]
+    decoded_target = tokenizer.decode(scored_target_ids, skip_special_tokens=True)
+    target_bytes_raw = len(probe.target.encode("utf-8"))
+    target_bytes_scored = max(1, len(decoded_target.encode("utf-8")))
+    return {
+        "full_ids": full_ids,
+        "target_start_idx": target_start_idx,
+        "target_bytes_raw": target_bytes_raw,
+        "target_bytes_scored": target_bytes_scored,
+        "boundary_aligned": bool(lcp == len(ctx_ids)),
+    }
 
 
 def score_probe_with_model(
@@ -535,25 +605,17 @@ def score_probe_with_model(
     """Run a single forward pass on `probe.context + probe.target` and return exact BPB metrics."""
     import torch
 
-    ctx_ids = tokenizer.encode(probe.context, add_special_tokens=True)
-    full_ids = tokenizer.encode(probe.context + probe.target, add_special_tokens=True)
-
-    # Guard against BPE boundary merge altering the final context token.
-    lcp = 0
-    while lcp < len(ctx_ids) and lcp < len(full_ids) and ctx_ids[lcp] == full_ids[lcp]:
-        lcp += 1
-    target_start_idx = max(1, lcp)
-    scored_target_ids = full_ids[target_start_idx:]
-    decoded_target = tokenizer.decode(scored_target_ids, skip_special_tokens=True)
-    target_bytes_raw = len(probe.target.encode("utf-8"))
-    target_bytes_scored = max(1, len(decoded_target.encode("utf-8")))
+    prep = prepare_bpb_probe_tokens(tokenizer, probe)
+    full_ids = prep["full_ids"]
+    target_start_idx = prep["target_start_idx"]
+    target_bytes_raw = prep["target_bytes_raw"]
+    target_bytes_scored = prep["target_bytes_scored"]
 
     device = next(model.parameters()).device
     input_tensor = torch.tensor([full_ids], dtype=torch.long, device=device)
 
     with torch.no_grad():
         outputs = model(input_ids=input_tensor)
-        # Copy full logits slice needed for target positions only? No, keep compute_bpb_from_logits exact:
         # Slice logits to [target_start_idx - 1 : seq_len] and shift index to 1 to save RAM.
         sliced_logits = outputs.logits[0, target_start_idx - 1 :, :].float().cpu().numpy()
         sliced_ids = full_ids[target_start_idx - 1 :]
@@ -567,7 +629,7 @@ def score_probe_with_model(
 
     row = asdict(probe)
     row.update(metrics)
-    row["boundary_aligned"] = bool(lcp == len(ctx_ids))
+    row["boundary_aligned"] = prep["boundary_aligned"]
     row["target_bytes_raw"] = target_bytes_raw
     row["target_bytes_scored"] = target_bytes_scored
     return row
@@ -579,10 +641,14 @@ def run_bpb_audit_for_model(
     drive_dir: Path | None = None,
     quantization: str = "auto",
     allow_non_base: bool = False,
+    adapter_path: str | None = None,
+    output_alias: str | None = None,
 ) -> dict[str, Any]:
     """Execute full tokenizer scan + BPB canary suite for one model and persist artifacts."""
     validate_base_model_id(model_id, allow_non_base=allow_non_base)
-    model, tokenizer, precision = _load_hf_model_and_tokenizer(model_id, quantization=quantization)
+    model, tokenizer, precision = _load_hf_model_and_tokenizer(
+        model_id, quantization=quantization, adapter_path=adapter_path
+    )
 
     try:
         tok_scan = scan_tokenizer_vocab(tokenizer)
@@ -598,13 +664,15 @@ def run_bpb_audit_for_model(
         except Exception:
             pass
 
-    slug = model_slug(model_id)
+    slug = model_slug(model_id, adapter_path=adapter_path)
     output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / f"bpb_canary_{slug}.json"
     png_path = output_dir / f"bpb_canary_{slug}.png"
 
+    title_label = f"{model_id} (+LoRA)" if adapter_path else model_id
     payload = {
         "model_id": model_id,
+        "adapter_path": str(adapter_path) if adapter_path else None,
         "precision": precision,
         "bpb_formula": "NLL_nats / (ln(2) * |target|_bytes)",
         "summary": summary,
@@ -612,12 +680,26 @@ def run_bpb_audit_for_model(
         "probes": probe_rows,
     }
     json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    plot_bpb_cliff(probe_rows, summary, model_id=model_id, output_png=png_path)
+    plot_bpb_cliff(probe_rows, summary, model_id=title_label, output_png=png_path)
+
+    alias_paths: list[Path] = []
+    if output_alias:
+        clean_alias = Path(output_alias).stem
+        alias_json = output_dir / f"{clean_alias}.json"
+        alias_png = output_dir / f"{clean_alias}.png"
+        if alias_json != json_path:
+            shutil.copy2(json_path, alias_json)
+            alias_paths.append(alias_json)
+        if alias_png != png_path:
+            shutil.copy2(png_path, alias_png)
+            alias_paths.append(alias_png)
 
     if drive_dir is not None and drive_dir.parent.exists():
         drive_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(json_path, drive_dir / json_path.name)
         shutil.copy2(png_path, drive_dir / png_path.name)
+        for apath in alias_paths:
+            shutil.copy2(apath, drive_dir / apath.name)
 
     print(f"\n[BPB CANARY] Model: {model_id} ({precision})")
     print(
@@ -660,6 +742,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Google Drive checkpoint directory (synced if Drive is mounted).",
     )
     parser.add_argument(
+        "--adapter-path",
+        default=None,
+        help="Optional PEFT LoRA adapter directory to load onto the base model.",
+    )
+    parser.add_argument(
+        "--output-alias",
+        default=None,
+        help="Optional short filename stem alias (e.g. bpb_canary_qwen25_7b) mirrored alongside canonical slug.",
+    )
+    parser.add_argument(
         "--allow-non-base",
         action="store_true",
         help="Override base-weight guard (only for explicitly approved non-base controls).",
@@ -678,6 +770,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         drive_dir=drive_dir,
         quantization=args.quantization,
         allow_non_base=args.allow_non_base,
+        adapter_path=args.adapter_path,
+        output_alias=args.output_alias,
     )
 
     if args.also_v2 and args.model_id != V2_MODEL_ID:

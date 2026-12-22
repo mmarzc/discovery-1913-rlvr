@@ -1,13 +1,15 @@
 # Colab GPU runtime dependencies (Phases 2-4)
-# Pin compatible versions when preparing Phase 2/3 runners.
-unsloth
-trl>=0.12.0
-transformers>=4.46.0
-datasets>=3.0.0
-accelerate>=1.0.0
-peft>=0.13.0
-bitsandbytes>=0.44.0
+# Conservative, mutually compatible pins for Colab A100/L4 (PyTorch 2.5+ preinstalled).
+# Unsloth is intentionally kept optional (`pip install unsloth` only when --backend unsloth)
+# to avoid trl/transformers wheel conflicts on Colab A100 where PEFT+TRL BF16 runs natively.
+trl>=0.15.2,<0.20.0
+transformers>=4.49.0,<4.55.0
+datasets>=3.2.0
+accelerate>=1.3.0
+peft>=0.14.0
+bitsandbytes>=0.45.0
 sympy>=1.12
 numpy>=1.24
 scipy>=1.11
 matplotlib>=3.7
+pytest>=8.0

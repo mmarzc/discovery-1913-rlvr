@@ -14,11 +14,13 @@ from oracles.base import (
 from oracles.de_broglie import ORACLE as DE_BROGLIE_ORACLE
 from oracles.hubble import ORACLE as HUBBLE_ORACLE
 from oracles.mercury import ORACLE as MERCURY_ORACLE
+from oracles.synthetic_3var import ORACLE as SYNTHETIC_3VAR_ORACLE
 
 ORACLES: dict[str, PhysicsOracle] = {
     "hubble": HUBBLE_ORACLE,
     "mercury": MERCURY_ORACLE,
     "de_broglie": DE_BROGLIE_ORACLE,
+    "synthetic_3var": SYNTHETIC_3VAR_ORACLE,
 }
 
 
@@ -36,6 +38,7 @@ __all__ = [
     "MERCURY_ORACLE",
     "ORACLES",
     "PhysicsOracle",
+    "SYNTHETIC_3VAR_ORACLE",
     "ast_edit_distance",
     "check_dimensions",
     "count_ast_nodes",

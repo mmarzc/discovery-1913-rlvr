@@ -489,6 +489,48 @@ def test_caret_exponentiation_and_inline_structured_parsing() -> None:
     assert db_caret["dim_ok"] is False
     assert db_caret["reward"] > 0.0
 
+    # Unicode minus/dashes (−, –, —) normalize identically to ASCII `-` (observed in 1913 model outputs).
+    ascii_res = MERCURY_ORACLE.score_completion(
+        _fmt("ASCII minus.", "k0*(x1 - x2)"), symbol_swap=True
+    )
+    for dash_name, dash_char in [("em_dash", "\u2014"), ("en_dash", "\u2013"), ("minus_sign", "\u2212")]:
+        uni_res = MERCURY_ORACLE.score_completion(
+            _fmt(f"Unicode {dash_name}.", f"k0*(x1 {dash_char} x2)"), symbol_swap=True
+        )
+        assert uni_res["syntax_ok"] is True, f"Failed to parse {dash_name}"
+        assert uni_res["parsed_expr"] == ascii_res["parsed_expr"]
+        assert uni_res["reward"] == pytest.approx(ascii_res["reward"])
+
+    # Verify Unicode minus inside true law `(1 − e^2)` also solves exactly.
+    true_uni = MERCURY_ORACLE.score_completion(
+        _fmt("True law with Unicode minus and trailing END.", "6 * pi * G * M / (c^2 * a * (1 \u2212 e^2)) END")
+    )
+    assert true_uni["syntax_ok"] is True
+    assert true_uni["is_solved"] is True
+    assert true_uni["symbolic_exact"] is True
+
+    # Verify multiline `\nEND` and inline `END` cleanly slice trailing garbage without breaking lowercase 'end'.
+    post_end_garbage = (
+        "CURRENT_ASSUMPTION: At the end of each revolution the apse advances.\n"
+        "EQUATION: 6 * pi * G * M / (c^2 * a * (1 - e^2))\n"
+        "END\n"
+        "CURRENT_ASSUMPTION: Spurious rambling after END.\n"
+        "EQUATION: 999 * garbage + invalid\n"
+    )
+    post_end_res = MERCURY_ORACLE.score_completion(post_end_garbage)
+    assert post_end_res["syntax_ok"] is True
+    assert post_end_res["is_solved"] is True
+    assert post_end_res["assumption"] == "At the end of each revolution the apse advances."
+    assert post_end_res["equation"] == "6 * pi * G * M / (c^2 * a * (1 - e^2))"
+
+    inline_end_res = MERCURY_ORACLE.score_completion(
+        "CURRENT_ASSUMPTION: Inline end marker.\n"
+        "EQUATION: 6 * pi * G * M / (c^2 * a * (1 - e^2)) END trailing prose here\n"
+    )
+    assert inline_end_res["syntax_ok"] is True
+    assert inline_end_res["is_solved"] is True
+    assert inline_end_res["equation"] == "6 * pi * G * M / (c^2 * a * (1 - e^2))"
+
 
 def test_prompts_contain_zero_banned_post_1913_terms() -> None:
     assert len(BANNED_POST_1913_TERMS) >= 15

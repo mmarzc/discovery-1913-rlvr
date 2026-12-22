@@ -32,12 +32,14 @@ import numpy as np
 from audits.bpb_canary import (
     DEFAULT_MODEL_ID,
     _load_hf_model_and_tokenizer,
+    ensure_tokenizer_pad_eos,
     model_slug,
     validate_base_model_id,
 )
 from oracles import ORACLES
 from oracles.base import (
     DEFAULT_PARSIMONY_WEIGHT,
+    VALID_REWARD_VERSIONS,
     OracleSpec,
     PhysicsOracle,
     append_unit_covariant_rows,
@@ -502,6 +504,17 @@ def aggregate_target_scores(
 
     pass_at_1 = estimate_pass_at_k(n, solved_count, 1)
     pass_at_16 = estimate_pass_at_k(n, solved_count, min(16, n))
+    pass_at_32 = estimate_pass_at_k(n, solved_count, min(32, n)) if n >= 32 else None
+    div_rate = (
+        float(np.mean([1.0 if r.get("has_div_op") else 0.0 for r in syntax_rows]))
+        if syntax_rows
+        else 0.0
+    )
+    pow_rate = (
+        float(np.mean([1.0 if r.get("has_pow_op") else 0.0 for r in syntax_rows]))
+        if syntax_rows
+        else 0.0
+    )
 
     top_sorted = sorted(scored_records, key=lambda r: float(r["reward"]), reverse=True)[:3]
     top_samples = [
@@ -510,11 +523,20 @@ def aggregate_target_scores(
             "equation": r["equation"],
             "reward": float(r["reward"]),
             "is_solved": bool(r["is_solved"]),
+            "redundancy_nodes": r.get("redundancy_nodes"),
         }
         for r in top_sorted
     ]
+    redund_vals = [
+        int(r["redundancy_nodes"])
+        for r in syntax_rows
+        if r.get("redundancy_nodes") is not None
+    ]
+    solved_redund_count = sum(
+        1 for r in scored_records if r["is_solved"] and (r.get("redundancy_nodes") or 0) > 0
+    )
 
-    return {
+    summary_out: dict[str, Any] = {
         "target": target_name,
         "tier": tier,
         "model_id": model_id,
@@ -529,11 +551,33 @@ def aggregate_target_scores(
         "max_reward": float(np.max([float(r["reward"]) for r in scored_records])),
         "syntax_rate": float(len(syntax_rows) / n),
         "dim_ok_rate": float(np.mean([1.0 if r["dim_ok"] else 0.0 for r in scored_records])),
+        "div_rate": div_rate,
+        "pow_rate": pow_rate,
         "mean_ast_nodes": (
             float(np.mean([int(r["ast_nodes"]) for r in syntax_rows]))
             if syntax_rows
             else None
         ),
+        "mean_raw_ast_nodes": (
+            float(
+                np.mean(
+                    [
+                        int(r["raw_ast_nodes"])
+                        for r in syntax_rows
+                        if r.get("raw_ast_nodes") is not None
+                    ]
+                )
+            )
+            if syntax_rows and any(r.get("raw_ast_nodes") is not None for r in syntax_rows)
+            else None
+        ),
+        "mean_redundancy_nodes": float(np.mean(redund_vals)) if redund_vals else None,
+        "redundancy_rate": (
+            float(np.mean([1.0 if v > 0 else 0.0 for v in redund_vals]))
+            if redund_vals
+            else 0.0
+        ),
+        "solved_redundancy_count": int(solved_redund_count),
         "mean_prior_distance": (
             float(np.mean([int(r["prior_distance"]) for r in syntax_rows]))
             if syntax_rows
@@ -546,6 +590,9 @@ def aggregate_target_scores(
         ),
         "top_samples": top_samples,
     }
+    if pass_at_32 is not None:
+        summary_out["pass_at_32"] = pass_at_32
+    return summary_out
 
 
 def evaluate_completions_for_target(
@@ -557,9 +604,17 @@ def evaluate_completions_for_target(
     seed: int = 42,
     prime_prefix: bool = True,
     use_few_shot: bool = True,
+    reward_version: str = "v1",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Score a batch of generated completions against a baseline target oracle."""
-    tier, oracle = ALL_BASELINE_TARGETS[target_name]
+    """Score a batch of generated completions against a baseline or registered oracle."""
+    if target_name in ALL_BASELINE_TARGETS:
+        tier, oracle = ALL_BASELINE_TARGETS[target_name]
+    elif target_name in ORACLES:
+        tier, oracle = ("tier1_synthetic", ORACLES[target_name])
+    else:
+        raise KeyError(
+            f"Unknown target {target_name!r}. Available: {sorted(set(ALL_BASELINE_TARGETS) | set(ORACLES))}"
+        )
     prompt = build_zero_shot_prompt(
         oracle, symbol_swap=symbol_swap, use_few_shot=use_few_shot
     )
@@ -575,6 +630,7 @@ def evaluate_completions_for_target(
             random_reward=False,
             seed=seed,
             parsimony_weight=parsimony_weight,
+            reward_version=reward_version,
         )
         record = {
             "sample_idx": idx,
@@ -598,6 +654,47 @@ def evaluate_completions_for_target(
     return records, summary
 
 
+def prepare_generation_prompt_and_tokenizer(
+    tokenizer: Any,
+    prompt: str,
+    prime_prefix: bool = True,
+) -> dict[str, Any]:
+    """Configure tokenizer padding/BOS flags safely (supports Llama-3 and Qwen2.5 bos_token=None)."""
+    pad_id, eos_id = ensure_tokenizer_pad_eos(tokenizer)
+    tokenizer.padding_side = "left"
+
+    already_primed = prompt.rstrip().endswith("CURRENT_ASSUMPTION:")
+    prefix = "CURRENT_ASSUMPTION:" if (prime_prefix or already_primed) else ""
+    if already_primed:
+        full_prompt = prompt
+    elif prime_prefix:
+        full_prompt = f"{prompt}\n{prefix}"
+    else:
+        full_prompt = prompt
+
+    bos_tok = getattr(tokenizer, "bos_token", None)
+    bos_id = getattr(tokenizer, "bos_token_id", None)
+    use_add_special = not (bool(bos_tok) and full_prompt.startswith(str(bos_tok)))
+    return {
+        "full_prompt": full_prompt,
+        "prefix": prefix,
+        "use_add_special": use_add_special,
+        "bos_id": bos_id,
+        "pad_token_id": pad_id,
+        "eos_token_id": eos_id,
+    }
+
+
+def check_no_double_bos(bos_id: int | None, first_ids: Sequence[int]) -> None:
+    """Fail fast if a tokenizer accidentally prepends a duplicate BOS token."""
+    if bos_id is not None and len(first_ids) >= 2:
+        if int(first_ids[0]) == int(bos_id) and int(first_ids[1]) == int(bos_id):
+            raise RuntimeError(
+                f"Double-BOS bug detected in zero_shot_baseline: "
+                f"bos_id={bos_id}, first_ids={list(first_ids[:5])}"
+            )
+
+
 def _generate_completions_hf(
     model: Any,
     tokenizer: Any,
@@ -617,18 +714,13 @@ def _generate_completions_hf(
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
 
-    if tokenizer.pad_token_id is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    tokenizer.padding_side = "left"
-
-    already_primed = prompt.rstrip().endswith("CURRENT_ASSUMPTION:")
-    prefix = "CURRENT_ASSUMPTION:" if (prime_prefix or already_primed) else ""
-    if already_primed:
-        full_prompt = prompt
-    elif prime_prefix:
-        full_prompt = f"{prompt}\n{prefix}"
-    else:
-        full_prompt = prompt
+    prep = prepare_generation_prompt_and_tokenizer(
+        tokenizer, prompt, prime_prefix=prime_prefix
+    )
+    full_prompt = prep["full_prompt"]
+    prefix = prep["prefix"]
+    use_add_special = prep["use_add_special"]
+    bos_id = prep["bos_id"]
 
     device = next(model.parameters()).device
     completions: list[str] = []
@@ -640,27 +732,30 @@ def _generate_completions_hf(
             [full_prompt] * cur_bs,
             return_tensors="pt",
             padding=True,
+            add_special_tokens=use_add_special,
         ).to(device)
+        check_no_double_bos(bos_id, inputs["input_ids"][0].tolist())
         prompt_len = inputs["input_ids"].shape[1]
 
         gen_kwargs: dict[str, Any] = {
+            "input_ids": inputs["input_ids"],
+            "attention_mask": inputs["attention_mask"],
             "max_new_tokens": max_new_tokens,
             "do_sample": temperature > 0.0,
             "temperature": max(temperature, 1e-5),
             "top_p": top_p,
-            "pad_token_id": tokenizer.pad_token_id,
-            "eos_token_id": tokenizer.eos_token_id,
+            "pad_token_id": prep["pad_token_id"],
+            "eos_token_id": prep["eos_token_id"],
         }
         with torch.no_grad():
             try:
                 gen_ids = model.generate(
-                    **inputs,
                     **gen_kwargs,
                     stop_strings=list(STOP_STRINGS),
                     tokenizer=tokenizer,
                 )
             except TypeError:
-                gen_ids = model.generate(**inputs, **gen_kwargs)
+                gen_ids = model.generate(**gen_kwargs)
 
         for row in gen_ids:
             new_tokens = row[prompt_len:]
@@ -684,23 +779,27 @@ def run_zero_shot_baseline(
     symbol_swap: bool = False,
     prime_prefix: bool = True,
     use_few_shot: bool = True,
+    reward_version: str = "v1",
     quantization: str = "auto",
     output_dir: Path = Path("results/phase2"),
     drive_dir: Path | None = None,
     allow_non_base: bool = False,
+    adapter_path: str | None = None,
     generator_fn: Callable[..., list[str]] | None = None,
 ) -> dict[str, Any]:
     """Run zero-shot baseline across requested targets, checkpointing JSONL per target."""
     validate_base_model_id(model_id, allow_non_base=allow_non_base)
+    if reward_version not in VALID_REWARD_VERSIONS:
+        raise ValueError(f"Unsupported reward_version {reward_version!r}")
 
     model = tokenizer = None
     precision = "mock"
     if generator_fn is None:
         model, tokenizer, precision = _load_hf_model_and_tokenizer(
-            model_id, quantization=quantization
+            model_id, quantization=quantization, adapter_path=adapter_path
         )
 
-    slug = model_slug(model_id)
+    slug = model_slug(model_id, adapter_path=adapter_path)
     swap_tag = "_swap" if symbol_swap else ""
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / f"zero_shot_{slug}{swap_tag}.jsonl"
@@ -712,11 +811,15 @@ def run_zero_shot_baseline(
 
     try:
         for t_idx, target_name in enumerate(targets):
-            if target_name not in ALL_BASELINE_TARGETS:
+            if target_name in ALL_BASELINE_TARGETS:
+                _, oracle = ALL_BASELINE_TARGETS[target_name]
+            elif target_name in ORACLES:
+                oracle = ORACLES[target_name]
+            else:
                 raise KeyError(
-                    f"Unknown target {target_name!r}. Available: {list(ALL_BASELINE_TARGETS)}"
+                    f"Unknown target {target_name!r}. "
+                    f"Available: {sorted(set(ALL_BASELINE_TARGETS) | set(ORACLES))}"
                 )
-            _, oracle = ALL_BASELINE_TARGETS[target_name]
             prompt = build_zero_shot_prompt(
                 oracle, symbol_swap=symbol_swap, use_few_shot=use_few_shot
             )
@@ -746,6 +849,7 @@ def run_zero_shot_baseline(
                 seed=target_seed,
                 prime_prefix=prime_prefix,
                 use_few_shot=use_few_shot,
+                reward_version=reward_version,
             )
             all_summaries.append(target_summary)
 
@@ -757,7 +861,9 @@ def run_zero_shot_baseline(
             summary_payload = {
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
                 "model_id": model_id,
+                "adapter_path": str(adapter_path) if adapter_path else None,
                 "precision": precision,
+                "reward_version": reward_version,
                 "num_samples": num_samples,
                 "temperature": temperature,
                 "top_p": top_p,
@@ -776,13 +882,20 @@ def run_zero_shot_baseline(
                 shutil.copy2(jsonl_path, drive_dir / jsonl_path.name)
                 shutil.copy2(summary_path, drive_dir / summary_path.name)
 
+            p32_str = (
+                f" | pass@32={target_summary['pass_at_32']:.3f}"
+                if target_summary.get("pass_at_32") is not None
+                else ""
+            )
             print(
-                f"[ZERO-SHOT] {target_name:<26} ({target_summary['tier']}) | "
+                f"[ZERO-SHOT] {target_name:<26} ({target_summary['tier']}, v={reward_version}, swap={symbol_swap}) | "
                 f"pass@1={target_summary['pass_at_1']:.3f} | "
-                f"pass@16={target_summary['pass_at_16']:.3f} | "
+                f"pass@16={target_summary['pass_at_16']:.3f}{p32_str} | "
                 f"syntax={target_summary['syntax_rate']:.2f} | "
                 f"dim_ok={target_summary['dim_ok_rate']:.2f} | "
-                f"rew={target_summary['mean_reward']:+.3f}+/-{target_summary['std_reward']:.3f}"
+                f"div={target_summary['div_rate']:.2f} pow={target_summary['pow_rate']:.2f} | "
+                f"rew={target_summary['mean_reward']:+.3f}+/-{target_summary['std_reward']:.3f}",
+                flush=True,
             )
     finally:
         if model is not None:
@@ -830,6 +943,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Disable the 2-shot pre-1913 (Ohm & Hooke) format examples.",
     )
     parser.add_argument(
+        "--reward-version",
+        choices=VALID_REWARD_VERSIONS,
+        default="v1",
+        help="Oracle reward version: v1 (Phase 1-4a) or v2 (Stage 4b+ anti-collapse).",
+    )
+    parser.add_argument(
         "--quantization",
         choices=("auto", "none", "4bit"),
         default="auto",
@@ -838,6 +957,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--drive-dir",
         default="/content/drive/MyDrive/discovery-1913-rlvr/phase2",
+    )
+    parser.add_argument(
+        "--adapter-path",
+        default=None,
+        help="Optional PEFT LoRA adapter directory to load onto the base model.",
     )
     parser.add_argument("--allow-non-base", action="store_true")
     return parser.parse_args(argv)
@@ -857,10 +981,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         symbol_swap=args.symbol_swap,
         prime_prefix=not args.no_prime_prefix,
         use_few_shot=not args.no_few_shot,
+        reward_version=args.reward_version,
         quantization=args.quantization,
         output_dir=Path(args.output_dir),
         drive_dir=Path(args.drive_dir) if args.drive_dir else None,
         allow_non_base=args.allow_non_base,
+        adapter_path=args.adapter_path,
     )
 
 

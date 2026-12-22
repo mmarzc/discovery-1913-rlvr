@@ -20,7 +20,7 @@ import hashlib
 import math
 import random
 import re
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 import sympy
@@ -73,6 +73,9 @@ _TRANSCENDENTAL_FUNCS = (sympy.sin, sympy.cos, sympy.tan, sympy.exp, sympy.log)
 _ASSUMPTION_RE = re.compile(r"(?mi)(?:^|\s)CURRENT_ASSUMPTION\s*:\s*([^\r\n]*)")
 _EQUATION_RE = re.compile(r"(?mi)(?:^|\s)EQUATION\s*:\s*([^\r\n]*)")
 _INLINE_EQ_TAIL_RE = re.compile(r"(?i)\s*\bEQUATION\s*:.*$")
+_STANDALONE_END_SPLIT_RE = re.compile(r"(?:\r?\n)\s*END(?:\b|$)")
+_TRAILING_END_RE = re.compile(r"\s+END(?:\b.*)?$")
+_UNICODE_MINUS_TRANS = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-"})
 
 MAX_EQUATION_CHARS = 600
 MAX_AST_NODES_RAW = 250
@@ -81,6 +84,11 @@ REL_ERR_CLIP = 1e9
 NON_CONSTANT_REWARD_FLOOR = 0.02
 CONSTANT_REWARD_FLOOR = 0.0
 SYNTAX_FAIL_REWARD = -1.0
+SYNTAX_FAIL_REWARD_V2 = -0.25
+VALID_REWARD_VERSIONS: tuple[str, ...] = ("v1", "v2")
+V2_LOG_MAG_WEIGHT = 0.40
+V2_LOG_MAG_DECAY = 0.50
+V2_RMSRE_WEIGHT = 0.60
 DIM_BONUS = 0.20
 NON_CONSTANT_BONUS = 0.05
 DEFAULT_ERROR_SCALE = 5.0
@@ -151,18 +159,22 @@ def find_banned_terms(text: str) -> list[str]:
 
 
 def extract_structured_fields(text: str) -> tuple[str | None, str | None]:
-    """Extract the last `CURRENT_ASSUMPTION:` and `EQUATION:` fields (multiline or inline)."""
+    """Extract `CURRENT_ASSUMPTION:` and `EQUATION:` strictly before any `END` stop marker."""
     if not isinstance(text, str):
         return None, None
-    assumption_matches = _ASSUMPTION_RE.findall(text)
-    equation_matches = _EQUATION_RE.findall(text)
+    # Slice strictly before the first standalone `\nEND` block so trailing post-END
+    # generations or repeated templates can never overwrite the valid answer.
+    bounded = _STANDALONE_END_SPLIT_RE.split(text, maxsplit=1)[0]
+    assumption_matches = _ASSUMPTION_RE.findall(bounded)
+    equation_matches = _EQUATION_RE.findall(bounded)
     assumption: str | None = None
     if assumption_matches:
         cleaned_a = _INLINE_EQ_TAIL_RE.sub("", assumption_matches[-1]).strip()
+        cleaned_a = _TRAILING_END_RE.sub("", cleaned_a).strip()
         assumption = cleaned_a if cleaned_a else None
     equation: str | None = None
     if equation_matches:
-        cleaned_e = equation_matches[-1].strip()
+        cleaned_e = _TRAILING_END_RE.sub("", equation_matches[-1]).strip()
         equation = cleaned_e if cleaned_e else None
     return assumption, equation
 
@@ -329,35 +341,63 @@ def _validate_python_ast(
     return _visit(tree, False)
 
 
-def safe_parse_equation(
+def count_raw_python_ast_nodes(tree: ast.AST) -> int:
+    """Count raw expression AST nodes BEFORE SymPy algebraic cancellation."""
+    return sum(
+        1
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Constant))
+    )
+
+
+def inspect_raw_python_ast(tree: ast.AST) -> dict[str, Any]:
+    """Extract raw pre-cancellation AST complexity and operator presence flags."""
+    has_div = False
+    has_pow = False
+    raw_nodes = 0
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Constant)):
+            raw_nodes += 1
+        if isinstance(node, ast.BinOp):
+            if isinstance(node.op, ast.Div):
+                has_div = True
+            elif isinstance(node.op, ast.Pow):
+                has_pow = True
+    return {
+        "raw_ast_nodes": raw_nodes,
+        "has_div_op": has_div,
+        "has_pow_op": has_pow,
+    }
+
+
+def _parse_equation_with_raw_ast(
     equation_str: str,
     active_symbols: Sequence[str],
     accepted_lhs_names: set[str],
-) -> tuple[sympy.Expr | None, str | None, str | None]:
-    """Safely parse `equation_str` into a SymPy Expr.
-
-    Returns `(expr, rhs_str, error)`. On any failure, `expr` is `None`.
-    """
+) -> tuple[sympy.Expr | None, str | None, dict[str, Any] | None, str | None]:
+    """Safely parse `equation_str` into SymPy Expr while retaining raw pre-SymPy AST telemetry."""
     if len(equation_str) > MAX_EQUATION_CHARS:
-        return None, None, "equation_too_long"
+        return None, None, None, "equation_too_long"
 
     rhs_str, lhs_err = _strip_optional_lhs(equation_str, accepted_lhs_names)
     if lhs_err or rhs_str is None:
-        return None, None, lhs_err or "empty_rhs"
+        return None, None, None, lhs_err or "empty_rhs"
 
-    # Translate standard math exponentiation `^` to Python `**` BEFORE AST/DoS validation.
-    # Bitwise XOR (`ast.BitXor`) remains disallowed by the AST allowlist.
-    normalized_rhs = rhs_str.replace("^", "**")
+    # Normalize 1913 Unicode minus/dashes (−, –, — -> -) and math exponentiation (^ -> **)
+    # BEFORE Python AST allowlist & power-tower DoS validation. Bitwise ops remain blocked.
+    normalized_rhs = rhs_str.translate(_UNICODE_MINUS_TRANS).replace("^", "**")
 
     try:
         py_ast = ast.parse(normalized_rhs, mode="eval")
     except SyntaxError:
-        return None, rhs_str, "python_syntax_error"
+        return None, rhs_str, None, "python_syntax_error"
 
     allowed_value_names = set(active_symbols) | {"pi"}
     ast_err = _validate_python_ast(py_ast, allowed_value_names)
     if ast_err:
-        return None, rhs_str, ast_err
+        return None, rhs_str, None, ast_err
+
+    raw_ast_info = inspect_raw_python_ast(py_ast)
 
     sym_objs = {name: sympy.Symbol(name, real=True) for name in active_symbols}
     safe_locals: dict[str, Any] = {
@@ -375,19 +415,34 @@ def safe_parse_equation(
             convert_xor=False,
         )
     except Exception as exc:
-        return None, rhs_str, f"sympify_error:{type(exc).__name__}"
+        return None, rhs_str, raw_ast_info, f"sympify_error:{type(exc).__name__}"
 
     if not isinstance(expr, sympy.Expr):
-        return None, rhs_str, "not_a_sympy_expr"
+        return None, rhs_str, raw_ast_info, "not_a_sympy_expr"
 
     if expr.has(sympy.oo, -sympy.oo, sympy.zoo, sympy.nan, sympy.I):
-        return None, rhs_str, "non_real_or_non_finite_sympy"
+        return None, rhs_str, raw_ast_info, "non_real_or_non_finite_sympy"
 
     allowed_sym_set = set(sym_objs.values())
     if not expr.free_symbols.issubset(allowed_sym_set):
-        return None, rhs_str, "unexpected_free_symbols"
+        return None, rhs_str, raw_ast_info, "unexpected_free_symbols"
 
-    return expr, rhs_str, None
+    return expr, rhs_str, raw_ast_info, None
+
+
+def safe_parse_equation(
+    equation_str: str,
+    active_symbols: Sequence[str],
+    accepted_lhs_names: set[str],
+) -> tuple[sympy.Expr | None, str | None, str | None]:
+    """Safely parse `equation_str` into a SymPy Expr.
+
+    Returns `(expr, rhs_str, error)`. On any failure, `expr` is `None`.
+    """
+    expr, rhs_str, _, err = _parse_equation_with_raw_ast(
+        equation_str, active_symbols, accepted_lhs_names
+    )
+    return expr, rhs_str, err
 
 
 def _exact_rational_exponent(exp_expr: sympy.Expr) -> Fraction | None:
@@ -486,6 +541,22 @@ def infer_dimension(
         return None
 
     return None
+
+
+def dimension_l1_distance(
+    inferred: Dim | object | None, target_dim: Dim
+) -> float | None:
+    """Return exact L1 [M, L, T] distance, or None for dimensionally illegal operations."""
+    if inferred is None:
+        return None
+    if inferred is _DIM_ANY:
+        return 0.0
+    d: Dim = inferred  # type: ignore[assignment]
+    return float(
+        abs(d[0] - target_dim[0])
+        + abs(d[1] - target_dim[1])
+        + abs(d[2] - target_dim[2])
+    )
 
 
 def check_dimensions(
@@ -642,6 +713,7 @@ class OracleSpec:
     extrap_target: np.ndarray
     prompt_standard: str
     prompt_swapped: str
+    prompt_builder: Callable[[bool, Sequence[int] | None], str] | None = None
     extra_accepted_lhs: tuple[str, ...] = ()
     error_scale: float = DEFAULT_ERROR_SCALE
     baseline_nodes: int = DEFAULT_BASELINE_NODES
@@ -750,14 +822,28 @@ class PhysicsOracle:
             self.spec._cached_exprs[cache_key] = expr
         return self.spec._cached_exprs[cache_key]
 
-    def get_prompt(self, symbol_swap: bool = False) -> str:
-        """Return the era-pure 1913 (or symbol-swapped neutral) prompt string."""
-        return self.spec.prompt_swapped if symbol_swap else self.spec.prompt_standard
+    def get_prompt(
+        self, symbol_swap: bool = False, shuffle_seed: int | None = None
+    ) -> str:
+        """Return the era-pure 1913 (or symbol-swapped neutral) prompt string.
+
+        When `shuffle_seed` is provided and the oracle defines `prompt_builder`,
+        the visible calibration table rows are deterministically permuted while
+        keeping the held-out extrapolation split strictly untouched.
+        """
+        if shuffle_seed is None or self.spec.prompt_builder is None:
+            return self.spec.prompt_swapped if symbol_swap else self.spec.prompt_standard
+        first_arr = next(iter(self.spec.train_data.values()))
+        n_rows = int(len(first_arr))
+        row_order = list(range(n_rows))
+        rng = random.Random(int(shuffle_seed))
+        rng.shuffle(row_order)
+        return self.spec.prompt_builder(symbol_swap, row_order)
 
     def _evaluate_extrapolation(
         self, expr: sympy.Expr, symbol_swap: bool
-    ) -> tuple[float | None, float | None, str | None]:
-        """Evaluate `expr` on held-out extrapolation split; return `(extrap_mse, rmsre, error)`."""
+    ) -> tuple[float | None, float | None, float | None, str | None]:
+        """Evaluate `expr` on held-out extrapolation split; return `(mse, rmsre, mean_log_err, err)`."""
         orig_names = list(self.spec.symbol_dims.keys())
         active_names = (
             [self.spec.symbol_swap_map[k] for k in orig_names]
@@ -775,16 +861,16 @@ class PhysicsOracle:
             with np.errstate(all="ignore"):
                 raw = fn(*arrays)
         except Exception as exc:
-            return None, None, f"eval_error:{type(exc).__name__}"
+            return None, None, None, f"eval_error:{type(exc).__name__}"
 
         try:
             raw_arr = np.asarray(raw)
         except Exception as exc:
-            return None, None, f"array_conversion_error:{type(exc).__name__}"
+            return None, None, None, f"array_conversion_error:{type(exc).__name__}"
 
         if np.iscomplexobj(raw_arr):
             if np.any(np.abs(np.imag(raw_arr)) > 1e-12):
-                return None, None, "complex_eval_output"
+                return None, None, None, "complex_eval_output"
             raw_arr = np.real(raw_arr)
 
         try:
@@ -792,16 +878,26 @@ class PhysicsOracle:
                 np.asarray(raw_arr, dtype=np.float64), y_true.shape
             )
         except Exception as exc:
-            return None, None, f"broadcast_error:{type(exc).__name__}"
+            return None, None, None, f"broadcast_error:{type(exc).__name__}"
 
         if not np.all(np.isfinite(y_pred)):
-            return None, None, "non_finite_eval_output"
+            return None, None, None, "non_finite_eval_output"
 
         rel_err = np.abs(y_pred - y_true) / np.abs(y_true)
         rel_err_clipped = np.minimum(rel_err, REL_ERR_CLIP)
         extrap_mse = float(np.mean(rel_err_clipped ** 2))
         extrap_rmsre = float(np.sqrt(extrap_mse))
-        return extrap_mse, extrap_rmsre, None
+
+        # Log-magnitude error is defined strictly for non-zero, same-sign finite predictions.
+        mean_log_err: float | None = None
+        if bool(np.all(np.abs(y_pred) > 0.0) and np.all(np.sign(y_pred) == np.sign(y_true))):
+            with np.errstate(all="ignore"):
+                ratios = np.abs(y_pred / y_true)
+                log_errs = np.abs(np.log10(ratios))
+            if np.all(np.isfinite(log_errs)):
+                mean_log_err = float(np.mean(log_errs))
+
+        return extrap_mse, extrap_rmsre, mean_log_err, None
 
     @staticmethod
     def _deterministic_random_reward(text: str, seed: int | None) -> float:
@@ -820,23 +916,46 @@ class PhysicsOracle:
         random_reward: bool = False,
         seed: int | None = None,
         parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+        reward_version: str = "v1",
     ) -> dict[str, Any]:
-        """Deterministically score a model completion against this physics oracle."""
+        """Deterministically score a model completion against this physics oracle.
+
+        `reward_version="v1"` preserves exact Phase 1–4a verifier behavior.
+        `reward_version="v2"` enables Stage 4b anti-collapse shaping: softened syntax
+        penalty (-0.25), smooth Fourier [M, L, T] L1 dimensional distance (0.0 for illegal
+        unit ops), strict `dim_ok & uses_input_var` gating on BOTH log-magnitude and
+        re-anchored RMSRE accuracy, and pre-cancellation raw AST + redundancy parsimony.
+        """
+        if reward_version not in VALID_REWARD_VERSIONS:
+            raise ValueError(
+                f"Unsupported reward_version {reward_version!r}. Expected one of {VALID_REWARD_VERSIONS}"
+            )
+        syntax_fail_val = SYNTAX_FAIL_REWARD if reward_version == "v1" else SYNTAX_FAIL_REWARD_V2
+
         assumption, raw_equation = extract_structured_fields(text)
         has_assumption = assumption is not None
 
         base_result: dict[str, Any] = {
-            "reward": SYNTAX_FAIL_REWARD,
-            "verifier_reward": SYNTAX_FAIL_REWARD,
+            "reward": syntax_fail_val,
+            "verifier_reward": syntax_fail_val,
+            "reward_version": reward_version,
             "syntax_ok": False,
             "dim_ok": False,
+            "dim_l1_distance": None,
             "dim_bonus": 0.0,
             "uses_input_var": False,
             "non_constant_bonus": 0.0,
             "extrap_score": 0.0,
+            "log_mag_score": 0.0,
+            "rmsre_score": 0.0,
+            "mean_log_err": None,
             "extrap_mse": None,
             "extrap_rmsre": None,
             "ast_nodes": None,
+            "raw_ast_nodes": None,
+            "redundancy_nodes": None,
+            "has_div_op": False,
+            "has_pow_op": False,
             "parsimony_penalty": 0.0,
             "prior_distance": None,
             "is_solved": False,
@@ -860,18 +979,18 @@ class PhysicsOracle:
                 base_result["reward"] = self._deterministic_random_reward(text, seed)
             return base_result
 
-        expr, _, parse_err = safe_parse_equation(
+        expr, _, raw_ast_info, parse_err = _parse_equation_with_raw_ast(
             raw_equation,
             self.active_symbols(symbol_swap),
             self.accepted_lhs_names(symbol_swap),
         )
-        if parse_err or expr is None:
+        if parse_err or expr is None or raw_ast_info is None:
             base_result["error"] = parse_err or "parse_failed"
             if random_reward:
                 base_result["reward"] = self._deterministic_random_reward(text, seed)
             return base_result
 
-        extrap_mse, extrap_rmsre, eval_err = self._evaluate_extrapolation(
+        extrap_mse, extrap_rmsre, mean_log_err, eval_err = self._evaluate_extrapolation(
             expr, symbol_swap=symbol_swap
         )
         if eval_err or extrap_mse is None or extrap_rmsre is None:
@@ -880,32 +999,80 @@ class PhysicsOracle:
                 base_result["reward"] = self._deterministic_random_reward(text, seed)
             return base_result
 
+        active_dims = self.active_symbol_dims(symbol_swap)
+        inferred_raw = infer_dimension(expr, active_dims)
         dim_ok, inferred_dim = check_dimensions(
             expr,
-            self.active_symbol_dims(symbol_swap),
+            active_dims,
             self.spec.target_dim,
         )
+        dim_l1 = dimension_l1_distance(inferred_raw, self.spec.target_dim)
+
         active_inputs = self.active_input_symbols(symbol_swap)
         uses_input_var = any(sym.name in active_inputs for sym in expr.free_symbols)
 
-        # Re-anchored extrapolation score: rmsre=0 -> 1.0, rmsre>=1.0 -> 0.0.
+        # Re-anchored RMSRE score: rmsre=0 -> 1.0, rmsre>=1.0 -> 0.0.
         raw_extrap = 1.0 / (1.0 + self.spec.error_scale * extrap_rmsre)
         anchor_at_one = 1.0 / (1.0 + self.spec.error_scale * 1.0)
-        extrap_score = float(
+        reanchored_rmsre = float(
             max(0.0, (raw_extrap - anchor_at_one) / (1.0 - anchor_at_one))
         )
 
-        # Award dimensional and non-constant bonuses only when the expression uses >=1 input variable.
-        dim_bonus = DIM_BONUS if (dim_ok and uses_input_var) else 0.0
+        ast_nodes = count_ast_nodes(expr)
+        raw_ast_nodes = int(raw_ast_info["raw_ast_nodes"])
+        try:
+            simplified_raw_nodes = count_raw_python_ast_nodes(
+                ast.parse(str(expr), mode="eval")
+            )
+        except SyntaxError:
+            simplified_raw_nodes = ast_nodes
+        redundancy_nodes = max(0, raw_ast_nodes - simplified_raw_nodes)
+
         non_constant_bonus = NON_CONSTANT_BONUS if uses_input_var else 0.0
 
-        ast_nodes = count_ast_nodes(expr)
-        excess_nodes = max(0, ast_nodes - self.spec.baseline_nodes)
-        # Scale parsimony penalty by extrap_score so bloated high-fit curve-fits are penalized
-        # while exploratory extrap_score=0 guesses are never pushed below `0`.
-        parsimony_penalty = float(
-            max(0.0, parsimony_weight) * excess_nodes * extrap_score
-        )
+        if reward_version == "v1":
+            extrap_score = reanchored_rmsre
+            log_mag_score = 0.0
+            rmsre_score = reanchored_rmsre
+            dim_bonus = DIM_BONUS if (dim_ok and uses_input_var) else 0.0
+            excess_nodes = max(0, ast_nodes - self.spec.baseline_nodes)
+            parsimony_penalty = float(
+                max(0.0, parsimony_weight) * excess_nodes * extrap_score
+            )
+        else:
+            # Stage 4b Reward v2:
+            # 1. Smooth [M, L, T] L1 dimensional shaping (0.0 for constants or illegal unit ops).
+            if not uses_input_var or dim_l1 is None:
+                dim_bonus = 0.0
+            else:
+                dim_bonus = float(DIM_BONUS / (1.0 + dim_l1))
+
+            # 2. Strict `dim_ok & uses_input_var` gate on ALL numerical accuracy.
+            if dim_ok and uses_input_var:
+                if mean_log_err is not None:
+                    log_mag_score = float(
+                        V2_LOG_MAG_WEIGHT * math.exp(-V2_LOG_MAG_DECAY * mean_log_err)
+                    )
+                else:
+                    log_mag_score = 0.0
+                rmsre_score = float(V2_RMSRE_WEIGHT * reanchored_rmsre)
+                extrap_score = float(log_mag_score + rmsre_score)
+            else:
+                log_mag_score = 0.0
+                rmsre_score = 0.0
+                extrap_score = 0.0
+
+            # 3. Pre-cancellation raw AST parsimony (penalizes both excess raw nodes and
+            # algebraic redundancy such as `kappa*c*d/c` or `c*a/(c*a/e)`).
+            excess_raw_nodes = max(0, raw_ast_nodes - self.spec.baseline_nodes)
+            parsimony_penalty = (
+                float(
+                    max(0.0, parsimony_weight)
+                    * (excess_raw_nodes * extrap_score + redundancy_nodes)
+                )
+                if uses_input_var
+                else 0.0
+            )
 
         raw_verifier_reward = (
             extrap_score + dim_bonus + non_constant_bonus - parsimony_penalty
@@ -940,13 +1107,21 @@ class PhysicsOracle:
                 "verifier_reward": verifier_reward,
                 "syntax_ok": True,
                 "dim_ok": dim_ok,
+                "dim_l1_distance": dim_l1,
                 "dim_bonus": dim_bonus,
                 "uses_input_var": uses_input_var,
                 "non_constant_bonus": non_constant_bonus,
                 "extrap_score": extrap_score,
+                "log_mag_score": log_mag_score,
+                "rmsre_score": rmsre_score,
+                "mean_log_err": mean_log_err,
                 "extrap_mse": extrap_mse,
                 "extrap_rmsre": extrap_rmsre,
                 "ast_nodes": ast_nodes,
+                "raw_ast_nodes": raw_ast_nodes,
+                "redundancy_nodes": redundancy_nodes,
+                "has_div_op": bool(raw_ast_info["has_div_op"]),
+                "has_pow_op": bool(raw_ast_info["has_pow_op"]),
                 "parsimony_penalty": parsimony_penalty,
                 "prior_distance": prior_dist,
                 "is_solved": is_solved,
@@ -966,6 +1141,7 @@ def score_completion(
     random_reward: bool = False,
     seed: int | None = None,
     parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+    reward_version: str = "v1",
 ) -> dict[str, Any]:
     """Functional wrapper delegating to `oracle.score_completion(...)`."""
     return oracle.score_completion(
@@ -974,4 +1150,5 @@ def score_completion(
         random_reward=random_reward,
         seed=seed,
         parsimony_weight=parsimony_weight,
+        reward_version=reward_version,
     )

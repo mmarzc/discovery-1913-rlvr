@@ -28,7 +28,7 @@ Classical 1913 Prior: `0` residual advance beyond Newtonian planetary perturbati
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 
@@ -103,33 +103,33 @@ _EXTRAP_E = np.array(
 _EXTRAP_DPHI = _true_precession(_EXTRAP_M, _EXTRAP_A, _EXTRAP_E)
 
 
-def _format_standard_table() -> str:
+def _format_standard_table(row_order: Sequence[int] | None = None) -> str:
+    indices = range(len(_TRAIN_LABELS)) if row_order is None else row_order
     rows = [
         f"  {'Body':<24}{'M (kg)':<14}{'a (m)':<15}{'e':<12}{'Delta_phi (rad/orbit)':<22}"
     ]
-    for label, m_v, a_v, e_v, dp in zip(
-        _TRAIN_LABELS, _TRAIN_M, _TRAIN_A, _TRAIN_E, _TRAIN_DPHI
-    ):
+    for i in indices:
         rows.append(
-            f"  {label:<24}{m_v:<14.4e}{a_v:<15.5e}{e_v:<12.6f}{dp:<22.6e}"
+            f"  {_TRAIN_LABELS[i]:<24}{_TRAIN_M[i]:<14.4e}{_TRAIN_A[i]:<15.5e}{_TRAIN_E[i]:<12.6f}{_TRAIN_DPHI[i]:<22.6e}"
         )
     return "\n".join(rows)
 
 
-def _format_swapped_table() -> str:
+def _format_swapped_table(row_order: Sequence[int] | None = None) -> str:
+    indices = range(len(_TRAIN_M)) if row_order is None else row_order
     rows = [
         f"  {'Case':<12}{'x1 (kg)':<14}{'x2 (m)':<15}{'x3':<12}{'y (rad)':<16}"
     ]
-    for idx, (m_v, a_v, e_v, dp) in enumerate(
-        zip(_TRAIN_M, _TRAIN_A, _TRAIN_E, _TRAIN_DPHI), start=1
-    ):
+    for pos, i in enumerate(indices, start=1):
         rows.append(
-            f"  {'Case ' + str(idx):<12}{m_v:<14.4e}{a_v:<15.5e}{e_v:<12.6f}{dp:<16.6e}"
+            f"  {'Case ' + str(pos):<12}{_TRAIN_M[i]:<14.4e}{_TRAIN_A[i]:<15.5e}{_TRAIN_E[i]:<12.6f}{_TRAIN_DPHI[i]:<16.6e}"
         )
     return "\n".join(rows)
 
 
-_PROMPT_STANDARD = f"""Celestial Mechanics Anomaly Report (1913)
+def _build_prompt(symbol_swap: bool = False, row_order: Sequence[int] | None = None) -> str:
+    if not symbol_swap:
+        return f"""Celestial Mechanics Anomaly Report (1913)
 
 Following the orbital reductions of Le Verrier (1859) and Newcomb (1895), after
 subtracting all classical Newtonian gravitational perturbations from known
@@ -149,7 +149,7 @@ Available physical variables and SI constants:
   e: orbital eccentricity, dimensionless (between 0 and 1)
 
 Observed anomalous perihelion advance per revolution:
-{_format_standard_table()}
+{_format_standard_table(row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 physical assumption and a concise, dimensionally consistent plain algebraic formula
@@ -157,8 +157,7 @@ predicting Delta_phi (in radians) across arbitrary planets, central masses, and
 high-eccentricity orbits using only G, M, c, a, e, pi, and operators +, -, *, /, ^, sqrt,
 followed by END.
 CURRENT_ASSUMPTION:"""
-
-_PROMPT_SWAPPED = f"""Dimensionless Empirical Law Identification
+    return f"""Dimensionless Empirical Law Identification
 
 Precision measurements of a dimensionless output y (radians, dimension 1)
 depend on inputs x1, x2, x3 and two calibrated physical constants k0, k1,
@@ -172,13 +171,17 @@ Available variables and SI constants:
   x3: dimensionless ratio input (between 0 and 1, dimension: 1)
 
 Calibration table:
-{_format_swapped_table()}
+{_format_swapped_table(row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 assumption and a concise, dimensionally consistent plain algebraic formula
 predicting y across wide variations in x1, x2, and x3 using only k0, x1, k1, x2, x3,
 pi, and operators +, -, *, /, ^, sqrt, followed by END.
 CURRENT_ASSUMPTION:"""
+
+
+_PROMPT_STANDARD = _build_prompt(symbol_swap=False)
+_PROMPT_SWAPPED = _build_prompt(symbol_swap=True)
 
 
 def build_mercury_oracle() -> PhysicsOracle:
@@ -230,6 +233,7 @@ def build_mercury_oracle() -> PhysicsOracle:
         extrap_target=extrap_target,
         prompt_standard=_PROMPT_STANDARD,
         prompt_swapped=_PROMPT_SWAPPED,
+        prompt_builder=_build_prompt,
         calibration_notes=(
             "Pure SI units (kg, m, s, rad). Prompt exposes Mercury + 3 moderate-e "
             "orbits; held-out split evaluates Venus, Earth, Mars, plus 6 synthetic "
@@ -243,8 +247,8 @@ def build_mercury_oracle() -> PhysicsOracle:
 ORACLE = build_mercury_oracle()
 
 
-def get_prompt(symbol_swap: bool = False) -> str:
-    return ORACLE.get_prompt(symbol_swap=symbol_swap)
+def get_prompt(symbol_swap: bool = False, shuffle_seed: int | None = None) -> str:
+    return ORACLE.get_prompt(symbol_swap=symbol_swap, shuffle_seed=shuffle_seed)
 
 
 def score_completion(
@@ -253,6 +257,7 @@ def score_completion(
     random_reward: bool = False,
     seed: int | None = None,
     parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+    reward_version: str = "v1",
 ) -> dict[str, Any]:
     return ORACLE.score_completion(
         text=text,
@@ -260,4 +265,5 @@ def score_completion(
         random_reward=random_reward,
         seed=seed,
         parsimony_weight=parsimony_weight,
+        reward_version=reward_version,
     )

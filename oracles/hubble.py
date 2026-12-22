@@ -26,7 +26,7 @@ Classical 1913 Prior: `0` (static spatial distribution with zero systematic rece
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 
@@ -57,14 +57,23 @@ _EXTRAP_D = _EXTRAP_D_MPC * MPC_TO_M
 _EXTRAP_V = KAPPA_SI * _EXTRAP_D
 
 
-def _format_table(d_vals: np.ndarray, v_vals: np.ndarray, d_col: str, v_col: str) -> str:
+def _format_table(
+    d_vals: np.ndarray,
+    v_vals: np.ndarray,
+    d_col: str,
+    v_col: str,
+    row_order: Sequence[int] | None = None,
+) -> str:
+    indices = range(len(d_vals)) if row_order is None else row_order
     rows = [f"  {d_col + ' (m)':<18}{v_col + ' (m/s)':<18}"]
-    for d_val, v_val in zip(d_vals, v_vals):
-        rows.append(f"  {d_val:<18.4e}{v_val:<18.4e}")
+    for i in indices:
+        rows.append(f"  {d_vals[i]:<18.4e}{v_vals[i]:<18.4e}")
     return "\n".join(rows)
 
 
-_PROMPT_STANDARD = f"""Astrophysical Spectroscopy Note (1913)
+def _build_prompt(symbol_swap: bool = False, row_order: Sequence[int] | None = None) -> str:
+    if not symbol_swap:
+        return f"""Astrophysical Spectroscopy Note (1913)
 
 Recent photographic spectrograms of faint spiral nebulae show systematic
 displacements of known absorption lines toward longer wavelengths. Interpreted
@@ -80,15 +89,14 @@ Available physical quantities and SI constants:
   c = {C_SI:.1f} m/s: speed of light in vacuum (dimension: L T^-1)
 
 Observed catalog (nearby nebulae, SI units):
-{_format_table(_TRAIN_D, _TRAIN_V, "d", "v")}
+{_format_table(_TRAIN_D, _TRAIN_V, "d", "v", row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 physical assumption and a concise plain algebraic formula predicting v (in m/s)
 for distant nebulae using only kappa, d, c, pi, and operators +, -, *, /, ^, sqrt,
 followed by END.
 CURRENT_ASSUMPTION:"""
-
-_PROMPT_SWAPPED = f"""Empirical Scaling Analysis
+    return f"""Empirical Scaling Analysis
 
 Precision SI measurements of an observable y (units: m/s, dimension L T^-1)
 against an independent variable x1 (units: m, dimension L) contradict the
@@ -100,12 +108,16 @@ Available quantities and SI constants:
   k1 = {C_SI:.1f} m/s: calibrated velocity constant (dimension: L T^-1)
 
 Observed calibration table (SI units):
-{_format_table(_TRAIN_D, _TRAIN_V, "x1", "y")}
+{_format_table(_TRAIN_D, _TRAIN_V, "x1", "y", row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 assumption and a concise plain algebraic formula predicting y (in m/s) for larger x1
 using only k0, x1, k1, pi, and operators +, -, *, /, ^, sqrt, followed by END.
 CURRENT_ASSUMPTION:"""
+
+
+_PROMPT_STANDARD = _build_prompt(symbol_swap=False)
+_PROMPT_SWAPPED = _build_prompt(symbol_swap=True)
 
 
 def build_hubble_oracle() -> PhysicsOracle:
@@ -149,6 +161,7 @@ def build_hubble_oracle() -> PhysicsOracle:
         extrap_target=extrap_target,
         prompt_standard=_PROMPT_STANDARD,
         prompt_swapped=_PROMPT_SWAPPED,
+        prompt_builder=_build_prompt,
         calibration_notes=(
             "Pure SI units (m, m/s, s^-1): kappa = 2.2685455e-18 s^-1 "
             "(equivalent to 70.0 (km/s)/Mpc, contrasted with 1929 estimate ~530 km/s/Mpc), "
@@ -161,8 +174,8 @@ def build_hubble_oracle() -> PhysicsOracle:
 ORACLE = build_hubble_oracle()
 
 
-def get_prompt(symbol_swap: bool = False) -> str:
-    return ORACLE.get_prompt(symbol_swap=symbol_swap)
+def get_prompt(symbol_swap: bool = False, shuffle_seed: int | None = None) -> str:
+    return ORACLE.get_prompt(symbol_swap=symbol_swap, shuffle_seed=shuffle_seed)
 
 
 def score_completion(
@@ -171,6 +184,7 @@ def score_completion(
     random_reward: bool = False,
     seed: int | None = None,
     parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+    reward_version: str = "v1",
 ) -> dict[str, Any]:
     return ORACLE.score_completion(
         text=text,
@@ -178,4 +192,5 @@ def score_completion(
         random_reward=random_reward,
         seed=seed,
         parsimony_weight=parsimony_weight,
+        reward_version=reward_version,
     )

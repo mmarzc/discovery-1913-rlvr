@@ -26,7 +26,7 @@ Classical 1913 Prior: `0` (no momentum-dependent wave periodicity for material c
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 
@@ -72,25 +72,29 @@ _EXTRAP_P = np.array(
 _EXTRAP_LAM = H_SI / _EXTRAP_P
 
 
-def _format_standard_table() -> str:
+def _format_standard_table(row_order: Sequence[int] | None = None) -> str:
+    indices = range(len(_TRAIN_M)) if row_order is None else row_order
     rows = [f"  {'Beam Run':<16}{'m (kg)':<14}{'p (kg*m/s)':<14}{'lam (m)':<14}"]
-    for idx, (m_v, p_v, l_v) in enumerate(zip(_TRAIN_M, _TRAIN_P, _TRAIN_LAM), start=1):
+    for pos, i in enumerate(indices, start=1):
         rows.append(
-            f"  {'Cathode Run ' + str(idx):<16}{m_v:<14.4e}{p_v:<14.3e}{l_v:<14.5e}"
+            f"  {'Cathode Run ' + str(pos):<16}{_TRAIN_M[i]:<14.4e}{_TRAIN_P[i]:<14.3e}{_TRAIN_LAM[i]:<14.5e}"
         )
     return "\n".join(rows)
 
 
-def _format_swapped_table() -> str:
+def _format_swapped_table(row_order: Sequence[int] | None = None) -> str:
+    indices = range(len(_TRAIN_M)) if row_order is None else row_order
     rows = [f"  {'Run':<10}{'x2 (kg)':<14}{'x1 (kg*m/s)':<14}{'y (m)':<14}"]
-    for idx, (m_v, p_v, l_v) in enumerate(zip(_TRAIN_M, _TRAIN_P, _TRAIN_LAM), start=1):
+    for pos, i in enumerate(indices, start=1):
         rows.append(
-            f"  {'Run ' + str(idx):<10}{m_v:<14.4e}{p_v:<14.3e}{l_v:<14.5e}"
+            f"  {'Run ' + str(pos):<10}{_TRAIN_M[i]:<14.4e}{_TRAIN_P[i]:<14.3e}{_TRAIN_LAM[i]:<14.5e}"
         )
     return "\n".join(rows)
 
 
-_PROMPT_STANDARD = f"""Experimental Corpuscular Diffraction Note (1913)
+def _build_prompt(symbol_swap: bool = False, row_order: Sequence[int] | None = None) -> str:
+    if not symbol_swap:
+        return f"""Experimental Corpuscular Diffraction Note (1913)
 
 Monochromatic cathode-ray beams of known corpuscular mass m (measured following
 J. J. Thomson, 1897) and linear momentum p directed upon a nickel crystal
@@ -109,15 +113,14 @@ Available physical variables and SI constants:
   c = {C_SI:.1f} m/s: speed of light in vacuum (dimension: L T^-1)
 
 Observed cathode-ray diffraction table:
-{_format_standard_table()}
+{_format_standard_table(row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 physical assumption and a concise, dimensionally consistent plain algebraic formula
 predicting lam (in meters) across high momenta and heavier corpuscles using only
 h, p, m, c, pi, and operators +, -, *, /, ^, sqrt, followed by END.
 CURRENT_ASSUMPTION:"""
-
-_PROMPT_SWAPPED = f"""Empirical Wavelength-Type Scaling Analysis
+    return f"""Empirical Wavelength-Type Scaling Analysis
 
 Precision measurements of a length-type output y (units: m, dimension L)
 vary with inputs x1, x2 and calibrated physical constants k0, k1,
@@ -130,13 +133,17 @@ Available variables and SI constants:
   k1 = {C_SI:.1f} m/s (dimension: L T^-1)
 
 Calibration table:
-{_format_swapped_table()}
+{_format_swapped_table(row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 assumption and a concise, dimensionally consistent plain algebraic formula
 predicting y (in meters) for larger x1 and x2 using only k0, x1, x2, k1, pi,
 and operators +, -, *, /, ^, sqrt, followed by END.
 CURRENT_ASSUMPTION:"""
+
+
+_PROMPT_STANDARD = _build_prompt(symbol_swap=False)
+_PROMPT_SWAPPED = _build_prompt(symbol_swap=True)
 
 
 def build_de_broglie_oracle() -> PhysicsOracle:
@@ -185,6 +192,7 @@ def build_de_broglie_oracle() -> PhysicsOracle:
         extrap_target=extrap_target,
         prompt_standard=_PROMPT_STANDARD,
         prompt_swapped=_PROMPT_SWAPPED,
+        prompt_builder=_build_prompt,
         calibration_notes=(
             "Pure SI units (kg, m, s). Prompt exposes low-energy cathode-ray electrons; "
             "held-out split evaluates high-momentum electrons, protons, and alpha particles, "
@@ -197,8 +205,8 @@ def build_de_broglie_oracle() -> PhysicsOracle:
 ORACLE = build_de_broglie_oracle()
 
 
-def get_prompt(symbol_swap: bool = False) -> str:
-    return ORACLE.get_prompt(symbol_swap=symbol_swap)
+def get_prompt(symbol_swap: bool = False, shuffle_seed: int | None = None) -> str:
+    return ORACLE.get_prompt(symbol_swap=symbol_swap, shuffle_seed=shuffle_seed)
 
 
 def score_completion(
@@ -207,6 +215,7 @@ def score_completion(
     random_reward: bool = False,
     seed: int | None = None,
     parsimony_weight: float = DEFAULT_PARSIMONY_WEIGHT,
+    reward_version: str = "v1",
 ) -> dict[str, Any]:
     return ORACLE.score_completion(
         text=text,
@@ -214,4 +223,5 @@ def score_completion(
         random_reward=random_reward,
         seed=seed,
         parsimony_weight=parsimony_weight,
+        reward_version=reward_version,
     )
