@@ -1,0 +1,10 @@
+{
+  "adapter": "option_b_v2_clean",
+  "n_probes": 29,
+  "mean_diff_merged_minus_unmerged": -0.002350542467147168,
+  "max_abs_diff": 0.024004148151605342,
+  "unmerged_prose_cliff": 0.5255666045543457,
+  "merged_prose_cliff": 0.5221696171630663,
+  "unmerged_cloze_cliff": 0.8091501485945641,
+  "merged_cloze_cliff": 0.8077830960343654
+}

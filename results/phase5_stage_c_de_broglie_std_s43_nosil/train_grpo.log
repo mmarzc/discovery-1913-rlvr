@@ -1,0 +1,1045 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798057816.423226   46106 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1798057816.480089   46106 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798057820.020300   46106 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.54.1. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[VERSION] scripts/train_grpo.py version=STAGE_C_V6 sha256=c960352aa8dd | oracles/base.py sha256=e89ed01cec30
+[GRPO] Loading base weights 'typewriter-ai/typewriter-1913-7B-base' in torch.bfloat16...
+[GRPO] Merging cold-start adapter /content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_clean/adapter into frozen KL reference weights...
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+[GRPO] Cold-start adapter merged; KL reference is now anchored to Option B policy.
+[GRPO] Initialized PEFT+TRL BF16 with fresh GRPO LoRA (r=16, alpha=32) on frozen merged reference.
+[GRPO] Prompt length=721 tokens (max_prompt_length=1024, tokenizer_auto_adds_bos=False, shuffle_prompt_rows=True, obs_noise_pct=0.0, matched_null=False, deductive_consistency=False, valid_group_centering=True, replay_weight=0.0, gen_micro_bs=16, shuffle_seed_offset=0, step_offset=0, first_ids=[29306, 2074, 570])
+[PREFLIGHT] prompt_tokens=721 | expect_bos=False | first_ids=[29306, 2074, 570] | n=16 | reward_version=v3 | syntax_rate=0.19 | div=0.67 pow=0.00 | rew=-0.192+/-0.123
+  [preflight top1] rew=+0.100 | eq=h / p * m / c | assump=Predicts lam across high momenta and heavy corpuscles.
+  [preflight top2] rew=+0.083 | eq=8 * (p * m * c ) | assump=Laminar diffraction waves are longitudinal, independent of ether mass and inversely p
+  [preflight top3] rew=+0.000 | eq=sqrt(h)*pi*sqrt(c)/sqrt(h) | assump=A high momentum diffraction wavelength is proportional to the square root of corpuscu
+[GRPO CONFIG] trl=0.19.1 | GRPOConfig.scale_rewards=False | GRPOConfig.loss_type='dr_grpo' | GRPOConfig.lr_scheduler_type=<SchedulerType.COSINE_WITH_MIN_LR: 'cosine_with_min_lr'> | GRPOConfig.lr_scheduler_kwargs={'min_lr_rate': 0.3} | warmup_ratio=0.05 | num_iter=1 | eps_hi=None | mask_trunc=False | beta=0.02 | temp=1.05
+No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+
+  0%|          | 0/200 [00:00<?, ?it/s]
+  0%|          | 1/200 [00:24<1:21:45, 24.65s/it][GRPO step   1/200] rew=+0.014+/-0.427 (max=+1.250) | syn=0.47 | dim=0.09 | div=0.53 pow=0.07 | uniq=0.53 | tok=35.1 eos=1.00 | p@1=0.094 p@16=0.887 | kl=0.0000 | vram=17.5GB
+
+                                                 
+{'loss': 0.0201, 'grad_norm': 0.06603993475437164, 'learning_rate': 0.0, 'num_tokens': 24227.0, 'completions/mean_length': 36.09375, 'completions/min_length': 9.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.06451416015625, 'completions/min_terminated_length': 9.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 0.014322919771075249, 'rewards/oracle_de_broglie/std': 0.4336480498313904, 'reward': 0.014322919771075249, 'reward_std': 0.4336480498313904, 'frac_reward_zero_std': 0.0, 'kl': 0.0, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.0}
+
+  0%|          | 1/200 [00:24<1:21:45, 24.65s/it]
+  1%|          | 2/200 [00:51<1:26:29, 26.21s/it]
+                                                 
+{'loss': 0.0339, 'grad_norm': 0.08598587661981583, 'learning_rate': 1.0000000000000002e-06, 'num_tokens': 48758.0, 'completions/mean_length': 45.59375, 'completions/min_length': 25.0, 'completions/max_length': 77.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 44.58064270019531, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 76.0, 'rewards/oracle_de_broglie/mean': 0.10600889474153519, 'rewards/oracle_de_broglie/std': 0.5225107669830322, 'reward': 0.10600889474153519, 'reward_std': 0.522510826587677, 'frac_reward_zero_std': 0.0, 'kl': 0.0, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.0}
+
+  1%|          | 2/200 [00:51<1:26:29, 26.21s/it]
+  2%|▏         | 3/200 [01:16<1:22:49, 25.23s/it]
+                                                 
+{'loss': 0.0267, 'grad_norm': 0.05683283880352974, 'learning_rate': 2.0000000000000003e-06, 'num_tokens': 73110.0, 'completions/mean_length': 40.0, 'completions/min_length': 16.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.193546295166016, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 59.0, 'rewards/oracle_de_broglie/mean': -0.03533641993999481, 'rewards/oracle_de_broglie/std': 0.3719411790370941, 'reward': -0.03533641993999481, 'reward_std': 0.3719412088394165, 'frac_reward_zero_std': 0.0, 'kl': 0.0009899851138470694, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.0}
+
+  2%|▏         | 3/200 [01:16<1:22:49, 25.23s/it]
+  2%|▏         | 4/200 [01:49<1:33:31, 28.63s/it]
+                                                 
+{'loss': 0.0384, 'grad_norm': 0.05818966031074524, 'learning_rate': 3e-06, 'num_tokens': 97603.0, 'completions/mean_length': 44.40625, 'completions/min_length': 13.0, 'completions/max_length': 128.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 41.70967483520508, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 88.0, 'rewards/oracle_de_broglie/mean': 0.01793966442346573, 'rewards/oracle_de_broglie/std': 0.4929662346839905, 'reward': 0.01793966442346573, 'reward_std': 0.49296626448631287, 'frac_reward_zero_std': 0.0, 'kl': 0.0007236493838718161, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  2%|▏         | 4/200 [01:49<1:33:31, 28.63s/it]
+  2%|▎         | 5/200 [02:17<1:31:53, 28.27s/it]
+                                                 
+{'loss': 0.0338, 'grad_norm': 0.044518597424030304, 'learning_rate': 4.000000000000001e-06, 'num_tokens': 122032.0, 'completions/mean_length': 42.40625, 'completions/min_length': 23.0, 'completions/max_length': 79.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 41.22580337524414, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 73.0, 'rewards/oracle_de_broglie/mean': -0.10100274533033371, 'rewards/oracle_de_broglie/std': 0.2904318571090698, 'reward': -0.10100274533033371, 'reward_std': 0.2904318571090698, 'frac_reward_zero_std': 0.0, 'kl': 0.000895048287929967, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  2%|▎         | 5/200 [02:17<1:31:53, 28.27s/it]
+  3%|▎         | 6/200 [02:43<1:28:43, 27.44s/it]
+                                                 
+{'loss': 0.0322, 'grad_norm': 0.044083986431360245, 'learning_rate': 5e-06, 'num_tokens': 146356.0, 'completions/mean_length': 39.125, 'completions/min_length': 9.0, 'completions/max_length': 72.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.06451416015625, 'completions/min_terminated_length': 9.0, 'completions/max_terminated_length': 62.0, 'rewards/oracle_de_broglie/mean': -0.12242311239242554, 'rewards/oracle_de_broglie/std': 0.28795039653778076, 'reward': -0.12242311239242554, 'reward_std': 0.28795039653778076, 'frac_reward_zero_std': 0.0, 'kl': 0.0007160995010053739, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  3%|▎         | 6/200 [02:43<1:28:43, 27.44s/it]
+  4%|▎         | 7/200 [03:10<1:28:07, 27.40s/it]
+                                                 
+{'loss': 0.0331, 'grad_norm': 0.061353567987680435, 'learning_rate': 6e-06, 'num_tokens': 170875.0, 'completions/mean_length': 45.21875, 'completions/min_length': 20.0, 'completions/max_length': 80.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 44.096771240234375, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 68.0, 'rewards/oracle_de_broglie/mean': -0.010305047035217285, 'rewards/oracle_de_broglie/std': 0.4373340904712677, 'reward': -0.010305047035217285, 'reward_std': 0.4373340904712677, 'frac_reward_zero_std': 0.0, 'kl': 0.0009749455930432305, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  4%|▎         | 7/200 [03:10<1:28:07, 27.40s/it]
+  4%|▍         | 8/200 [03:34<1:24:29, 26.41s/it]
+                                                 
+{'loss': 0.0288, 'grad_norm': 0.05055852234363556, 'learning_rate': 7e-06, 'num_tokens': 195193.0, 'completions/mean_length': 38.9375, 'completions/min_length': 21.0, 'completions/max_length': 62.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.193546295166016, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': -0.04571383446455002, 'rewards/oracle_de_broglie/std': 0.37327346205711365, 'reward': -0.04571383446455002, 'reward_std': 0.37327349185943604, 'frac_reward_zero_std': 0.0, 'kl': 0.0008901723485905677, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  4%|▍         | 8/200 [03:34<1:24:29, 26.41s/it]
+  4%|▍         | 9/200 [04:02<1:24:47, 26.64s/it]
+                                                 
+{'loss': 0.0289, 'grad_norm': 0.08116021752357483, 'learning_rate': 8.000000000000001e-06, 'num_tokens': 219537.0, 'completions/mean_length': 39.75, 'completions/min_length': 13.0, 'completions/max_length': 95.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.96773910522461, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 0.0835856944322586, 'rewards/oracle_de_broglie/std': 0.530064046382904, 'reward': 0.0835856944322586, 'reward_std': 0.530064046382904, 'frac_reward_zero_std': 0.0, 'kl': 0.0007266117900144309, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  4%|▍         | 9/200 [04:02<1:24:47, 26.64s/it]
+  5%|▌         | 10/200 [04:30<1:26:25, 27.29s/it]
+                                                  
+{'loss': 0.0312, 'grad_norm': 0.05898270010948181, 'learning_rate': 9e-06, 'num_tokens': 243921.0, 'completions/mean_length': 41.0, 'completions/min_length': 6.0, 'completions/max_length': 82.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 38.26667022705078, 'completions/min_terminated_length': 6.0, 'completions/max_terminated_length': 65.0, 'rewards/oracle_de_broglie/mean': -0.1363368034362793, 'rewards/oracle_de_broglie/std': 0.2838607132434845, 'reward': -0.1363368034362793, 'reward_std': 0.2838606834411621, 'frac_reward_zero_std': 0.0, 'kl': 0.0009180956549244002, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  5%|▌         | 10/200 [04:30<1:26:25, 27.29s/it]
+  6%|▌         | 11/200 [04:58<1:26:03, 27.32s/it]
+                                                  
+{'loss': 0.0241, 'grad_norm': 0.06591042876243591, 'learning_rate': 1e-05, 'num_tokens': 268331.0, 'completions/mean_length': 41.8125, 'completions/min_length': 5.0, 'completions/max_length': 85.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.41935348510742, 'completions/min_terminated_length': 5.0, 'completions/max_terminated_length': 81.0, 'rewards/oracle_de_broglie/mean': -0.13400298357009888, 'rewards/oracle_de_broglie/std': 0.2853343188762665, 'reward': -0.13400298357009888, 'reward_std': 0.28533434867858887, 'frac_reward_zero_std': 0.0, 'kl': 0.0009240959916496649, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  6%|▌         | 11/200 [04:58<1:26:03, 27.32s/it]
+  6%|▌         | 12/200 [05:24<1:24:49, 27.07s/it]
+                                                  
+{'loss': 0.0284, 'grad_norm': 0.05048484727740288, 'learning_rate': 9.999521567473642e-06, 'num_tokens': 292807.0, 'completions/mean_length': 43.875, 'completions/min_length': 24.0, 'completions/max_length': 79.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 42.74193572998047, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 65.0, 'rewards/oracle_de_broglie/mean': -0.07647321373224258, 'rewards/oracle_de_broglie/std': 0.28743645548820496, 'reward': -0.07647321373224258, 'reward_std': 0.28743642568588257, 'frac_reward_zero_std': 0.0, 'kl': 0.0008716488373465836, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.01}
+
+  6%|▌         | 12/200 [05:24<1:24:49, 27.07s/it]
+  6%|▋         | 13/200 [05:54<1:27:00, 27.92s/it]
+                                                  
+{'loss': 0.0306, 'grad_norm': 0.05981098487973213, 'learning_rate': 9.99808640069324e-06, 'num_tokens': 317282.0, 'completions/mean_length': 43.84375, 'completions/min_length': 17.0, 'completions/max_length': 92.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 42.290321350097656, 'completions/min_terminated_length': 17.0, 'completions/max_terminated_length': 86.0, 'rewards/oracle_de_broglie/mean': -0.0512152761220932, 'rewards/oracle_de_broglie/std': 0.37136995792388916, 'reward': -0.0512152761220932, 'reward_std': 0.3713699281215668, 'frac_reward_zero_std': 0.0, 'kl': 0.0011124464217573404, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+  6%|▋         | 13/200 [05:54<1:27:00, 27.92s/it]
+  7%|▋         | 14/200 [06:20<1:25:00, 27.42s/it]
+                                                  
+{'loss': 0.0246, 'grad_norm': 0.0762014389038086, 'learning_rate': 9.995694892019067e-06, 'num_tokens': 341658.0, 'completions/mean_length': 40.75, 'completions/min_length': 21.0, 'completions/max_length': 80.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.48387145996094, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 66.0, 'rewards/oracle_de_broglie/mean': 0.08315746486186981, 'rewards/oracle_de_broglie/std': 0.5299580097198486, 'reward': 0.08315746486186981, 'reward_std': 0.5299579501152039, 'frac_reward_zero_std': 0.0, 'kl': 0.0009667025005910546, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+  7%|▋         | 14/200 [06:20<1:25:00, 27.42s/it]
+  8%|▊         | 15/200 [06:48<1:25:07, 27.61s/it]
+                                                  
+{'loss': 0.0365, 'grad_norm': 0.06213580071926117, 'learning_rate': 9.992347695265712e-06, 'num_tokens': 366076.0, 'completions/mean_length': 42.0625, 'completions/min_length': 14.0, 'completions/max_length': 96.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.32257843017578, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 73.0, 'rewards/oracle_de_broglie/mean': -0.04409721866250038, 'rewards/oracle_de_broglie/std': 0.44105264544487, 'reward': -0.04409721866250038, 'reward_std': 0.4410526752471924, 'frac_reward_zero_std': 0.0, 'kl': 0.001786234468454495, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+  8%|▊         | 15/200 [06:48<1:25:07, 27.61s/it]
+  8%|▊         | 16/200 [07:16<1:24:38, 27.60s/it]
+                                                  
+{'loss': 0.0348, 'grad_norm': 0.07395818829536438, 'learning_rate': 9.988045725523345e-06, 'num_tokens': 390476.0, 'completions/mean_length': 41.5, 'completions/min_length': 23.0, 'completions/max_length': 92.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.870967864990234, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 0.016743555665016174, 'rewards/oracle_de_broglie/std': 0.4930662214756012, 'reward': 0.016743555665016174, 'reward_std': 0.4930662214756012, 'frac_reward_zero_std': 0.0, 'kl': 0.0013003511703573167, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+  8%|▊         | 16/200 [07:16<1:24:38, 27.60s/it]
+  8%|▊         | 17/200 [07:47<1:26:59, 28.52s/it]
+                                                  
+{'loss': 0.041, 'grad_norm': 0.08022578805685043, 'learning_rate': 9.982790158907541e-06, 'num_tokens': 415085.0, 'completions/mean_length': 48.03125, 'completions/min_length': 22.0, 'completions/max_length': 96.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 46.48387145996094, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 93.0, 'rewards/oracle_de_broglie/mean': 0.023478515446186066, 'rewards/oracle_de_broglie/std': 0.5048214197158813, 'reward': 0.023478515446186066, 'reward_std': 0.5048214197158813, 'frac_reward_zero_std': 0.0, 'kl': 0.0013879404577892274, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+  8%|▊         | 17/200 [07:47<1:26:59, 28.52s/it]
+  9%|▉         | 18/200 [08:13<1:24:57, 28.01s/it]
+                                                  
+{'loss': 0.0453, 'grad_norm': 0.07766814529895782, 'learning_rate': 9.976582432237734e-06, 'num_tokens': 439635.0, 'completions/mean_length': 46.1875, 'completions/min_length': 22.0, 'completions/max_length': 78.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 45.16128921508789, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 72.0, 'rewards/oracle_de_broglie/mean': 0.03865327686071396, 'rewards/oracle_de_broglie/std': 0.5444355010986328, 'reward': 0.03865327686071396, 'reward_std': 0.5444355010986328, 'frac_reward_zero_std': 0.0, 'kl': 0.003490621078526601, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+  9%|▉         | 18/200 [08:13<1:24:57, 28.01s/it]
+ 10%|▉         | 19/200 [08:39<1:22:16, 27.27s/it]
+                                                  
+{'loss': 0.0291, 'grad_norm': 0.08731469511985779, 'learning_rate': 9.969424242644414e-06, 'num_tokens': 463991.0, 'completions/mean_length': 40.125, 'completions/min_length': 26.0, 'completions/max_length': 74.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.032257080078125, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.14460068941116333, 'rewards/oracle_de_broglie/std': 0.5574753284454346, 'reward': 0.14460068941116333, 'reward_std': 0.5574753284454346, 'frac_reward_zero_std': 0.0, 'kl': 0.0033767599961720407, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.02}
+
+ 10%|▉         | 19/200 [08:39<1:22:16, 27.27s/it]
+ 10%|█         | 20/200 [09:08<1:23:15, 27.75s/it]
+                                                  
+{'loss': 0.027, 'grad_norm': 0.07057100534439087, 'learning_rate': 9.96131754710514e-06, 'num_tokens': 488462.0, 'completions/mean_length': 43.71875, 'completions/min_length': 14.0, 'completions/max_length': 101.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 41.870967864990234, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 0.07214782387018204, 'rewards/oracle_de_broglie/std': 0.47913670539855957, 'reward': 0.07214782387018204, 'reward_std': 0.47913673520088196, 'frac_reward_zero_std': 0.0, 'kl': 0.0033315306645818055, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 10%|█         | 20/200 [09:08<1:23:15, 27.75s/it]
+ 10%|█         | 21/200 [09:32<1:19:51, 26.77s/it]
+                                                  
+{'loss': 0.0303, 'grad_norm': 0.07842197269201279, 'learning_rate': 9.952264561909529e-06, 'num_tokens': 512702.0, 'completions/mean_length': 36.5, 'completions/min_length': 6.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.58064270019531, 'completions/min_terminated_length': 6.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.04350694268941879, 'rewards/oracle_de_broglie/std': 0.541675865650177, 'reward': 0.04350694268941879, 'reward_std': 0.541675865650177, 'frac_reward_zero_std': 0.0, 'kl': 0.004552965168841183, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 10%|█         | 21/200 [09:32<1:19:51, 26.77s/it]
+ 11%|█         | 22/200 [10:00<1:19:53, 26.93s/it]
+                                                  
+{'loss': 0.0302, 'grad_norm': 0.08374761044979095, 'learning_rate': 9.94226776205334e-06, 'num_tokens': 537077.0, 'completions/mean_length': 40.71875, 'completions/min_length': 10.0, 'completions/max_length': 93.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.032257080078125, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 58.0, 'rewards/oracle_de_broglie/mean': 0.18881945312023163, 'rewards/oracle_de_broglie/std': 0.5884609818458557, 'reward': 0.18881945312023163, 'reward_std': 0.5884609818458557, 'frac_reward_zero_std': 0.0, 'kl': 0.005721700843423605, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 11%|█         | 22/200 [10:00<1:19:53, 26.93s/it]
+ 12%|█▏        | 23/200 [10:27<1:19:29, 26.94s/it]
+                                                  
+{'loss': 0.0348, 'grad_norm': 0.07513231784105301, 'learning_rate': 9.931329880561834e-06, 'num_tokens': 561503.0, 'completions/mean_length': 42.3125, 'completions/min_length': 6.0, 'completions/max_length': 78.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 41.16128921508789, 'completions/min_terminated_length': 6.0, 'completions/max_terminated_length': 72.0, 'rewards/oracle_de_broglie/mean': 0.05437026917934418, 'rewards/oracle_de_broglie/std': 0.5389795303344727, 'reward': 0.05437026917934418, 'reward_std': 0.5389795303344727, 'frac_reward_zero_std': 0.0, 'kl': 0.005160796921700239, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 12%|█▏        | 23/200 [10:27<1:19:29, 26.94s/it]
+ 12%|█▏        | 24/200 [10:55<1:20:32, 27.46s/it]
+                                                  
+{'loss': 0.0197, 'grad_norm': 0.08951466530561447, 'learning_rate': 9.919453907742597e-06, 'num_tokens': 585877.0, 'completions/mean_length': 40.6875, 'completions/min_length': 11.0, 'completions/max_length': 94.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.96773910522461, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 68.0, 'rewards/oracle_de_broglie/mean': 0.19958829879760742, 'rewards/oracle_de_broglie/std': 0.5833272933959961, 'reward': 0.19958829879760742, 'reward_std': 0.5833273530006409, 'frac_reward_zero_std': 0.0, 'kl': 0.016305351862683892, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 12%|█▏        | 24/200 [10:55<1:20:32, 27.46s/it]
+ 12%|█▎        | 25/200 [11:24<1:20:46, 27.69s/it][GRPO step  25/200] rew=+0.022+/-0.473 (max=+1.250) | syn=0.41 | dim=0.12 | div=0.62 pow=0.16 | uniq=0.36 | tok=41.2 eos=1.00 | p@1=0.118 p@16=0.870 | kl=0.0153 | vram=18.1GB
+
+                                                  
+{'loss': 0.0348, 'grad_norm': 0.09342639893293381, 'learning_rate': 9.90664309036802e-06, 'num_tokens': 610341.0, 'completions/mean_length': 43.5, 'completions/min_length': 11.0, 'completions/max_length': 98.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 41.74193572998047, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 91.0, 'rewards/oracle_de_broglie/mean': 0.2217782735824585, 'rewards/oracle_de_broglie/std': 0.618244469165802, 'reward': 0.2217782735824585, 'reward_std': 0.618244469165802, 'frac_reward_zero_std': 0.0, 'kl': 0.015342718455940485, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 12%|█▎        | 25/200 [11:24<1:20:46, 27.69s/it]
+ 13%|█▎        | 26/200 [11:57<1:25:09, 29.36s/it]
+                                                  
+{'loss': 0.0382, 'grad_norm': 0.0847606286406517, 'learning_rate': 9.892900930787656e-06, 'num_tokens': 634795.0, 'completions/mean_length': 43.1875, 'completions/min_length': 11.0, 'completions/max_length': 120.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.70967483520508, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 91.0, 'rewards/oracle_de_broglie/mean': 0.1848239153623581, 'rewards/oracle_de_broglie/std': 0.6366133093833923, 'reward': 0.1848239153623581, 'reward_std': 0.6366133093833923, 'frac_reward_zero_std': 0.0, 'kl': 0.009283503633923829, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 13%|█▎        | 26/200 [11:57<1:25:09, 29.36s/it]
+ 14%|█▎        | 27/200 [12:21<1:20:34, 27.94s/it]
+                                                  
+{'loss': 0.0144, 'grad_norm': 0.09142801910638809, 'learning_rate': 9.878231185970721e-06, 'num_tokens': 659013.0, 'completions/mean_length': 35.8125, 'completions/min_length': 8.0, 'completions/max_length': 71.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.67741775512695, 'completions/min_terminated_length': 8.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 0.5132986307144165, 'rewards/oracle_de_broglie/std': 0.7122792601585388, 'reward': 0.5132986307144165, 'reward_std': 0.7122793197631836, 'frac_reward_zero_std': 0.0, 'kl': 0.01816107821650803, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.03}
+
+ 14%|█▎        | 27/200 [12:21<1:20:34, 27.94s/it]
+ 14%|█▍        | 28/200 [12:48<1:18:48, 27.49s/it]
+                                                  
+{'loss': 0.0313, 'grad_norm': 0.08542092889547348, 'learning_rate': 9.86263786647897e-06, 'num_tokens': 683409.0, 'completions/mean_length': 41.375, 'completions/min_length': 24.0, 'completions/max_length': 73.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.35483932495117, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 67.0, 'rewards/oracle_de_broglie/mean': 0.36053818464279175, 'rewards/oracle_de_broglie/std': 0.7082129120826721, 'reward': 0.36053818464279175, 'reward_std': 0.7082129120826721, 'frac_reward_zero_std': 0.0, 'kl': 0.020395612809807062, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 14%|█▍        | 28/200 [12:48<1:18:48, 27.49s/it]
+ 14%|█▍        | 29/200 [13:17<1:19:39, 27.95s/it]
+                                                  
+{'loss': 0.0213, 'grad_norm': 0.09593971073627472, 'learning_rate': 9.846125235370251e-06, 'num_tokens': 707846.0, 'completions/mean_length': 42.65625, 'completions/min_length': 23.0, 'completions/max_length': 86.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 41.25806427001953, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 82.0, 'rewards/oracle_de_broglie/mean': 0.4295635223388672, 'rewards/oracle_de_broglie/std': 0.7002333998680115, 'reward': 0.4295635223388672, 'reward_std': 0.7002333998680115, 'frac_reward_zero_std': 0.0, 'kl': 0.02443842520006001, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 14%|█▍        | 29/200 [13:17<1:19:39, 27.95s/it]
+ 15%|█▌        | 30/200 [13:42<1:17:01, 27.18s/it]
+                                                  
+{'loss': 0.0201, 'grad_norm': 0.07339148968458176, 'learning_rate': 9.82869780703304e-06, 'num_tokens': 732112.0, 'completions/mean_length': 37.3125, 'completions/min_length': 3.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.3870964050293, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 62.0, 'rewards/oracle_de_broglie/mean': 0.5264062285423279, 'rewards/oracle_de_broglie/std': 0.7394681572914124, 'reward': 0.5264062285423279, 'reward_std': 0.7394682168960571, 'frac_reward_zero_std': 0.0, 'kl': 0.03441408183425665, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 15%|█▌        | 30/200 [13:42<1:17:01, 27.18s/it]
+ 16%|█▌        | 31/200 [14:14<1:20:11, 28.47s/it]
+                                                  
+{'loss': 0.0239, 'grad_norm': 0.025006745010614395, 'learning_rate': 9.81036034595222e-06, 'num_tokens': 756479.0, 'completions/mean_length': 40.46875, 'completions/min_length': 5.0, 'completions/max_length': 128.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.64516067504883, 'completions/min_terminated_length': 5.0, 'completions/max_terminated_length': 70.0, 'rewards/oracle_de_broglie/mean': 0.5, 'rewards/oracle_de_broglie/std': 0.7620007395744324, 'reward': 0.5, 'reward_std': 0.7620007395744324, 'frac_reward_zero_std': 0.0, 'kl': 0.029995484743267298, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 16%|█▌        | 31/200 [14:14<1:20:11, 28.47s/it]
+ 16%|█▌        | 32/200 [14:37<1:15:15, 26.88s/it]
+                                                  
+{'loss': 0.0165, 'grad_norm': 0.08639313280582428, 'learning_rate': 9.791117865406566e-06, 'num_tokens': 780685.0, 'completions/mean_length': 35.4375, 'completions/min_length': 7.0, 'completions/max_length': 55.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.80644989013672, 'completions/min_terminated_length': 7.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 0.5553819537162781, 'rewards/oracle_de_broglie/std': 0.7155683040618896, 'reward': 0.5553819537162781, 'reward_std': 0.7155683040618896, 'frac_reward_zero_std': 0.0, 'kl': 0.044649198185652494, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 16%|█▌        | 32/200 [14:37<1:15:15, 26.88s/it]
+ 16%|█▋        | 33/200 [15:03<1:13:49, 26.52s/it]
+                                                  
+{'loss': 0.0189, 'grad_norm': 0.10374010354280472, 'learning_rate': 9.770975626098113e-06, 'num_tokens': 804984.0, 'completions/mean_length': 38.34375, 'completions/min_length': 7.0, 'completions/max_length': 74.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.193546295166016, 'completions/min_terminated_length': 7.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.4408482015132904, 'rewards/oracle_de_broglie/std': 0.6917850971221924, 'reward': 0.4408482015132904, 'reward_std': 0.6917850971221924, 'frac_reward_zero_std': 0.0, 'kl': 0.03771432535722852, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 16%|█▋        | 33/200 [15:03<1:13:49, 26.52s/it]
+ 17%|█▋        | 34/200 [15:27<1:11:49, 25.96s/it]
+                                                  
+{'loss': 0.0139, 'grad_norm': 0.08661137521266937, 'learning_rate': 9.749939134713975e-06, 'num_tokens': 829243.0, 'completions/mean_length': 37.09375, 'completions/min_length': 9.0, 'completions/max_length': 64.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.225807189941406, 'completions/min_terminated_length': 9.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 0.7408333420753479, 'rewards/oracle_de_broglie/std': 0.6760361194610596, 'reward': 0.7408333420753479, 'reward_std': 0.6760361790657043, 'frac_reward_zero_std': 0.0, 'kl': 0.0516064059920609, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 17%|█▋        | 34/200 [15:27<1:11:49, 25.96s/it]
+ 18%|█▊        | 35/200 [15:57<1:14:12, 26.98s/it]
+                                                  
+{'loss': 0.0225, 'grad_norm': 0.10553852468729019, 'learning_rate': 9.728014142420847e-06, 'num_tokens': 853620.0, 'completions/mean_length': 40.78125, 'completions/min_length': 24.0, 'completions/max_length': 115.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.3870964050293, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 0.6229496002197266, 'rewards/oracle_de_broglie/std': 0.6890294551849365, 'reward': 0.6229496002197266, 'reward_std': 0.6890294551849365, 'frac_reward_zero_std': 0.0, 'kl': 0.05456397635862231, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 18%|█▊        | 35/200 [15:57<1:14:12, 26.98s/it]
+ 18%|█▊        | 36/200 [16:21<1:11:25, 26.13s/it]
+                                                  
+{'loss': 0.0224, 'grad_norm': 0.08271729946136475, 'learning_rate': 9.705206643292702e-06, 'num_tokens': 877898.0, 'completions/mean_length': 37.6875, 'completions/min_length': 21.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.06451416015625, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.578906238079071, 'rewards/oracle_de_broglie/std': 0.7320736050605774, 'reward': 0.578906238079071, 'reward_std': 0.7320736646652222, 'frac_reward_zero_std': 0.0, 'kl': 0.044346089474856853, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.04}
+
+ 18%|█▊        | 36/200 [16:21<1:11:25, 26.13s/it]
+ 18%|█▊        | 37/200 [16:47<1:10:57, 26.12s/it]
+                                                  
+{'loss': 0.0129, 'grad_norm': 0.06734529137611389, 'learning_rate': 9.68152287267207e-06, 'num_tokens': 902283.0, 'completions/mean_length': 41.03125, 'completions/min_length': 26.0, 'completions/max_length': 80.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.774192810058594, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 0.9425426125526428, 'rewards/oracle_de_broglie/std': 0.5945915579795837, 'reward': 0.9425426125526428, 'reward_std': 0.5945916175842285, 'frac_reward_zero_std': 0.0, 'kl': 0.05403420515358448, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 18%|█▊        | 37/200 [16:47<1:10:57, 26.12s/it]
+ 19%|█▉        | 38/200 [17:12<1:09:20, 25.68s/it]
+                                                  
+{'loss': 0.013, 'grad_norm': 0.0801134929060936, 'learning_rate': 9.656969305465357e-06, 'num_tokens': 926579.0, 'completions/mean_length': 38.25, 'completions/min_length': 14.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.866668701171875, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.581250011920929, 'rewards/oracle_de_broglie/std': 0.7305390238761902, 'reward': 0.581250011920929, 'reward_std': 0.7305390238761902, 'frac_reward_zero_std': 0.0, 'kl': 0.07235911721363664, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 19%|█▉        | 38/200 [17:12<1:09:20, 25.68s/it]
+ 20%|█▉        | 39/200 [17:37<1:08:27, 25.51s/it]
+                                                  
+{'loss': 0.0182, 'grad_norm': 0.05745363608002663, 'learning_rate': 9.631552654372674e-06, 'num_tokens': 950896.0, 'completions/mean_length': 38.90625, 'completions/min_length': 23.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.06451416015625, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 0.7571428418159485, 'rewards/oracle_de_broglie/std': 0.6969792246818542, 'reward': 0.7571428418159485, 'reward_std': 0.696979284286499, 'frac_reward_zero_std': 0.0, 'kl': 0.06686822883784771, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 20%|█▉        | 39/200 [17:37<1:08:27, 25.51s/it]
+ 20%|██        | 40/200 [18:00<1:06:30, 24.94s/it]
+                                                  
+{'loss': 0.0132, 'grad_norm': 0.07643138617277145, 'learning_rate': 9.605279868052641e-06, 'num_tokens': 975193.0, 'completions/mean_length': 38.28125, 'completions/min_length': 12.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.6129035949707, 'completions/min_terminated_length': 12.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.8504807949066162, 'rewards/oracle_de_broglie/std': 0.6539116501808167, 'reward': 0.8504807949066162, 'reward_std': 0.6539116501808167, 'frac_reward_zero_std': 0.0, 'kl': 0.047583955340087414, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 20%|██        | 40/200 [18:00<1:06:30, 24.94s/it]
+ 20%|██        | 41/200 [18:24<1:05:16, 24.63s/it]
+                                                  
+{'loss': 0.0125, 'grad_norm': 0.058049749583005905, 'learning_rate': 9.578158129222712e-06, 'num_tokens': 999521.0, 'completions/mean_length': 39.25, 'completions/min_length': 27.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.67741775512695, 'completions/min_terminated_length': 27.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.9789062738418579, 'rewards/oracle_de_broglie/std': 0.5758271813392639, 'reward': 0.9789062738418579, 'reward_std': 0.5758271813392639, 'frac_reward_zero_std': 0.0, 'kl': 0.04089471837505698, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 20%|██        | 41/200 [18:24<1:05:16, 24.63s/it]
+ 21%|██        | 42/200 [18:49<1:05:07, 24.73s/it]
+                                                  
+{'loss': 0.0273, 'grad_norm': 0.10353711992502213, 'learning_rate': 9.550194852695472e-06, 'num_tokens': 1023827.0, 'completions/mean_length': 38.5625, 'completions/min_length': 23.0, 'completions/max_length': 62.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.80644989013672, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 0.62458336353302, 'rewards/oracle_de_broglie/std': 0.7263068556785583, 'reward': 0.62458336353302, 'reward_std': 0.7263068556785583, 'frac_reward_zero_std': 0.0, 'kl': 0.07411839999258518, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 21%|██        | 42/200 [18:49<1:05:07, 24.73s/it]
+ 22%|██▏       | 43/200 [19:12<1:03:10, 24.14s/it]
+                                                  
+{'loss': 0.0082, 'grad_norm': 0.01539093442261219, 'learning_rate': 9.52139768335151e-06, 'num_tokens': 1048062.0, 'completions/mean_length': 36.34375, 'completions/min_length': 13.0, 'completions/max_length': 52.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.838706970214844, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07232724782079458, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.05}
+
+ 22%|██▏       | 43/200 [19:12<1:03:10, 24.14s/it]
+ 22%|██▏       | 44/200 [19:36<1:03:08, 24.28s/it]
+                                                  
+{'loss': 0.0126, 'grad_norm': 0.060613032430410385, 'learning_rate': 9.491774494049387e-06, 'num_tokens': 1072320.0, 'completions/mean_length': 37.0625, 'completions/min_length': 18.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.16128921508789, 'completions/min_terminated_length': 18.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 0.793749988079071, 'rewards/oracle_de_broglie/std': 0.6909262537956238, 'reward': 0.793749988079071, 'reward_std': 0.690926194190979, 'frac_reward_zero_std': 0.0, 'kl': 0.0590911190956831, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 22%|██▏       | 44/200 [19:36<1:03:08, 24.28s/it]
+ 22%|██▎       | 45/200 [20:01<1:02:56, 24.37s/it]
+                                                  
+{'loss': 0.0163, 'grad_norm': 0.02438611164689064, 'learning_rate': 9.461333383473275e-06, 'num_tokens': 1096516.0, 'completions/mean_length': 35.125, 'completions/min_length': 15.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.06451416015625, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 0.59375, 'rewards/oracle_de_broglie/std': 0.756024181842804, 'reward': 0.59375, 'reward_std': 0.756024181842804, 'frac_reward_zero_std': 0.0, 'kl': 0.061268252320587635, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 22%|██▎       | 45/200 [20:01<1:02:56, 24.37s/it]
+ 23%|██▎       | 46/200 [20:27<1:03:27, 24.72s/it]
+                                                  
+{'loss': 0.006, 'grad_norm': 0.013234058395028114, 'learning_rate': 9.43008267391885e-06, 'num_tokens': 1120763.0, 'completions/mean_length': 36.71875, 'completions/min_length': 22.0, 'completions/max_length': 70.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.64516067504883, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 59.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.05565258814021945, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 23%|██▎       | 46/200 [20:27<1:03:27, 24.72s/it]
+ 24%|██▎       | 47/200 [20:51<1:02:31, 24.52s/it]
+                                                  
+{'loss': 0.0145, 'grad_norm': 0.020429180935025215, 'learning_rate': 9.39803090901807e-06, 'num_tokens': 1144994.0, 'completions/mean_length': 36.21875, 'completions/min_length': 17.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.54838562011719, 'completions/min_terminated_length': 17.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.78125, 'rewards/oracle_de_broglie/std': 0.7063935995101929, 'reward': 0.78125, 'reward_std': 0.7063935995101929, 'frac_reward_zero_std': 0.0, 'kl': 0.07072240114212036, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 24%|██▎       | 47/200 [20:51<1:02:31, 24.52s/it]
+ 24%|██▍       | 48/200 [21:17<1:03:37, 25.11s/it]
+                                                  
+{'loss': 0.0162, 'grad_norm': 0.06830635666847229, 'learning_rate': 9.365186851403425e-06, 'num_tokens': 1169307.0, 'completions/mean_length': 38.78125, 'completions/min_length': 21.0, 'completions/max_length': 67.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.900001525878906, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 65.0, 'rewards/oracle_de_broglie/mean': 0.848437488079071, 'rewards/oracle_de_broglie/std': 0.6565408706665039, 'reward': 0.848437488079071, 'reward_std': 0.6565408110618591, 'frac_reward_zero_std': 0.0, 'kl': 0.07179620862007141, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 24%|██▍       | 48/200 [21:17<1:03:37, 25.11s/it]
+ 24%|██▍       | 49/200 [21:41<1:01:57, 24.62s/it]
+                                                  
+{'loss': 0.0043, 'grad_norm': 0.008927318267524242, 'learning_rate': 9.331559480312315e-06, 'num_tokens': 1193588.0, 'completions/mean_length': 37.78125, 'completions/min_length': 26.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.76667022705078, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.09665528684854507, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 24%|██▍       | 49/200 [21:41<1:01:57, 24.62s/it]
+ 25%|██▌       | 50/200 [22:05<1:01:12, 24.48s/it][GRPO step  50/200] rew=+0.687+/-0.702 (max=+1.250) | syn=0.69 | dim=0.60 | div=0.95 pow=0.02 | uniq=0.06 | tok=37.4 eos=1.00 | p@1=0.605 p@16=1.000 | kl=0.0671 | vram=18.1GB
+
+                                                  
+{'loss': 0.0077, 'grad_norm': 0.015023681335151196, 'learning_rate': 9.297157989132237e-06, 'num_tokens': 1217840.0, 'completions/mean_length': 36.875, 'completions/min_length': 18.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.16128921508789, 'completions/min_terminated_length': 18.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.06714929826557636, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 25%|██▌       | 50/200 [22:05<1:01:12, 24.48s/it]
+ 26%|██▌       | 51/200 [22:28<59:30, 23.96s/it]  
+                                                
+{'loss': 0.0096, 'grad_norm': 0.01810242235660553, 'learning_rate': 9.261991782887378e-06, 'num_tokens': 1242073.0, 'completions/mean_length': 36.28125, 'completions/min_length': 17.0, 'completions/max_length': 50.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.838706970214844, 'completions/min_terminated_length': 17.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.06510906573385, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.06}
+
+ 26%|██▌       | 51/200 [22:28<59:30, 23.96s/it]
+ 26%|██▌       | 52/200 [22:51<58:59, 23.91s/it]
+                                                
+{'loss': 0.0116, 'grad_norm': 0.01822611130774021, 'learning_rate': 9.226070475667395e-06, 'num_tokens': 1266317.0, 'completions/mean_length': 36.625, 'completions/min_length': 23.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.935482025146484, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.07096066698431969, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 26%|██▌       | 52/200 [22:51<58:59, 23.91s/it]
+ 26%|██▋       | 53/200 [23:14<57:58, 23.67s/it]
+                                                
+{'loss': 0.0087, 'grad_norm': 0.04969830438494682, 'learning_rate': 9.189403887999007e-06, 'num_tokens': 1290617.0, 'completions/mean_length': 38.375, 'completions/min_length': 22.0, 'completions/max_length': 51.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.96773910522461, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 0.8910152316093445, 'rewards/oracle_de_broglie/std': 0.6375694274902344, 'reward': 0.8910152316093445, 'reward_std': 0.6375694274902344, 'frac_reward_zero_std': 0.0, 'kl': 0.04959686193615198, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 26%|██▋       | 53/200 [23:14<57:58, 23.67s/it]
+ 27%|██▋       | 54/200 [23:40<59:15, 24.35s/it]
+                                                
+{'loss': 0.0196, 'grad_norm': 0.10774701833724976, 'learning_rate': 9.152002044161173e-06, 'num_tokens': 1315096.0, 'completions/mean_length': 43.96875, 'completions/min_length': 28.0, 'completions/max_length': 74.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 43.0, 'completions/min_terminated_length': 28.0, 'completions/max_terminated_length': 74.0, 'rewards/oracle_de_broglie/mean': 0.890625, 'rewards/oracle_de_broglie/std': 0.6348021626472473, 'reward': 0.890625, 'reward_std': 0.6348021626472473, 'frac_reward_zero_std': 0.0, 'kl': 0.0609979722648859, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 27%|██▋       | 54/200 [23:40<59:15, 24.35s/it]
+ 28%|██▊       | 55/200 [24:05<58:48, 24.34s/it]
+                                                
+{'loss': 0.0064, 'grad_norm': 0.014690135605633259, 'learning_rate': 9.113875169444539e-06, 'num_tokens': 1339406.0, 'completions/mean_length': 38.6875, 'completions/min_length': 16.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.0, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.08100977540016174, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 28%|██▊       | 55/200 [24:05<58:48, 24.34s/it]
+ 28%|██▊       | 56/200 [24:32<1:00:23, 25.16s/it]
+                                                  
+{'loss': 0.007, 'grad_norm': 0.0390484444797039, 'learning_rate': 9.075033687355962e-06, 'num_tokens': 1363674.0, 'completions/mean_length': 37.375, 'completions/min_length': 11.0, 'completions/max_length': 83.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.90322494506836, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 59.0, 'rewards/oracle_de_broglie/mean': 0.840624988079071, 'rewards/oracle_de_broglie/std': 0.6683438420295715, 'reward': 0.840624988079071, 'reward_std': 0.6683438420295715, 'frac_reward_zero_std': 0.0, 'kl': 0.07209804933518171, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 28%|██▊       | 56/200 [24:32<1:00:23, 25.16s/it]
+ 28%|██▊       | 57/200 [24:55<58:49, 24.68s/it]  
+                                                
+{'loss': 0.0119, 'grad_norm': 0.05650763586163521, 'learning_rate': 9.035488216768813e-06, 'num_tokens': 1387992.0, 'completions/mean_length': 38.9375, 'completions/min_length': 20.0, 'completions/max_length': 55.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.41935348510742, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.9790865182876587, 'rewards/oracle_de_broglie/std': 0.5755358934402466, 'reward': 0.9790865182876587, 'reward_std': 0.5755358934402466, 'frac_reward_zero_std': 0.0, 'kl': 0.07182097528129816, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 28%|██▊       | 57/200 [24:55<58:49, 24.68s/it]
+ 29%|██▉       | 58/200 [25:18<57:15, 24.20s/it]
+                                                
+{'loss': 0.0081, 'grad_norm': 0.014373298734426498, 'learning_rate': 8.99524956901989e-06, 'num_tokens': 1412167.0, 'completions/mean_length': 34.46875, 'completions/min_length': 12.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 33.870967864990234, 'completions/min_terminated_length': 12.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.08110260404646397, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 29%|██▉       | 58/200 [25:18<57:15, 24.20s/it]
+ 30%|██▉       | 59/200 [25:43<56:55, 24.22s/it]
+                                                
+{'loss': 0.0208, 'grad_norm': 0.07111474871635437, 'learning_rate': 8.95432874495371e-06, 'num_tokens': 1436578.0, 'completions/mean_length': 41.84375, 'completions/min_length': 30.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 40.900001525878906, 'completions/min_terminated_length': 30.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.8046875, 'rewards/oracle_de_broglie/std': 0.6764898896217346, 'reward': 0.8046875, 'reward_std': 0.6764899492263794, 'frac_reward_zero_std': 0.0, 'kl': 0.07641207613050938, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 30%|██▉       | 59/200 [25:43<56:55, 24.22s/it]
+ 30%|███       | 60/200 [26:07<56:40, 24.29s/it]
+                                                
+{'loss': 0.0068, 'grad_norm': 0.04770519584417343, 'learning_rate': 8.91273693191498e-06, 'num_tokens': 1460904.0, 'completions/mean_length': 39.1875, 'completions/min_length': 23.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 37.866668701171875, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.981249988079071, 'rewards/oracle_de_broglie/std': 0.5721704363822937, 'reward': 0.981249988079071, 'reward_std': 0.5721704363822937, 'frac_reward_zero_std': 0.0, 'kl': 0.08240144979208708, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.07}
+
+ 30%|███       | 60/200 [26:07<56:40, 24.29s/it]
+ 30%|███       | 61/200 [26:30<55:35, 24.00s/it]
+                                                
+{'loss': 0.0077, 'grad_norm': 0.009968648664653301, 'learning_rate': 8.870485500690094e-06, 'num_tokens': 1485155.0, 'completions/mean_length': 36.84375, 'completions/min_length': 21.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.16128921508789, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.0684617180377245, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 30%|███       | 61/200 [26:30<55:35, 24.00s/it]
+ 31%|███       | 62/200 [26:54<55:14, 24.02s/it]
+                                                
+{'loss': 0.0089, 'grad_norm': 0.06107877567410469, 'learning_rate': 8.827586002398469e-06, 'num_tokens': 1509339.0, 'completions/mean_length': 34.75, 'completions/min_length': 11.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 33.774192810058594, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 47.0, 'rewards/oracle_de_broglie/mean': 0.941979169845581, 'rewards/oracle_de_broglie/std': 0.5955461263656616, 'reward': 0.941979169845581, 'reward_std': 0.5955460667610168, 'frac_reward_zero_std': 0.0, 'kl': 0.08474552817642689, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 31%|███       | 62/200 [26:54<55:14, 24.02s/it]
+ 32%|███▏      | 63/200 [27:19<55:10, 24.17s/it]
+                                                
+{'loss': 0.0062, 'grad_norm': 0.010042269714176655, 'learning_rate': 8.78405016533459e-06, 'num_tokens': 1533676.0, 'completions/mean_length': 39.53125, 'completions/min_length': 23.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.6129035949707, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.06421706266701221, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 32%|███▏      | 63/200 [27:19<55:10, 24.17s/it]
+ 32%|███▏      | 64/200 [27:44<55:07, 24.32s/it]
+                                                
+{'loss': 0.0063, 'grad_norm': 0.0565388984978199, 'learning_rate': 8.739889891761609e-06, 'num_tokens': 1557935.0, 'completions/mean_length': 37.09375, 'completions/min_length': 10.0, 'completions/max_length': 72.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.96773910522461, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 1.027083396911621, 'rewards/oracle_de_broglie/std': 0.529586136341095, 'reward': 1.027083396911621, 'reward_std': 0.529586136341095, 'frac_reward_zero_std': 0.0, 'kl': 0.06679454259574413, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 32%|███▏      | 64/200 [27:44<55:07, 24.32s/it]
+ 32%|███▎      | 65/200 [28:09<55:27, 24.65s/it]
+                                                
+{'loss': 0.0125, 'grad_norm': 0.03724654018878937, 'learning_rate': 8.69511725465738e-06, 'num_tokens': 1582239.0, 'completions/mean_length': 38.5, 'completions/min_length': 20.0, 'completions/max_length': 73.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.3870964050293, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 0.932812511920929, 'rewards/oracle_de_broglie/std': 0.6117939352989197, 'reward': 0.932812511920929, 'reward_std': 0.6117939352989197, 'frac_reward_zero_std': 0.0, 'kl': 0.06388533487915993, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 32%|███▎      | 65/200 [28:09<55:27, 24.65s/it]
+ 33%|███▎      | 66/200 [28:33<54:38, 24.46s/it]
+                                                
+{'loss': 0.0048, 'grad_norm': 0.012308826670050621, 'learning_rate': 8.64974449441384e-06, 'num_tokens': 1606523.0, 'completions/mean_length': 37.875, 'completions/min_length': 19.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.225807189941406, 'completions/min_terminated_length': 19.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.06981801707297564, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 33%|███▎      | 66/200 [28:33<54:38, 24.46s/it]
+ 34%|███▎      | 67/200 [29:00<55:38, 25.10s/it]
+                                                
+{'loss': 0.0068, 'grad_norm': 0.012760422192513943, 'learning_rate': 8.603784015490588e-06, 'num_tokens': 1630947.0, 'completions/mean_length': 42.25, 'completions/min_length': 25.0, 'completions/max_length': 83.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.935482025146484, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 76.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07244460377842188, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.08}
+
+ 34%|███▎      | 67/200 [29:00<55:38, 25.10s/it]
+ 34%|███▍      | 68/200 [29:23<53:48, 24.46s/it]
+                                                
+{'loss': 0.0132, 'grad_norm': 0.06731715798377991, 'learning_rate': 8.557248383023655e-06, 'num_tokens': 1655227.0, 'completions/mean_length': 37.75, 'completions/min_length': 28.0, 'completions/max_length': 54.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.225807189941406, 'completions/min_terminated_length': 28.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 0.940625011920929, 'rewards/oracle_de_broglie/std': 0.5976347923278809, 'reward': 0.940625011920929, 'reward_std': 0.5976347923278809, 'frac_reward_zero_std': 0.0, 'kl': 0.08429680857807398, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 34%|███▍      | 68/200 [29:23<53:48, 24.46s/it]
+ 34%|███▍      | 69/200 [29:48<53:47, 24.64s/it]
+                                                
+{'loss': 0.009, 'grad_norm': 0.01701885461807251, 'learning_rate': 8.510150319390302e-06, 'num_tokens': 1679575.0, 'completions/mean_length': 39.875, 'completions/min_length': 25.0, 'completions/max_length': 75.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.74193572998047, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.06266731023788452, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 34%|███▍      | 69/200 [29:48<53:47, 24.64s/it]
+ 35%|███▌      | 70/200 [30:13<53:52, 24.86s/it]
+                                                
+{'loss': 0.0016, 'grad_norm': 0.00860969815403223, 'learning_rate': 8.462502700730855e-06, 'num_tokens': 1703902.0, 'completions/mean_length': 39.21875, 'completions/min_length': 29.0, 'completions/max_length': 73.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.129032135009766, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 1.203125, 'rewards/oracle_de_broglie/std': 0.2651650309562683, 'reward': 1.203125, 'reward_std': 0.2651650309562683, 'frac_reward_zero_std': 0.0, 'kl': 0.0892407288774848, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 35%|███▌      | 70/200 [30:13<53:52, 24.86s/it]
+ 36%|███▌      | 71/200 [30:36<52:12, 24.28s/it]
+                                                
+{'loss': 0.0109, 'grad_norm': 0.017098696902394295, 'learning_rate': 8.414318553428496e-06, 'num_tokens': 1728149.0, 'completions/mean_length': 36.71875, 'completions/min_length': 22.0, 'completions/max_length': 50.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.290321350097656, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.07018091157078743, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 36%|███▌      | 71/200 [30:36<52:12, 24.28s/it]
+ 36%|███▌      | 72/200 [31:00<51:53, 24.33s/it]
+                                                
+{'loss': 0.0084, 'grad_norm': 0.01645108126103878, 'learning_rate': 8.365611050547979e-06, 'num_tokens': 1752415.0, 'completions/mean_length': 37.3125, 'completions/min_length': 23.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.41935348510742, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.07165113836526871, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 36%|███▌      | 72/200 [31:00<51:53, 24.33s/it]
+ 36%|███▋      | 73/200 [31:26<52:14, 24.68s/it]
+                                                
+{'loss': 0.0086, 'grad_norm': 0.015328731387853622, 'learning_rate': 8.316393508234252e-06, 'num_tokens': 1776764.0, 'completions/mean_length': 39.90625, 'completions/min_length': 23.0, 'completions/max_length': 73.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.838706970214844, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.0653004264459014, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 36%|███▋      | 73/200 [31:26<52:14, 24.68s/it]
+ 37%|███▋      | 74/200 [31:53<53:05, 25.28s/it]
+                                                
+{'loss': 0.0109, 'grad_norm': 0.062147583812475204, 'learning_rate': 8.266679382071954e-06, 'num_tokens': 1801107.0, 'completions/mean_length': 39.71875, 'completions/min_length': 24.0, 'completions/max_length': 71.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.70967483520508, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 69.0, 'rewards/oracle_de_broglie/mean': 0.848437488079071, 'rewards/oracle_de_broglie/std': 0.6565408706665039, 'reward': 0.848437488079071, 'reward_std': 0.6565408110618591, 'frac_reward_zero_std': 0.0, 'kl': 0.0678402278572321, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 37%|███▋      | 74/200 [31:53<53:05, 25.28s/it]
+ 38%|███▊      | 75/200 [32:18<52:41, 25.29s/it][GRPO step  75/200] rew=+0.963+/-0.583 (max=+1.250) | syn=0.82 | dim=0.81 | div=1.00 pow=0.00 | uniq=0.02 | tok=37.6 eos=1.00 | p@1=0.804 p@16=1.000 | kl=0.0871 | vram=18.1GB
+
+                                                
+{'loss': 0.0122, 'grad_norm': 0.07263264805078506, 'learning_rate': 8.21648226340678e-06, 'num_tokens': 1825464.0, 'completions/mean_length': 40.15625, 'completions/min_length': 13.0, 'completions/max_length': 67.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.290321350097656, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 0.9765625, 'rewards/oracle_de_broglie/std': 0.579764187335968, 'reward': 0.9765625, 'reward_std': 0.579764187335968, 'frac_reward_zero_std': 0.0, 'kl': 0.08713367581367493, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.09}
+
+ 38%|███▊      | 75/200 [32:18<52:41, 25.29s/it]
+ 38%|███▊      | 76/200 [32:41<50:48, 24.59s/it]
+                                                
+{'loss': 0.0073, 'grad_norm': 0.015283449552953243, 'learning_rate': 8.165815875629759e-06, 'num_tokens': 1849704.0, 'completions/mean_length': 36.5, 'completions/min_length': 14.0, 'completions/max_length': 49.0, 'completions/clipped_ratio': 0.125, 'completions/mean_terminated_length': 34.71428680419922, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.10534080676734447, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 38%|███▊      | 76/200 [32:41<50:48, 24.59s/it]
+ 38%|███▊      | 77/200 [33:05<49:51, 24.32s/it]
+                                                
+{'loss': 0.0087, 'grad_norm': 0.01434113085269928, 'learning_rate': 8.114694070425408e-06, 'num_tokens': 1873920.0, 'completions/mean_length': 35.75, 'completions/min_length': 26.0, 'completions/max_length': 61.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.935482025146484, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.08793355897068977, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 38%|███▊      | 77/200 [33:05<49:51, 24.32s/it]
+ 39%|███▉      | 78/200 [33:27<48:29, 23.85s/it]
+                                                
+{'loss': 0.0059, 'grad_norm': 0.011608622968196869, 'learning_rate': 8.063130823984824e-06, 'num_tokens': 1898131.0, 'completions/mean_length': 35.59375, 'completions/min_length': 22.0, 'completions/max_length': 55.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.96773910522461, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.08381972182542086, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 39%|███▉      | 78/200 [33:27<48:29, 23.85s/it]
+ 40%|███▉      | 79/200 [33:50<47:33, 23.58s/it]
+                                                
+{'loss': 0.0025, 'grad_norm': 0.007945735938847065, 'learning_rate': 8.011140233184724e-06, 'num_tokens': 1922407.0, 'completions/mean_length': 37.625, 'completions/min_length': 21.0, 'completions/max_length': 52.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.16128921508789, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.05843949131667614, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 40%|███▉      | 79/200 [33:50<47:33, 23.58s/it]
+ 40%|████      | 80/200 [34:14<47:09, 23.58s/it]
+                                                
+{'loss': 0.0021, 'grad_norm': 0.008174590766429901, 'learning_rate': 7.958736511733518e-06, 'num_tokens': 1946656.0, 'completions/mean_length': 36.78125, 'completions/min_length': 16.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.129032135009766, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.07752389926463366, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 40%|████      | 80/200 [34:14<47:09, 23.58s/it]
+ 40%|████      | 81/200 [34:38<47:07, 23.76s/it]
+                                                
+{'loss': 0.0097, 'grad_norm': 0.01492367871105671, 'learning_rate': 7.905933986285394e-06, 'num_tokens': 1970970.0, 'completions/mean_length': 38.8125, 'completions/min_length': 26.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.032257080078125, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.05738954804837704, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 40%|████      | 81/200 [34:38<47:07, 23.76s/it]
+ 41%|████      | 82/200 [35:03<47:39, 24.23s/it]
+                                                
+{'loss': 0.0097, 'grad_norm': 0.01620086096227169, 'learning_rate': 7.852747092523583e-06, 'num_tokens': 1995282.0, 'completions/mean_length': 38.75, 'completions/min_length': 13.0, 'completions/max_length': 69.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.774192810058594, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.06455237977206707, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 41%|████      | 82/200 [35:03<47:39, 24.23s/it]
+ 42%|████▏     | 83/200 [35:28<47:30, 24.37s/it]
+                                                
+{'loss': 0.0138, 'grad_norm': 0.03768070787191391, 'learning_rate': 7.799190371213772e-06, 'num_tokens': 2019538.0, 'completions/mean_length': 37.0, 'completions/min_length': 10.0, 'completions/max_length': 64.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.129032135009766, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.7458333373069763, 'rewards/oracle_de_broglie/std': 0.7105326652526855, 'reward': 0.7458333373069763, 'reward_std': 0.7105326056480408, 'frac_reward_zero_std': 0.0, 'kl': 0.06610337924212217, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 42%|████▏     | 83/200 [35:28<47:30, 24.37s/it]
+ 42%|████▏     | 84/200 [35:51<46:14, 23.91s/it]
+                                                
+{'loss': 0.0078, 'grad_norm': 0.014881997369229794, 'learning_rate': 7.745278464228807e-06, 'num_tokens': 2043762.0, 'completions/mean_length': 36.0, 'completions/min_length': 19.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.35483932495117, 'completions/min_terminated_length': 19.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.06577478256076574, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.1}
+
+ 42%|████▏     | 84/200 [35:51<46:14, 23.91s/it]
+ 42%|████▎     | 85/200 [36:13<44:37, 23.28s/it]
+                                                
+{'loss': 0.003, 'grad_norm': 0.008581778034567833, 'learning_rate': 7.691026110545752e-06, 'num_tokens': 2068012.0, 'completions/mean_length': 36.8125, 'completions/min_length': 26.0, 'completions/max_length': 44.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.333335876464844, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 44.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.06682414468377829, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 42%|████▎     | 85/200 [36:13<44:37, 23.28s/it]
+ 43%|████▎     | 86/200 [36:36<44:06, 23.21s/it]
+                                                
+{'loss': 0.0099, 'grad_norm': 0.01616632752120495, 'learning_rate': 7.636448142216393e-06, 'num_tokens': 2092242.0, 'completions/mean_length': 36.1875, 'completions/min_length': 16.0, 'completions/max_length': 52.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.67741775512695, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.06752482522279024, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 43%|████▎     | 86/200 [36:36<44:06, 23.21s/it]
+ 44%|████▎     | 87/200 [36:59<43:54, 23.32s/it]
+                                                
+{'loss': 0.0081, 'grad_norm': 0.04255271703004837, 'learning_rate': 7.581559480312316e-06, 'num_tokens': 2116464.0, 'completions/mean_length': 35.9375, 'completions/min_length': 15.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.16128921508789, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 0.932812511920929, 'rewards/oracle_de_broglie/std': 0.6117939352989197, 'reward': 0.932812511920929, 'reward_std': 0.6117939352989197, 'frac_reward_zero_std': 0.0, 'kl': 0.0688627827912569, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 44%|████▎     | 87/200 [36:59<43:54, 23.32s/it]
+ 44%|████▍     | 88/200 [37:25<44:39, 23.92s/it]
+                                                
+{'loss': 0.0194, 'grad_norm': 0.07381729781627655, 'learning_rate': 7.526375130845627e-06, 'num_tokens': 2140679.0, 'completions/mean_length': 35.71875, 'completions/min_length': 8.0, 'completions/max_length': 76.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.41935348510742, 'completions/min_terminated_length': 8.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 0.8834375143051147, 'rewards/oracle_de_broglie/std': 0.6466569304466248, 'reward': 0.8834375143051147, 'reward_std': 0.6466569900512695, 'frac_reward_zero_std': 0.0, 'kl': 0.082149688154459, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 44%|████▍     | 88/200 [37:25<44:39, 23.92s/it]
+ 44%|████▍     | 89/200 [37:50<44:53, 24.27s/it]
+                                                
+{'loss': 0.0067, 'grad_norm': 0.011908425018191338, 'learning_rate': 7.4709101806664565e-06, 'num_tokens': 2164968.0, 'completions/mean_length': 38.03125, 'completions/min_length': 10.0, 'completions/max_length': 75.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.838706970214844, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.0640518656000495, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 44%|████▍     | 89/200 [37:50<44:53, 24.27s/it]
+ 45%|████▌     | 90/200 [38:14<44:36, 24.33s/it]
+                                                
+{'loss': 0.0083, 'grad_norm': 0.014294583350419998, 'learning_rate': 7.41517979333837e-06, 'num_tokens': 2189236.0, 'completions/mean_length': 37.375, 'completions/min_length': 13.0, 'completions/max_length': 67.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.41935348510742, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.06992462743073702, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 45%|████▌     | 90/200 [38:14<44:36, 24.33s/it]
+ 46%|████▌     | 91/200 [38:38<43:54, 24.17s/it]
+                                                
+{'loss': 0.0116, 'grad_norm': 0.018478069454431534, 'learning_rate': 7.359199204992797e-06, 'num_tokens': 2213444.0, 'completions/mean_length': 35.5, 'completions/min_length': 8.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.774192810058594, 'completions/min_terminated_length': 8.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 0.78125, 'rewards/oracle_de_broglie/std': 0.7063935995101929, 'reward': 0.78125, 'reward_std': 0.7063935995101929, 'frac_reward_zero_std': 0.0, 'kl': 0.06157384440302849, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.11}
+
+ 46%|████▌     | 91/200 [38:38<43:54, 24.17s/it]
+ 46%|████▌     | 92/200 [39:02<43:19, 24.07s/it]
+                                                
+{'loss': 0.0105, 'grad_norm': 0.01838824525475502, 'learning_rate': 7.302983720163631e-06, 'num_tokens': 2237687.0, 'completions/mean_length': 36.59375, 'completions/min_length': 20.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.96773910522461, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.05298461299389601, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 46%|████▌     | 92/200 [39:02<43:19, 24.07s/it]
+ 46%|████▋     | 93/200 [39:29<44:22, 24.88s/it]
+                                                
+{'loss': 0.0072, 'grad_norm': 0.014407197013497353, 'learning_rate': 7.2465487076031135e-06, 'num_tokens': 2262084.0, 'completions/mean_length': 41.40625, 'completions/min_length': 24.0, 'completions/max_length': 80.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.16128921508789, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07613548077642918, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 46%|████▋     | 93/200 [39:29<44:22, 24.88s/it]
+ 47%|████▋     | 94/200 [39:53<43:33, 24.65s/it]
+                                                
+{'loss': 0.0113, 'grad_norm': 0.014792597852647305, 'learning_rate': 7.18990959608018e-06, 'num_tokens': 2286379.0, 'completions/mean_length': 38.21875, 'completions/min_length': 21.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.51612854003906, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.07288325112313032, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 47%|████▋     | 94/200 [39:53<43:33, 24.65s/it]
+ 48%|████▊     | 95/200 [40:17<42:59, 24.57s/it]
+                                                
+{'loss': 0.0082, 'grad_norm': 0.013972677290439606, 'learning_rate': 7.133081870162386e-06, 'num_tokens': 2310622.0, 'completions/mean_length': 36.59375, 'completions/min_length': 8.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.838706970214844, 'completions/min_terminated_length': 8.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.055951221846044064, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 48%|████▊     | 95/200 [40:17<42:59, 24.57s/it]
+ 48%|████▊     | 96/200 [40:41<42:10, 24.33s/it]
+                                                
+{'loss': 0.0107, 'grad_norm': 0.017739083617925644, 'learning_rate': 7.076081065982569e-06, 'num_tokens': 2334930.0, 'completions/mean_length': 38.625, 'completions/min_length': 15.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.032257080078125, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.06587419752031565, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 48%|████▊     | 96/200 [40:41<42:10, 24.33s/it]
+ 48%|████▊     | 97/200 [41:05<41:47, 24.35s/it]
+                                                
+{'loss': 0.0146, 'grad_norm': 0.020680028945207596, 'learning_rate': 7.0189227669914474e-06, 'num_tokens': 2359222.0, 'completions/mean_length': 38.125, 'completions/min_length': 26.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.25806427001953, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.062061174772679806, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 48%|████▊     | 97/200 [41:05<41:47, 24.35s/it]
+ 49%|████▉     | 98/200 [41:28<40:46, 23.98s/it]
+                                                
+{'loss': 0.0074, 'grad_norm': 0.013961668126285076, 'learning_rate': 6.961622599697242e-06, 'num_tokens': 2383509.0, 'completions/mean_length': 37.96875, 'completions/min_length': 24.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.48387145996094, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.059554907493293285, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 49%|████▉     | 98/200 [41:28<40:46, 23.98s/it]
+ 50%|████▉     | 99/200 [41:53<40:31, 24.07s/it]
+                                                
+{'loss': 0.0096, 'grad_norm': 0.01729513704776764, 'learning_rate': 6.9041962293935515e-06, 'num_tokens': 2407832.0, 'completions/mean_length': 39.09375, 'completions/min_length': 16.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.32257843017578, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07097162678837776, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 50%|████▉     | 99/200 [41:53<40:31, 24.07s/it]
+ 50%|█████     | 100/200 [42:18<40:30, 24.31s/it][GRPO step 100/200] rew=+0.959+/-0.592 (max=+1.250) | syn=0.81 | dim=0.81 | div=1.00 pow=0.00 | uniq=0.01 | tok=36.4 eos=1.00 | p@1=0.805 p@16=1.000 | kl=0.0678 | vram=18.1GB
+
+                                                 
+{'loss': 0.0065, 'grad_norm': 0.013772046193480492, 'learning_rate': 6.846659355876621e-06, 'num_tokens': 2432129.0, 'completions/mean_length': 38.28125, 'completions/min_length': 27.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.833335876464844, 'completions/min_terminated_length': 27.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.06781824678182602, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.12}
+
+ 50%|█████     | 100/200 [42:18<40:30, 24.31s/it][CKPT] Synced checkpoint-100 -> /content/drive/MyDrive/discovery-1913-rlvr/phase5_stage_c_de_broglie_std_s43_nosil/checkpoints/checkpoint-100
+
+ 50%|█████     | 101/200 [42:55<46:22, 28.11s/it]
+                                                 
+{'loss': 0.0151, 'grad_norm': 0.018779728561639786, 'learning_rate': 6.789027709153164e-06, 'num_tokens': 2456466.0, 'completions/mean_length': 39.53125, 'completions/min_length': 10.0, 'completions/max_length': 128.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.67741775512695, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.0522671602666378, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 50%|█████     | 101/200 [42:55<46:22, 28.11s/it]
+ 51%|█████     | 102/200 [43:20<44:39, 27.35s/it]
+                                                 
+{'loss': 0.011, 'grad_norm': 0.015520039014518261, 'learning_rate': 6.731317045139948e-06, 'num_tokens': 2480739.0, 'completions/mean_length': 37.53125, 'completions/min_length': 24.0, 'completions/max_length': 78.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.225807189941406, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07927697710692883, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 51%|█████     | 102/200 [43:20<44:39, 27.35s/it]
+ 52%|█████▏    | 103/200 [43:45<42:46, 26.46s/it]
+                                                 
+{'loss': 0.0081, 'grad_norm': 0.016412178054451942, 'learning_rate': 6.6735431413562776e-06, 'num_tokens': 2505021.0, 'completions/mean_length': 37.8125, 'completions/min_length': 11.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.129032135009766, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.060728590935468674, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 52%|█████▏    | 103/200 [43:45<42:46, 26.46s/it]
+ 52%|█████▏    | 104/200 [44:10<41:37, 26.01s/it]
+                                                 
+{'loss': 0.0106, 'grad_norm': 0.017357490956783295, 'learning_rate': 6.615721792610579e-06, 'num_tokens': 2529340.0, 'completions/mean_length': 38.96875, 'completions/min_length': 23.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.193546295166016, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.05570653825998306, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 52%|█████▏    | 104/200 [44:10<41:37, 26.01s/it]
+ 52%|█████▎    | 105/200 [44:33<39:53, 25.20s/it]
+                                                 
+{'loss': 0.0101, 'grad_norm': 0.052556660026311874, 'learning_rate': 6.557868806682255e-06, 'num_tokens': 2553641.0, 'completions/mean_length': 38.40625, 'completions/min_length': 23.0, 'completions/max_length': 55.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.870967864990234, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 0.9785416722297668, 'rewards/oracle_de_broglie/std': 0.576421320438385, 'reward': 0.9785416722297668, 'reward_std': 0.5764213800430298, 'frac_reward_zero_std': 0.0, 'kl': 0.061566539108753204, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 52%|█████▎    | 105/200 [44:33<39:53, 25.20s/it]
+ 53%|█████▎    | 106/200 [44:57<38:57, 24.86s/it]
+                                                 
+{'loss': 0.0092, 'grad_norm': 0.017912883311510086, 'learning_rate': 6.5e-06, 'num_tokens': 2577909.0, 'completions/mean_length': 37.375, 'completions/min_length': 13.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.67741775512695, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.07365838438272476, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 53%|█████▎    | 106/200 [44:57<38:57, 24.86s/it]
+ 54%|█████▎    | 107/200 [45:19<37:19, 24.08s/it]
+                                                 
+{'loss': 0.0083, 'grad_norm': 0.014387770555913448, 'learning_rate': 6.4421311933177454e-06, 'num_tokens': 2602066.0, 'completions/mean_length': 33.90625, 'completions/min_length': 15.0, 'completions/max_length': 49.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 33.41935348510742, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.06145482696592808, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.13}
+
+ 54%|█████▎    | 107/200 [45:19<37:19, 24.08s/it]
+ 54%|█████▍    | 108/200 [45:42<36:31, 23.83s/it]
+                                                 
+{'loss': 0.0059, 'grad_norm': 0.012458975426852703, 'learning_rate': 6.384278207389422e-06, 'num_tokens': 2626288.0, 'completions/mean_length': 35.9375, 'completions/min_length': 12.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.25806427001953, 'completions/min_terminated_length': 12.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.05835284665226936, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 54%|█████▍    | 108/200 [45:42<36:31, 23.83s/it]
+ 55%|█████▍    | 109/200 [46:08<36:54, 24.33s/it]
+                                                 
+{'loss': 0.0069, 'grad_norm': 0.04635259881615639, 'learning_rate': 6.326456858643722e-06, 'num_tokens': 2650548.0, 'completions/mean_length': 37.125, 'completions/min_length': 6.0, 'completions/max_length': 79.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.774192810058594, 'completions/min_terminated_length': 6.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 0.9318181872367859, 'rewards/oracle_de_broglie/std': 0.6132153868675232, 'reward': 0.9318181872367859, 'reward_std': 0.6132153272628784, 'frac_reward_zero_std': 0.0, 'kl': 0.0752428388223052, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 55%|█████▍    | 109/200 [46:08<36:54, 24.33s/it]
+ 55%|█████▌    | 110/200 [46:33<36:43, 24.48s/it]
+                                                 
+{'loss': 0.0089, 'grad_norm': 0.014155375771224499, 'learning_rate': 6.268682954860052e-06, 'num_tokens': 2674884.0, 'completions/mean_length': 39.5, 'completions/min_length': 24.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.64516067504883, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.0832852628082037, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 55%|█████▌    | 110/200 [46:33<36:43, 24.48s/it]
+ 56%|█████▌    | 111/200 [46:56<35:37, 24.02s/it]
+                                                 
+{'loss': 0.0058, 'grad_norm': 0.011613993905484676, 'learning_rate': 6.210972290846838e-06, 'num_tokens': 2699170.0, 'completions/mean_length': 37.9375, 'completions/min_length': 24.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.45161056518555, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07118899375200272, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 56%|█████▌    | 111/200 [46:56<35:37, 24.02s/it]
+ 56%|█████▌    | 112/200 [47:20<35:17, 24.06s/it]
+                                                 
+{'loss': 0.0103, 'grad_norm': 0.016024673357605934, 'learning_rate': 6.15334064412338e-06, 'num_tokens': 2723477.0, 'completions/mean_length': 38.59375, 'completions/min_length': 14.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.0, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.051786577329039574, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 56%|█████▌    | 112/200 [47:20<35:17, 24.06s/it]
+ 56%|█████▋    | 113/200 [47:42<34:15, 23.62s/it]
+                                                 
+{'loss': 0.0051, 'grad_norm': 0.013837909325957298, 'learning_rate': 6.0958037706064485e-06, 'num_tokens': 2747602.0, 'completions/mean_length': 32.90625, 'completions/min_length': 3.0, 'completions/max_length': 48.0, 'completions/clipped_ratio': 0.09375, 'completions/mean_terminated_length': 31.34482765197754, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.06394627131521702, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 56%|█████▋    | 113/200 [47:42<34:15, 23.62s/it]
+ 57%|█████▋    | 114/200 [48:06<33:57, 23.69s/it]
+                                                 
+{'loss': 0.0079, 'grad_norm': 0.014316142536699772, 'learning_rate': 6.03837740030276e-06, 'num_tokens': 2771844.0, 'completions/mean_length': 36.5625, 'completions/min_length': 5.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.90322494506836, 'completions/min_terminated_length': 5.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07043688837438822, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 57%|█████▋    | 114/200 [48:06<33:57, 23.69s/it]
+ 57%|█████▊    | 115/200 [48:29<33:02, 23.32s/it]
+                                                 
+{'loss': 0.0044, 'grad_norm': 0.011139487847685814, 'learning_rate': 5.9810772330085534e-06, 'num_tokens': 2796047.0, 'completions/mean_length': 35.34375, 'completions/min_length': 21.0, 'completions/max_length': 50.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.870967864990234, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07129066903144121, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 57%|█████▊    | 115/200 [48:29<33:02, 23.32s/it]
+ 58%|█████▊    | 116/200 [48:52<32:46, 23.41s/it]
+                                                 
+{'loss': 0.0043, 'grad_norm': 0.009429131634533405, 'learning_rate': 5.923918934017431e-06, 'num_tokens': 2820361.0, 'completions/mean_length': 38.8125, 'completions/min_length': 15.0, 'completions/max_length': 55.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.290321350097656, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.04915039427578449, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.14}
+
+ 58%|█████▊    | 116/200 [48:52<32:46, 23.41s/it]
+ 58%|█████▊    | 117/200 [49:15<32:10, 23.26s/it]
+                                                 
+{'loss': 0.0095, 'grad_norm': 0.015992701053619385, 'learning_rate': 5.866918129837616e-06, 'num_tokens': 2844666.0, 'completions/mean_length': 38.53125, 'completions/min_length': 24.0, 'completions/max_length': 54.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 37.500003814697266, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.06813208293169737, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 58%|█████▊    | 117/200 [49:15<32:10, 23.26s/it]
+ 59%|█████▉    | 118/200 [49:40<32:25, 23.72s/it]
+                                                 
+{'loss': 0.0139, 'grad_norm': 0.018228856846690178, 'learning_rate': 5.810090403919819e-06, 'num_tokens': 2869003.0, 'completions/mean_length': 39.53125, 'completions/min_length': 19.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.6129035949707, 'completions/min_terminated_length': 19.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.78125, 'rewards/oracle_de_broglie/std': 0.7063935995101929, 'reward': 0.78125, 'reward_std': 0.7063935995101929, 'frac_reward_zero_std': 0.0, 'kl': 0.05983124580234289, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 59%|█████▉    | 118/200 [49:40<32:25, 23.72s/it]
+ 60%|█████▉    | 119/200 [50:05<32:29, 24.07s/it]
+                                                 
+{'loss': 0.0046, 'grad_norm': 0.010033676400780678, 'learning_rate': 5.753451292396887e-06, 'num_tokens': 2893294.0, 'completions/mean_length': 38.09375, 'completions/min_length': 13.0, 'completions/max_length': 69.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.096771240234375, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 64.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.07023354899138212, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 60%|█████▉    | 119/200 [50:05<32:29, 24.07s/it]
+ 60%|██████    | 120/200 [50:29<32:10, 24.13s/it]
+                                                 
+{'loss': 0.0118, 'grad_norm': 0.015226571820676327, 'learning_rate': 5.697016279836369e-06, 'num_tokens': 2917555.0, 'completions/mean_length': 37.15625, 'completions/min_length': 13.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.16128921508789, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.057779102586209774, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 60%|██████    | 120/200 [50:29<32:10, 24.13s/it]
+ 60%|██████    | 121/200 [50:55<32:16, 24.52s/it]
+                                                 
+{'loss': 0.0073, 'grad_norm': 0.011865670792758465, 'learning_rate': 5.640800795007204e-06, 'num_tokens': 2941914.0, 'completions/mean_length': 40.21875, 'completions/min_length': 11.0, 'completions/max_length': 67.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.35483932495117, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.05545192304998636, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 60%|██████    | 121/200 [50:55<32:16, 24.52s/it]
+ 61%|██████    | 122/200 [51:18<31:34, 24.28s/it]
+                                                 
+{'loss': 0.009, 'grad_norm': 0.017850855365395546, 'learning_rate': 5.584820206661631e-06, 'num_tokens': 2966185.0, 'completions/mean_length': 37.46875, 'completions/min_length': 13.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.233333587646484, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.04757218202576041, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 61%|██████    | 122/200 [51:18<31:34, 24.28s/it]
+ 62%|██████▏   | 123/200 [51:43<31:14, 24.34s/it]
+                                                 
+{'loss': 0.0162, 'grad_norm': 0.049393825232982635, 'learning_rate': 5.529089819333545e-06, 'num_tokens': 2990404.0, 'completions/mean_length': 35.84375, 'completions/min_length': 3.0, 'completions/max_length': 73.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.64516067504883, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 44.0, 'rewards/oracle_de_broglie/mean': 0.9320312738418579, 'rewards/oracle_de_broglie/std': 0.6129066348075867, 'reward': 0.9320312738418579, 'reward_std': 0.6129066348075867, 'frac_reward_zero_std': 0.0, 'kl': 0.057590803131461143, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 62%|██████▏   | 123/200 [51:43<31:14, 24.34s/it]
+ 62%|██████▏   | 124/200 [52:06<30:31, 24.10s/it]
+                                                 
+{'loss': 0.0053, 'grad_norm': 0.010508976876735687, 'learning_rate': 5.473624869154373e-06, 'num_tokens': 3014682.0, 'completions/mean_length': 37.6875, 'completions/min_length': 29.0, 'completions/max_length': 54.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.16128921508789, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.0745064401999116, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.15}
+
+ 62%|██████▏   | 124/200 [52:06<30:31, 24.10s/it]
+ 62%|██████▎   | 125/200 [52:28<29:22, 23.50s/it][GRPO step 125/200] rew=+0.955+/-0.595 (max=+1.250) | syn=0.81 | dim=0.80 | div=1.00 pow=0.00 | uniq=0.01 | tok=36.5 eos=1.00 | p@1=0.802 p@16=1.000 | kl=0.0639 | vram=18.1GB
+
+                                                 
+{'loss': 0.0079, 'grad_norm': 0.015930743888020515, 'learning_rate': 5.418440519687685e-06, 'num_tokens': 3038867.0, 'completions/mean_length': 34.78125, 'completions/min_length': 16.0, 'completions/max_length': 47.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.3870964050293, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 47.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.0639131274074316, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 62%|██████▎   | 125/200 [52:28<29:22, 23.50s/it]
+ 63%|██████▎   | 126/200 [52:50<28:23, 23.02s/it]
+                                                 
+{'loss': 0.0054, 'grad_norm': 0.011849813163280487, 'learning_rate': 5.363551857783609e-06, 'num_tokens': 3063095.0, 'completions/mean_length': 36.125, 'completions/min_length': 20.0, 'completions/max_length': 46.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.80644989013672, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.06595655251294374, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 63%|██████▎   | 126/200 [52:50<28:23, 23.02s/it]
+ 64%|██████▎   | 127/200 [53:14<28:18, 23.26s/it]
+                                                 
+{'loss': 0.006, 'grad_norm': 0.011373644694685936, 'learning_rate': 5.308973889454249e-06, 'num_tokens': 3087358.0, 'completions/mean_length': 37.21875, 'completions/min_length': 23.0, 'completions/max_length': 61.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.45161056518555, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07096588797867298, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 64%|██████▎   | 127/200 [53:14<28:18, 23.26s/it]
+ 64%|██████▍   | 128/200 [53:45<30:30, 25.42s/it]
+                                                 
+{'loss': 0.0143, 'grad_norm': 0.019385553896427155, 'learning_rate': 5.254721535771192e-06, 'num_tokens': 3111617.0, 'completions/mean_length': 37.09375, 'completions/min_length': 3.0, 'completions/max_length': 128.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.16128921508789, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.78125, 'rewards/oracle_de_broglie/std': 0.7063935995101929, 'reward': 0.78125, 'reward_std': 0.7063935995101929, 'frac_reward_zero_std': 0.0, 'kl': 0.05959726683795452, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 64%|██████▍   | 128/200 [53:45<30:30, 25.42s/it]
+ 64%|██████▍   | 129/200 [54:08<29:10, 24.66s/it]
+                                                 
+{'loss': 0.0067, 'grad_norm': 0.014640082605183125, 'learning_rate': 5.200809628786228e-06, 'num_tokens': 3135838.0, 'completions/mean_length': 35.90625, 'completions/min_length': 15.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.35483932495117, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 47.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.060450402088463306, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 64%|██████▍   | 129/200 [54:08<29:10, 24.66s/it]
+ 65%|██████▌   | 130/200 [54:31<28:13, 24.19s/it]
+                                                 
+{'loss': 0.0076, 'grad_norm': 0.014777598902583122, 'learning_rate': 5.147252907476419e-06, 'num_tokens': 3160019.0, 'completions/mean_length': 34.65625, 'completions/min_length': 13.0, 'completions/max_length': 54.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.032257080078125, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.08614860475063324, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 65%|██████▌   | 130/200 [54:31<28:13, 24.19s/it]
+ 66%|██████▌   | 131/200 [54:55<28:01, 24.36s/it]
+                                                 
+{'loss': 0.0095, 'grad_norm': 0.046713780611753464, 'learning_rate': 5.094066013714608e-06, 'num_tokens': 3184259.0, 'completions/mean_length': 36.5, 'completions/min_length': 16.0, 'completions/max_length': 61.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.70967483520508, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 0.7918750047683716, 'rewards/oracle_de_broglie/std': 0.6928083896636963, 'reward': 0.7918750047683716, 'reward_std': 0.6928083896636963, 'frac_reward_zero_std': 0.0, 'kl': 0.07804853096604347, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.16}
+
+ 66%|██████▌   | 131/200 [54:55<28:01, 24.36s/it]
+ 66%|██████▌   | 132/200 [55:19<27:11, 24.00s/it]
+                                                 
+{'loss': 0.007, 'grad_norm': 0.014246087521314621, 'learning_rate': 5.041263488266484e-06, 'num_tokens': 3208533.0, 'completions/mean_length': 37.5625, 'completions/min_length': 18.0, 'completions/max_length': 51.0, 'completions/clipped_ratio': 0.09375, 'completions/mean_terminated_length': 36.17241287231445, 'completions/min_terminated_length': 18.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.06481123995035887, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 66%|██████▌   | 132/200 [55:19<27:11, 24.00s/it]
+ 66%|██████▋   | 133/200 [55:44<27:19, 24.47s/it]
+                                                 
+{'loss': 0.011, 'grad_norm': 0.017153508961200714, 'learning_rate': 4.988859766815276e-06, 'num_tokens': 3232833.0, 'completions/mean_length': 38.375, 'completions/min_length': 26.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.41935348510742, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.0687167807482183, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 66%|██████▋   | 133/200 [55:44<27:19, 24.47s/it]
+ 67%|██████▋   | 134/200 [56:09<26:56, 24.50s/it]
+                                                 
+{'loss': 0.006, 'grad_norm': 0.012822123244404793, 'learning_rate': 4.936869176015178e-06, 'num_tokens': 3257051.0, 'completions/mean_length': 35.8125, 'completions/min_length': 7.0, 'completions/max_length': 70.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.70967483520508, 'completions/min_terminated_length': 7.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.06437461730092764, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 67%|██████▋   | 134/200 [56:09<26:56, 24.50s/it]
+ 68%|██████▊   | 135/200 [56:34<26:53, 24.83s/it]
+                                                 
+{'loss': 0.011, 'grad_norm': 0.01878788135945797, 'learning_rate': 4.885305929574593e-06, 'num_tokens': 3281361.0, 'completions/mean_length': 38.6875, 'completions/min_length': 17.0, 'completions/max_length': 80.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.35483932495117, 'completions/min_terminated_length': 17.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07524760812520981, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 68%|██████▊   | 135/200 [56:34<26:53, 24.83s/it]
+ 68%|██████▊   | 136/200 [56:57<25:47, 24.18s/it]
+                                                 
+{'loss': 0.0059, 'grad_norm': 0.01238394808024168, 'learning_rate': 4.834184124370242e-06, 'num_tokens': 3305552.0, 'completions/mean_length': 34.96875, 'completions/min_length': 3.0, 'completions/max_length': 52.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.41935348510742, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.08235129900276661, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 68%|██████▊   | 136/200 [56:57<25:47, 24.18s/it]
+ 68%|██████▊   | 137/200 [57:20<25:02, 23.85s/it]
+                                                 
+{'loss': 0.003, 'grad_norm': 0.00890262983739376, 'learning_rate': 4.783517736593223e-06, 'num_tokens': 3329803.0, 'completions/mean_length': 36.84375, 'completions/min_length': 20.0, 'completions/max_length': 55.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.25806427001953, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.07028813846409321, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 68%|██████▊   | 137/200 [57:20<25:02, 23.85s/it]
+ 69%|██████▉   | 138/200 [57:43<24:18, 23.52s/it]
+                                                 
+{'loss': 0.0079, 'grad_norm': 0.013512276113033295, 'learning_rate': 4.733320617928048e-06, 'num_tokens': 3354005.0, 'completions/mean_length': 35.3125, 'completions/min_length': 25.0, 'completions/max_length': 50.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.838706970214844, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 47.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.06506787519901991, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 69%|██████▉   | 138/200 [57:43<24:18, 23.52s/it]
+ 70%|██████▉   | 139/200 [58:10<25:00, 24.59s/it]
+                                                 
+{'loss': 0.0081, 'grad_norm': 0.013303017243742943, 'learning_rate': 4.683606491765748e-06, 'num_tokens': 3378375.0, 'completions/mean_length': 40.5625, 'completions/min_length': 22.0, 'completions/max_length': 85.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.129032135009766, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 61.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.05690395645797253, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 70%|██████▉   | 139/200 [58:10<25:00, 24.59s/it]
+ 70%|███████   | 140/200 [58:32<23:56, 23.94s/it]
+                                                 
+{'loss': 0.0056, 'grad_norm': 0.011110159568488598, 'learning_rate': 4.634388949452023e-06, 'num_tokens': 3402624.0, 'completions/mean_length': 36.78125, 'completions/min_length': 21.0, 'completions/max_length': 48.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.41935348510742, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.05879090540111065, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.17}
+
+ 70%|███████   | 140/200 [58:32<23:56, 23.94s/it]
+ 70%|███████   | 141/200 [58:57<23:50, 24.24s/it]
+                                                 
+{'loss': 0.0115, 'grad_norm': 0.019117195159196854, 'learning_rate': 4.5856814465715065e-06, 'num_tokens': 3426882.0, 'completions/mean_length': 37.0625, 'completions/min_length': 13.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.129032135009766, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 56.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.07484010420739651, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 70%|███████   | 141/200 [58:57<23:50, 24.24s/it]
+ 71%|███████   | 142/200 [59:23<23:48, 24.63s/it]
+                                                 
+{'loss': 0.0043, 'grad_norm': 0.01021606009453535, 'learning_rate': 4.537497299269145e-06, 'num_tokens': 3451182.0, 'completions/mean_length': 38.375, 'completions/min_length': 7.0, 'completions/max_length': 78.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.096771240234375, 'completions/min_terminated_length': 7.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.058211551047861576, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 71%|███████   | 142/200 [59:23<23:48, 24.63s/it]
+ 72%|███████▏  | 143/200 [59:48<23:37, 24.88s/it]
+                                                 
+{'loss': 0.0104, 'grad_norm': 0.018192898482084274, 'learning_rate': 4.489849680609697e-06, 'num_tokens': 3475493.0, 'completions/mean_length': 38.71875, 'completions/min_length': 17.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.935482025146484, 'completions/min_terminated_length': 17.0, 'completions/max_terminated_length': 63.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07684850040823221, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 72%|███████▏  | 143/200 [59:48<23:37, 24.88s/it]
+ 72%|███████▏  | 144/200 [1:00:21<25:21, 27.17s/it]
+                                                   
+{'loss': 0.012, 'grad_norm': 0.019740596413612366, 'learning_rate': 4.442751616976344e-06, 'num_tokens': 3499906.0, 'completions/mean_length': 41.90625, 'completions/min_length': 21.0, 'completions/max_length': 105.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.870967864990234, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 101.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.0752496998757124, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 72%|███████▏  | 144/200 [1:00:21<25:21, 27.17s/it]
+ 72%|███████▎  | 145/200 [1:00:45<24:14, 26.44s/it]
+                                                   
+{'loss': 0.0051, 'grad_norm': 0.011766788549721241, 'learning_rate': 4.396215984509412e-06, 'num_tokens': 3524165.0, 'completions/mean_length': 37.09375, 'completions/min_length': 3.0, 'completions/max_length': 59.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.3870964050293, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 59.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.08072943706065416, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 72%|███████▎  | 145/200 [1:00:45<24:14, 26.44s/it]
+ 73%|███████▎  | 146/200 [1:01:10<23:12, 25.79s/it]
+                                                   
+{'loss': 0.0073, 'grad_norm': 0.01352628506720066, 'learning_rate': 4.350255505586162e-06, 'num_tokens': 3548418.0, 'completions/mean_length': 36.90625, 'completions/min_length': 3.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.90322494506836, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 45.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.0652669258415699, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 73%|███████▎  | 146/200 [1:01:10<23:12, 25.79s/it]
+ 74%|███████▎  | 147/200 [1:01:34<22:16, 25.22s/it]
+                                                   
+{'loss': 0.0027, 'grad_norm': 0.05000333487987518, 'learning_rate': 4.30488274534262e-06, 'num_tokens': 3572707.0, 'completions/mean_length': 38.03125, 'completions/min_length': 13.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.225807189941406, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.0750000476837158, 'rewards/oracle_de_broglie/std': 0.47451162338256836, 'reward': 1.0750000476837158, 'reward_std': 0.47451162338256836, 'frac_reward_zero_std': 0.0, 'kl': 0.0766315283253789, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 74%|███████▎  | 147/200 [1:01:34<22:16, 25.22s/it]
+ 74%|███████▍  | 148/200 [1:01:58<21:34, 24.90s/it]
+                                                   
+{'loss': 0.0039, 'grad_norm': 0.008222663775086403, 'learning_rate': 4.260110108238392e-06, 'num_tokens': 3596978.0, 'completions/mean_length': 37.46875, 'completions/min_length': 16.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.80644989013672, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.07387246005237103, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.18}
+
+ 74%|███████▍  | 148/200 [1:01:58<21:34, 24.90s/it]
+ 74%|███████▍  | 149/200 [1:02:21<20:40, 24.32s/it]
+                                                   
+{'loss': 0.0076, 'grad_norm': 0.014418073929846287, 'learning_rate': 4.2159498346654095e-06, 'num_tokens': 3621194.0, 'completions/mean_length': 35.75, 'completions/min_length': 13.0, 'completions/max_length': 51.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.25806427001953, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.06090668402612209, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 74%|███████▍  | 149/200 [1:02:21<20:40, 24.32s/it]
+ 75%|███████▌  | 150/200 [1:02:48<20:58, 25.18s/it][GRPO step 150/200] rew=+0.981+/-0.575 (max=+1.250) | syn=0.82 | dim=0.82 | div=1.00 pow=0.00 | uniq=0.00 | tok=36.3 eos=1.00 | p@1=0.820 p@16=1.000 | kl=0.0560 | vram=18.1GB
+
+                                                   
+{'loss': 0.0113, 'grad_norm': 0.016012385487556458, 'learning_rate': 4.172413997601531e-06, 'num_tokens': 3645454.0, 'completions/mean_length': 37.125, 'completions/min_length': 10.0, 'completions/max_length': 88.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.48387145996094, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.875, 'rewards/oracle_de_broglie/std': 0.6599119901657104, 'reward': 0.875, 'reward_std': 0.6599119901657104, 'frac_reward_zero_std': 0.0, 'kl': 0.05602435953915119, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 75%|███████▌  | 150/200 [1:02:48<20:58, 25.18s/it]
+ 76%|███████▌  | 151/200 [1:03:12<20:15, 24.81s/it]
+                                                   
+{'loss': 0.0078, 'grad_norm': 0.015445273369550705, 'learning_rate': 4.129514499309907e-06, 'num_tokens': 3669783.0, 'completions/mean_length': 39.28125, 'completions/min_length': 25.0, 'completions/max_length': 62.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.54838562011719, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.05913997069001198, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 76%|███████▌  | 151/200 [1:03:12<20:15, 24.81s/it]
+ 76%|███████▌  | 152/200 [1:03:35<19:29, 24.36s/it]
+                                                   
+{'loss': 0.0027, 'grad_norm': 0.005760082975029945, 'learning_rate': 4.08726306808502e-06, 'num_tokens': 3694070.0, 'completions/mean_length': 37.96875, 'completions/min_length': 21.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.3870964050293, 'completions/min_terminated_length': 21.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.09784513246268034, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 76%|███████▌  | 152/200 [1:03:35<19:29, 24.36s/it]
+ 76%|███████▋  | 153/200 [1:04:00<19:11, 24.51s/it]
+                                                   
+{'loss': 0.008, 'grad_norm': 0.014716742560267448, 'learning_rate': 4.04567125504629e-06, 'num_tokens': 3718453.0, 'completions/mean_length': 40.96875, 'completions/min_length': 29.0, 'completions/max_length': 69.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.06451416015625, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.07441985607147217, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 76%|███████▋  | 153/200 [1:04:00<19:11, 24.51s/it]
+ 77%|███████▋  | 154/200 [1:04:25<18:54, 24.66s/it]
+                                                   
+{'loss': 0.0107, 'grad_norm': 0.01696646586060524, 'learning_rate': 4.0047504309801104e-06, 'num_tokens': 3742798.0, 'completions/mean_length': 39.78125, 'completions/min_length': 25.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.96773910522461, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.0953156016767025, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 77%|███████▋  | 154/200 [1:04:25<18:54, 24.66s/it]
+ 78%|███████▊  | 155/200 [1:04:48<18:02, 24.06s/it]
+                                                   
+{'loss': 0.0053, 'grad_norm': 0.011488347314298153, 'learning_rate': 3.964511783231188e-06, 'num_tokens': 3767028.0, 'completions/mean_length': 36.1875, 'completions/min_length': 22.0, 'completions/max_length': 50.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.74193572998047, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 47.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.05931140203028917, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.19}
+
+ 78%|███████▊  | 155/200 [1:04:48<18:02, 24.06s/it]
+ 78%|███████▊  | 156/200 [1:05:10<17:14, 23.52s/it]
+                                                   
+{'loss': 0.0058, 'grad_norm': 0.01125762052834034, 'learning_rate': 3.924966312644039e-06, 'num_tokens': 3791293.0, 'completions/mean_length': 37.28125, 'completions/min_length': 23.0, 'completions/max_length': 46.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 36.70000076293945, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 46.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.06375308148562908, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 78%|███████▊  | 156/200 [1:05:10<17:14, 23.52s/it]
+ 78%|███████▊  | 157/200 [1:05:34<16:57, 23.66s/it]
+                                                   
+{'loss': 0.0051, 'grad_norm': 0.010402685031294823, 'learning_rate': 3.886124830555463e-06, 'num_tokens': 3815552.0, 'completions/mean_length': 37.09375, 'completions/min_length': 20.0, 'completions/max_length': 61.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.32257843017578, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.0710886251181364, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 78%|███████▊  | 157/200 [1:05:34<16:57, 23.66s/it]
+ 79%|███████▉  | 158/200 [1:05:58<16:36, 23.72s/it]
+                                                   
+{'loss': 0.0116, 'grad_norm': 0.017243146896362305, 'learning_rate': 3.847997955838829e-06, 'num_tokens': 3839776.0, 'completions/mean_length': 36.0, 'completions/min_length': 5.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 34.66666793823242, 'completions/min_terminated_length': 5.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.05855113174766302, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 79%|███████▉  | 158/200 [1:05:58<16:36, 23.72s/it]
+ 80%|███████▉  | 159/200 [1:06:21<16:07, 23.61s/it]
+                                                   
+{'loss': 0.0067, 'grad_norm': 0.012275823391973972, 'learning_rate': 3.8105961120009943e-06, 'num_tokens': 3864084.0, 'completions/mean_length': 38.625, 'completions/min_length': 29.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 37.66666793823242, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.09629850462079048, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 80%|███████▉  | 159/200 [1:06:21<16:07, 23.61s/it]
+ 80%|████████  | 160/200 [1:06:46<15:54, 23.85s/it]
+                                                   
+{'loss': 0.006, 'grad_norm': 0.010555875487625599, 'learning_rate': 3.773929524332607e-06, 'num_tokens': 3888342.0, 'completions/mean_length': 37.0625, 'completions/min_length': 8.0, 'completions/max_length': 64.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.193546295166016, 'completions/min_terminated_length': 8.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.061242157593369484, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 80%|████████  | 160/200 [1:06:46<15:54, 23.85s/it]
+ 80%|████████  | 161/200 [1:07:12<15:56, 24.51s/it]
+                                                   
+{'loss': 0.0025, 'grad_norm': 0.009226463735103607, 'learning_rate': 3.738008217112623e-06, 'num_tokens': 3912628.0, 'completions/mean_length': 37.9375, 'completions/min_length': 16.0, 'completions/max_length': 78.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.64516067504883, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.07238465826958418, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 80%|████████  | 161/200 [1:07:12<15:56, 24.51s/it]
+ 81%|████████  | 162/200 [1:07:36<15:28, 24.43s/it]
+                                                   
+{'loss': 0.0055, 'grad_norm': 0.011361964046955109, 'learning_rate': 3.7028420108677637e-06, 'num_tokens': 3936944.0, 'completions/mean_length': 38.875, 'completions/min_length': 14.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.032257080078125, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.05516141280531883, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 81%|████████  | 162/200 [1:07:36<15:28, 24.43s/it]
+ 82%|████████▏ | 163/200 [1:08:04<15:43, 25.50s/it]
+                                                   
+{'loss': 0.0209, 'grad_norm': 0.10510122030973434, 'learning_rate': 3.6684405196876845e-06, 'num_tokens': 3961326.0, 'completions/mean_length': 40.9375, 'completions/min_length': 5.0, 'completions/max_length': 99.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.06451416015625, 'completions/min_terminated_length': 5.0, 'completions/max_terminated_length': 65.0, 'rewards/oracle_de_broglie/mean': 1.0234375, 'rewards/oracle_de_broglie/std': 0.5364134311676025, 'reward': 1.0234375, 'reward_std': 0.5364134907722473, 'frac_reward_zero_std': 0.0, 'kl': 0.06821709498763084, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 82%|████████▏ | 163/200 [1:08:04<15:43, 25.50s/it]
+ 82%|████████▏ | 164/200 [1:08:29<15:11, 25.31s/it]
+                                                   
+{'loss': 0.0077, 'grad_norm': 0.012466049753129482, 'learning_rate': 3.634813148596577e-06, 'num_tokens': 3985642.0, 'completions/mean_length': 38.875, 'completions/min_length': 22.0, 'completions/max_length': 64.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.06451416015625, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 58.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.06792682223021984, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.2}
+
+ 82%|████████▏ | 164/200 [1:08:29<15:11, 25.31s/it]
+ 82%|████████▎ | 165/200 [1:08:54<14:47, 25.36s/it]
+                                                   
+{'loss': 0.0069, 'grad_norm': 0.013934110291302204, 'learning_rate': 3.60196909098193e-06, 'num_tokens': 4010010.0, 'completions/mean_length': 40.5, 'completions/min_length': 23.0, 'completions/max_length': 70.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.54838562011719, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 58.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.05283659137785435, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 82%|████████▎ | 165/200 [1:08:54<14:47, 25.36s/it]
+ 83%|████████▎ | 166/200 [1:09:18<14:09, 24.99s/it]
+                                                   
+{'loss': 0.0043, 'grad_norm': 0.010755438357591629, 'learning_rate': 3.5699173260811503e-06, 'num_tokens': 4034341.0, 'completions/mean_length': 39.34375, 'completions/min_length': 23.0, 'completions/max_length': 61.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.64516067504883, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.06036374159157276, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 83%|████████▎ | 166/200 [1:09:18<14:09, 24.99s/it]
+ 84%|████████▎ | 167/200 [1:09:43<13:42, 24.93s/it]
+                                                   
+{'loss': 0.0105, 'grad_norm': 0.040242746472358704, 'learning_rate': 3.538666616526726e-06, 'num_tokens': 4058639.0, 'completions/mean_length': 38.3125, 'completions/min_length': 12.0, 'completions/max_length': 68.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.35483932495117, 'completions/min_terminated_length': 12.0, 'completions/max_terminated_length': 66.0, 'rewards/oracle_de_broglie/mean': 0.840624988079071, 'rewards/oracle_de_broglie/std': 0.6683438420295715, 'reward': 0.840624988079071, 'reward_std': 0.6683438420295715, 'frac_reward_zero_std': 0.0, 'kl': 0.06911495653912425, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 84%|████████▎ | 167/200 [1:09:43<13:42, 24.93s/it]
+ 84%|████████▍ | 168/200 [1:10:09<13:23, 25.10s/it]
+                                                   
+{'loss': 0.0037, 'grad_norm': 0.010511438362300396, 'learning_rate': 3.508225505950613e-06, 'num_tokens': 4082898.0, 'completions/mean_length': 37.09375, 'completions/min_length': 7.0, 'completions/max_length': 77.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.80644989013672, 'completions/min_terminated_length': 7.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07107685413211584, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 84%|████████▍ | 168/200 [1:10:09<13:23, 25.10s/it]
+ 84%|████████▍ | 169/200 [1:10:32<12:41, 24.55s/it]
+                                                   
+{'loss': 0.0055, 'grad_norm': 0.013384989462792873, 'learning_rate': 3.4786023166484918e-06, 'num_tokens': 4107204.0, 'completions/mean_length': 38.5625, 'completions/min_length': 22.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.870967864990234, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.05620335973799229, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 84%|████████▍ | 169/200 [1:10:32<12:41, 24.55s/it]
+ 85%|████████▌ | 170/200 [1:10:57<12:19, 24.64s/it]
+                                                   
+{'loss': 0.0128, 'grad_norm': 0.0759056806564331, 'learning_rate': 3.4498051473045292e-06, 'num_tokens': 4131472.0, 'completions/mean_length': 37.375, 'completions/min_length': 23.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.54838562011719, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 59.0, 'rewards/oracle_de_broglie/mean': 1.0703125, 'rewards/oracle_de_broglie/std': 0.4845781922340393, 'reward': 1.0703125, 'reward_std': 0.4845781922340393, 'frac_reward_zero_std': 0.0, 'kl': 0.07028702273964882, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 85%|████████▌ | 170/200 [1:10:57<12:19, 24.64s/it]
+ 86%|████████▌ | 171/200 [1:11:22<11:59, 24.79s/it]
+                                                   
+{'loss': 0.007, 'grad_norm': 0.013755309395492077, 'learning_rate': 3.4218418707772887e-06, 'num_tokens': 4155821.0, 'completions/mean_length': 39.90625, 'completions/min_length': 15.0, 'completions/max_length': 62.0, 'completions/clipped_ratio': 0.0625, 'completions/mean_terminated_length': 38.43333435058594, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.07083553820848465, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 86%|████████▌ | 171/200 [1:11:22<11:59, 24.79s/it]
+ 86%|████████▌ | 172/200 [1:11:46<11:27, 24.56s/it]
+                                                   
+{'loss': 0.0036, 'grad_norm': 0.009743228554725647, 'learning_rate': 3.3947201319473587e-06, 'num_tokens': 4180147.0, 'completions/mean_length': 39.1875, 'completions/min_length': 24.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.6129035949707, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.04480372369289398, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.21}
+
+ 86%|████████▌ | 172/200 [1:11:46<11:27, 24.56s/it]
+ 86%|████████▋ | 173/200 [1:12:10<11:02, 24.54s/it]
+                                                   
+{'loss': 0.0029, 'grad_norm': 0.007930590771138668, 'learning_rate': 3.368447345627328e-06, 'num_tokens': 4204480.0, 'completions/mean_length': 39.40625, 'completions/min_length': 28.0, 'completions/max_length': 64.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.6129035949707, 'completions/min_terminated_length': 28.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.05100251594558358, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 86%|████████▋ | 173/200 [1:12:10<11:02, 24.54s/it]
+ 87%|████████▋ | 174/200 [1:12:36<10:46, 24.88s/it]
+                                                   
+{'loss': 0.0072, 'grad_norm': 0.012414701282978058, 'learning_rate': 3.343030694534644e-06, 'num_tokens': 4228791.0, 'completions/mean_length': 38.71875, 'completions/min_length': 18.0, 'completions/max_length': 67.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.80644989013672, 'completions/min_terminated_length': 18.0, 'completions/max_terminated_length': 64.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.0592853045091033, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 87%|████████▋ | 174/200 [1:12:36<10:46, 24.88s/it]
+ 88%|████████▊ | 175/200 [1:12:59<10:07, 24.32s/it][GRPO step 175/200] rew=+1.039+/-0.520 (max=+1.250) | syn=0.86 | dim=0.86 | div=1.00 pow=0.00 | uniq=0.00 | tok=37.5 eos=1.00 | p@1=0.859 p@16=1.000 | kl=0.0608 | vram=18.1GB
+
+                                                   
+{'loss': 0.0061, 'grad_norm': 0.012124362401664257, 'learning_rate': 3.3184771273279316e-06, 'num_tokens': 4253060.0, 'completions/mean_length': 37.40625, 'completions/min_length': 10.0, 'completions/max_length': 56.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.80644989013672, 'completions/min_terminated_length': 10.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.06079823803156614, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 88%|████████▊ | 175/200 [1:12:59<10:07, 24.32s/it]
+ 88%|████████▊ | 176/200 [1:13:23<09:42, 24.28s/it]
+                                                   
+{'loss': 0.0101, 'grad_norm': 0.01987951062619686, 'learning_rate': 3.2947933567072986e-06, 'num_tokens': 4277364.0, 'completions/mean_length': 38.5, 'completions/min_length': 24.0, 'completions/max_length': 60.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.80644989013672, 'completions/min_terminated_length': 24.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.0688854530453682, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 88%|████████▊ | 176/200 [1:13:23<09:42, 24.28s/it]
+ 88%|████████▊ | 177/200 [1:13:48<09:23, 24.50s/it]
+                                                   
+{'loss': 0.008, 'grad_norm': 0.014346991665661335, 'learning_rate': 3.2719858575791537e-06, 'num_tokens': 4301699.0, 'completions/mean_length': 39.46875, 'completions/min_length': 28.0, 'completions/max_length': 73.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.3870964050293, 'completions/min_terminated_length': 28.0, 'completions/max_terminated_length': 49.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.08271140418946743, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 88%|████████▊ | 177/200 [1:13:48<09:23, 24.50s/it]
+ 89%|████████▉ | 178/200 [1:14:12<08:53, 24.27s/it]
+                                                   
+{'loss': 0.0027, 'grad_norm': 0.00795869342982769, 'learning_rate': 3.2500608652860255e-06, 'num_tokens': 4326036.0, 'completions/mean_length': 39.53125, 'completions/min_length': 26.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.935482025146484, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.06953462492674589, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 89%|████████▉ | 178/200 [1:14:12<08:53, 24.27s/it]
+ 90%|████████▉ | 179/200 [1:14:37<08:33, 24.47s/it]
+                                                   
+{'loss': 0.0095, 'grad_norm': 0.014789696782827377, 'learning_rate': 3.2290243739018878e-06, 'num_tokens': 4350336.0, 'completions/mean_length': 38.375, 'completions/min_length': 29.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.48387145996094, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 55.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.0656081922352314, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.22}
+
+ 90%|████████▉ | 179/200 [1:14:37<08:33, 24.47s/it]
+ 90%|█████████ | 180/200 [1:15:00<08:02, 24.10s/it]
+                                                   
+{'loss': 0.0055, 'grad_norm': 0.012668055482208729, 'learning_rate': 3.208882134593436e-06, 'num_tokens': 4374560.0, 'completions/mean_length': 36.0, 'completions/min_length': 14.0, 'completions/max_length': 52.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.48387145996094, 'completions/min_terminated_length': 14.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.062273030169308186, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 90%|█████████ | 180/200 [1:15:00<08:02, 24.10s/it]
+ 90%|█████████ | 181/200 [1:15:24<07:37, 24.08s/it]
+                                                   
+{'loss': 0.0016, 'grad_norm': 0.005222282372415066, 'learning_rate': 3.189639654047779e-06, 'num_tokens': 4398871.0, 'completions/mean_length': 38.71875, 'completions/min_length': 3.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.096771240234375, 'completions/min_terminated_length': 3.0, 'completions/max_terminated_length': 58.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.06458733975887299, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 90%|█████████ | 181/200 [1:15:24<07:37, 24.08s/it]
+ 91%|█████████ | 182/200 [1:15:47<07:04, 23.58s/it]
+                                                   
+{'loss': 0.0035, 'grad_norm': 0.03182172775268555, 'learning_rate': 3.171302192966963e-06, 'num_tokens': 4423101.0, 'completions/mean_length': 36.1875, 'completions/min_length': 13.0, 'completions/max_length': 48.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.80644989013672, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 47.0, 'rewards/oracle_de_broglie/mean': 0.9802083373069763, 'rewards/oracle_de_broglie/std': 0.5737607479095459, 'reward': 0.9802083373069763, 'reward_std': 0.5737607479095459, 'frac_reward_zero_std': 0.0, 'kl': 0.07804586738348007, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 91%|█████████ | 182/200 [1:15:47<07:04, 23.58s/it]
+ 92%|█████████▏| 183/200 [1:16:10<06:39, 23.50s/it]
+                                                   
+{'loss': 0.0083, 'grad_norm': 0.014963981695473194, 'learning_rate': 3.1538747646297486e-06, 'num_tokens': 4447412.0, 'completions/mean_length': 38.71875, 'completions/min_length': 25.0, 'completions/max_length': 58.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.096771240234375, 'completions/min_terminated_length': 25.0, 'completions/max_terminated_length': 58.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.06919074058532715, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 92%|█████████▏| 183/200 [1:16:10<06:39, 23.50s/it]
+ 92%|█████████▏| 184/200 [1:16:33<06:14, 23.40s/it]
+                                                   
+{'loss': 0.0059, 'grad_norm': 0.01249338686466217, 'learning_rate': 3.1373621335210316e-06, 'num_tokens': 4471638.0, 'completions/mean_length': 36.0625, 'completions/min_length': 9.0, 'completions/max_length': 54.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.48387145996094, 'completions/min_terminated_length': 9.0, 'completions/max_terminated_length': 48.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.08151355478912592, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 92%|█████████▏| 184/200 [1:16:33<06:14, 23.40s/it]
+ 92%|█████████▎| 185/200 [1:17:04<06:23, 25.59s/it]
+                                                   
+{'loss': 0.0102, 'grad_norm': 0.014525895938277245, 'learning_rate': 3.1217688140292803e-06, 'num_tokens': 4495933.0, 'completions/mean_length': 38.21875, 'completions/min_length': 8.0, 'completions/max_length': 128.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.32257843017578, 'completions/min_terminated_length': 8.0, 'completions/max_terminated_length': 68.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.07233469374477863, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 92%|█████████▎| 185/200 [1:17:04<06:23, 25.59s/it]
+ 93%|█████████▎| 186/200 [1:17:28<05:50, 25.01s/it]
+                                                   
+{'loss': 0.0107, 'grad_norm': 0.04763335362076759, 'learning_rate': 3.1070990692123437e-06, 'num_tokens': 4520240.0, 'completions/mean_length': 38.59375, 'completions/min_length': 29.0, 'completions/max_length': 54.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.096771240234375, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 1.0281250476837158, 'rewards/oracle_de_broglie/std': 0.5277673006057739, 'reward': 1.0281250476837158, 'reward_std': 0.5277673006057739, 'frac_reward_zero_std': 0.0, 'kl': 0.08224635571241379, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 93%|█████████▎| 186/200 [1:17:28<05:50, 25.01s/it]
+ 94%|█████████▎| 187/200 [1:17:52<05:23, 24.91s/it]
+                                                   
+{'loss': 0.005, 'grad_norm': 0.014658265747129917, 'learning_rate': 3.09335690963198e-06, 'num_tokens': 4544599.0, 'completions/mean_length': 40.21875, 'completions/min_length': 27.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.3870964050293, 'completions/min_terminated_length': 27.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.05720124114304781, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 94%|█████████▎| 187/200 [1:17:52<05:23, 24.91s/it]
+ 94%|█████████▍| 188/200 [1:18:15<04:52, 24.41s/it]
+                                                   
+{'loss': 0.0114, 'grad_norm': 0.01811155490577221, 'learning_rate': 3.0805460922574026e-06, 'num_tokens': 4568827.0, 'completions/mean_length': 36.125, 'completions/min_length': 13.0, 'completions/max_length': 52.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.6129035949707, 'completions/min_terminated_length': 13.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.06770373601466417, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.23}
+
+ 94%|█████████▍| 188/200 [1:18:15<04:52, 24.41s/it]
+ 94%|█████████▍| 189/200 [1:18:37<04:20, 23.66s/it]
+                                                   
+{'loss': 0.008, 'grad_norm': 0.014939944259822369, 'learning_rate': 3.0686701194381673e-06, 'num_tokens': 4593043.0, 'completions/mean_length': 35.75, 'completions/min_length': 22.0, 'completions/max_length': 47.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.3870964050293, 'completions/min_terminated_length': 22.0, 'completions/max_terminated_length': 45.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.06506761722266674, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 94%|█████████▍| 189/200 [1:18:37<04:20, 23.66s/it]
+ 95%|█████████▌| 190/200 [1:19:01<03:56, 23.69s/it]
+                                                   
+{'loss': 0.0087, 'grad_norm': 0.015458652749657631, 'learning_rate': 3.0577322379466617e-06, 'num_tokens': 4617288.0, 'completions/mean_length': 36.65625, 'completions/min_length': 28.0, 'completions/max_length': 64.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 35.774192810058594, 'completions/min_terminated_length': 28.0, 'completions/max_terminated_length': 54.0, 'rewards/oracle_de_broglie/mean': 0.96875, 'rewards/oracle_de_broglie/std': 0.5948366522789001, 'reward': 0.96875, 'reward_std': 0.5948366522789001, 'frac_reward_zero_std': 0.0, 'kl': 0.07314250245690346, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 95%|█████████▌| 190/200 [1:19:01<03:56, 23.69s/it]
+ 96%|█████████▌| 191/200 [1:19:26<03:35, 24.00s/it]
+                                                   
+{'loss': 0.007, 'grad_norm': 0.043192390352487564, 'learning_rate': 3.047735438090472e-06, 'num_tokens': 4641583.0, 'completions/mean_length': 38.21875, 'completions/min_length': 20.0, 'completions/max_length': 71.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.16128921508789, 'completions/min_terminated_length': 20.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 0.934374988079071, 'rewards/oracle_de_broglie/std': 0.6096584796905518, 'reward': 0.934374988079071, 'reward_std': 0.6096584796905518, 'frac_reward_zero_std': 0.0, 'kl': 0.0710484841838479, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 96%|█████████▌| 191/200 [1:19:26<03:35, 24.00s/it]
+ 96%|█████████▌| 192/200 [1:19:49<03:10, 23.77s/it]
+                                                   
+{'loss': 0.007, 'grad_norm': 0.013787233270704746, 'learning_rate': 3.0386824528948603e-06, 'num_tokens': 4665943.0, 'completions/mean_length': 40.25, 'completions/min_length': 27.0, 'completions/max_length': 53.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.838706970214844, 'completions/min_terminated_length': 27.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 1.0625, 'rewards/oracle_de_broglie/std': 0.504016101360321, 'reward': 1.0625, 'reward_std': 0.504016101360321, 'frac_reward_zero_std': 0.0, 'kl': 0.07970475684851408, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 96%|█████████▌| 192/200 [1:19:49<03:10, 23.77s/it]
+ 96%|█████████▋| 193/200 [1:20:13<02:46, 23.75s/it]
+                                                   
+{'loss': 0.007, 'grad_norm': 0.012503308244049549, 'learning_rate': 3.0305757573555873e-06, 'num_tokens': 4690214.0, 'completions/mean_length': 37.46875, 'completions/min_length': 26.0, 'completions/max_length': 57.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.838706970214844, 'completions/min_terminated_length': 26.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.015625, 'rewards/oracle_de_broglie/std': 0.5533530116081238, 'reward': 1.015625, 'reward_std': 0.5533530712127686, 'frac_reward_zero_std': 0.0, 'kl': 0.07210820354521275, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 96%|█████████▋| 193/200 [1:20:13<02:46, 23.75s/it]
+ 97%|█████████▋| 194/200 [1:20:38<02:24, 24.07s/it]
+                                                   
+{'loss': 0.0115, 'grad_norm': 0.018670765683054924, 'learning_rate': 3.023417567762267e-06, 'num_tokens': 4714526.0, 'completions/mean_length': 38.75, 'completions/min_length': 11.0, 'completions/max_length': 63.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 37.96773910522461, 'completions/min_terminated_length': 11.0, 'completions/max_terminated_length': 59.0, 'rewards/oracle_de_broglie/mean': 0.828125, 'rewards/oracle_de_broglie/std': 0.6852051019668579, 'reward': 0.828125, 'reward_std': 0.6852051019668579, 'frac_reward_zero_std': 0.0, 'kl': 0.0689647076651454, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 97%|█████████▋| 194/200 [1:20:38<02:24, 24.07s/it]
+ 98%|█████████▊| 195/200 [1:21:05<02:05, 25.13s/it]
+                                                   
+{'loss': 0.0042, 'grad_norm': 0.008685423992574215, 'learning_rate': 3.01720984109246e-06, 'num_tokens': 4738823.0, 'completions/mean_length': 38.28125, 'completions/min_length': 15.0, 'completions/max_length': 102.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.225807189941406, 'completions/min_terminated_length': 15.0, 'completions/max_terminated_length': 57.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.07618768978863955, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 98%|█████████▊| 195/200 [1:21:05<02:05, 25.13s/it]
+ 98%|█████████▊| 196/200 [1:21:30<01:39, 24.95s/it]
+                                                   
+{'loss': 0.01, 'grad_norm': 0.017694290727376938, 'learning_rate': 3.0119542744766556e-06, 'num_tokens': 4763098.0, 'completions/mean_length': 37.59375, 'completions/min_length': 16.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 36.67741775512695, 'completions/min_terminated_length': 16.0, 'completions/max_terminated_length': 53.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.07975814491510391, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.24}
+
+ 98%|█████████▊| 196/200 [1:21:30<01:39, 24.95s/it]
+ 98%|█████████▊| 197/200 [1:21:57<01:16, 25.60s/it]
+                                                   
+{'loss': 0.0133, 'grad_norm': 0.016273995861411095, 'learning_rate': 3.0076523047342893e-06, 'num_tokens': 4787519.0, 'completions/mean_length': 42.15625, 'completions/min_length': 23.0, 'completions/max_length': 89.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 40.64516067504883, 'completions/min_terminated_length': 23.0, 'completions/max_terminated_length': 60.0, 'rewards/oracle_de_broglie/mean': 0.921875, 'rewards/oracle_de_broglie/std': 0.6300201416015625, 'reward': 0.921875, 'reward_std': 0.6300201416015625, 'frac_reward_zero_std': 0.0, 'kl': 0.05809024255722761, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.25}
+
+ 98%|█████████▊| 197/200 [1:21:57<01:16, 25.60s/it]
+ 99%|█████████▉| 198/200 [1:22:20<00:49, 24.79s/it]
+                                                   
+{'loss': 0.0042, 'grad_norm': 0.010719683952629566, 'learning_rate': 3.004305107980934e-06, 'num_tokens': 4811854.0, 'completions/mean_length': 39.46875, 'completions/min_length': 29.0, 'completions/max_length': 51.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 39.096771240234375, 'completions/min_terminated_length': 29.0, 'completions/max_terminated_length': 50.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.08061204012483358, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.25}
+
+ 99%|█████████▉| 198/200 [1:22:20<00:49, 24.79s/it]
+100%|█████████▉| 199/200 [1:22:44<00:24, 24.64s/it]
+                                                   
+{'loss': 0.0042, 'grad_norm': 0.011586328968405724, 'learning_rate': 3.001913599306759e-06, 'num_tokens': 4836065.0, 'completions/mean_length': 35.59375, 'completions/min_length': 12.0, 'completions/max_length': 65.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 34.64516067504883, 'completions/min_terminated_length': 12.0, 'completions/max_terminated_length': 51.0, 'rewards/oracle_de_broglie/mean': 1.109375, 'rewards/oracle_de_broglie/std': 0.44421687722206116, 'reward': 1.109375, 'reward_std': 0.44421687722206116, 'frac_reward_zero_std': 0.0, 'kl': 0.06007386837154627, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.25}
+
+100%|█████████▉| 199/200 [1:22:44<00:24, 24.64s/it]
+100%|██████████| 200/200 [1:23:08<00:00, 24.58s/it][GRPO step 200/200] rew=+1.015+/-0.544 (max=+1.250) | syn=0.85 | dim=0.84 | div=1.00 pow=0.00 | uniq=0.01 | tok=37.2 eos=1.00 | p@1=0.843 p@16=1.000 | kl=0.0855 | vram=18.1GB
+
+                                                   
+{'loss': 0.0037, 'grad_norm': 0.008431295864284039, 'learning_rate': 3.0004784325263586e-06, 'num_tokens': 4860387.0, 'completions/mean_length': 39.0625, 'completions/min_length': 28.0, 'completions/max_length': 66.0, 'completions/clipped_ratio': 0.03125, 'completions/mean_terminated_length': 38.193546295166016, 'completions/min_terminated_length': 28.0, 'completions/max_terminated_length': 52.0, 'rewards/oracle_de_broglie/mean': 1.15625, 'rewards/oracle_de_broglie/std': 0.3689020276069641, 'reward': 1.15625, 'reward_std': 0.3689020276069641, 'frac_reward_zero_std': 0.0, 'kl': 0.08548981789499521, 'clip_ratio/low_mean': 0.0, 'clip_ratio/low_min': 0.0, 'clip_ratio/high_mean': 0.0, 'clip_ratio/high_max': 0.0, 'clip_ratio/region_mean': 0.0, 'epoch': 0.25}
+
+100%|██████████| 200/200 [1:23:08<00:00, 24.58s/it][CKPT] Synced checkpoint-200 -> /content/drive/MyDrive/discovery-1913-rlvr/phase5_stage_c_de_broglie_std_s43_nosil/checkpoints/checkpoint-200
+
+                                                   
+{'train_runtime': 4993.3803, 'train_samples_per_second': 1.282, 'train_steps_per_second': 0.04, 'train_loss': 0.012150812975014559, 'epoch': 0.25}
+
+100%|██████████| 200/200 [1:23:13<00:00, 24.58s/it]
+100%|██████████| 200/200 [1:23:13<00:00, 24.97s/it]
+[SAVED] Final GRPO adapter + post-train eval synced to /content/drive/MyDrive/discovery-1913-rlvr/phase5_stage_c_de_broglie_std_s43_nosil
+
+[POST-GRPO EVAL T=0.80 k=32] de_broglie (v=v3, swap=False, rand=False, parsimony=0.02) | pass@1=1.000 | pass@16=1.000 | pass@32=1.000 | syntax=1.00 | dim_ok=1.00 | div=1.00 pow=0.00 | rew=+1.250+/-0.000
+
+[POST-GRPO EVAL T=0.95 k=32] de_broglie (v=v3, swap=False, rand=False, parsimony=0.02) | pass@1=0.906 | pass@16=1.000 | pass@32=1.000 | syntax=0.91 | dim_ok=0.91 | div=1.00 pow=0.00 | rew=+1.109+/-0.437

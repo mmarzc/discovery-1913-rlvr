@@ -1,0 +1,108 @@
+{
+  "timestamp_utc": "2026-12-23T17:15:35.854097+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_pc_ep5/adapter",
+  "adapter_path": null,
+  "precision": "bfloat16+init_merged",
+  "summary": {
+    "target": "hubble",
+    "symbol_swap": false,
+    "reward_version": "v3",
+    "num_samples": 256,
+    "temperature": 1.05,
+    "seed": 42,
+    "syntax_rate": 0.19140625,
+    "dim_ok_rate": 0.02734375,
+    "pass_at_1": 0.00390625,
+    "pass_at_16": 0.0625,
+    "mean_reward": -0.1791873314269064,
+    "std_reward": 0.16677941366394097,
+    "pc_present_rate": 0.23828125,
+    "pc_self_consistent_rate": 0.03125,
+    "pc_gt_consistent_rate": 0.02734375,
+    "pc_bonus_mean": 0.0,
+    "pc_gt_given_solved_rate": 0.0,
+    "sample_preview": [
+      {
+        "var": "kappa",
+        "k": 4.0,
+        "equation": "SI/D * kappa * 4",
+        "pc_raw": null,
+        "pc_parsed": null,
+        "pc_self": false,
+        "pc_gt": false,
+        "reward": -0.25
+      },
+      {
+        "var": "d",
+        "k": 4.0,
+        "equation": "4 * d",
+        "pc_raw": null,
+        "pc_parsed": null,
+        "pc_self": false,
+        "pc_gt": false,
+        "reward": 0.15000000000000002
+      },
+      {
+        "var": "c",
+        "k": 0.5,
+        "equation": "c * d / 2 pi * pi / (L * T^1)",
+        "pc_raw": null,
+        "pc_parsed": null,
+        "pc_self": false,
+        "pc_gt": false,
+        "reward": -0.25
+      },
+      {
+        "var": "kappa",
+        "k": 3.0,
+        "equation": null,
+        "pc_raw": null,
+        "pc_parsed": null,
+        "pc_self": false,
+        "pc_gt": false,
+        "reward": -0.25
+      },
+      {
+        "var": "d",
+        "k": 0.5,
+        "equation": null,
+        "pc_raw": null,
+        "pc_parsed": null,
+        "pc_self": false,
+        "pc_gt": false,
+        "reward": -0.25
+      },
+      {
+        "var": "c",
+        "k": 2.0,
+        "equation": "c/2",
+        "pc_raw": "2",
+        "pc_parsed": 2.0,
+        "pc_self": true,
+        "pc_gt": false,
+        "reward": 0.0
+      },
+      {
+        "var": "kappa",
+        "k": 4.0,
+        "equation": "kappa * d / c^2 / 2",
+        "pc_raw": "4",
+        "pc_parsed": 4.0,
+        "pc_self": true,
+        "pc_gt": true,
+        "reward": 0.09
+      },
+      {
+        "var": "d",
+        "k": 0.5,
+        "equation": "8 * d * kappa / L / T^1",
+        "pc_raw": null,
+        "pc_parsed": null,
+        "pc_self": false,
+        "pc_gt": false,
+        "reward": -0.25
+      }
+    ]
+  }
+}

@@ -29,17 +29,30 @@ import json
 import math
 from pathlib import Path
 import shutil
+import struct
 from typing import Any, Sequence
 
 import numpy as np
 
 from audits.bpb_canary import DEFAULT_MODEL_ID, validate_base_model_id
 from audits.zero_shot_baseline import STOP_STRINGS, truncate_at_stop
-from oracles.base import check_dimensions, extract_structured_fields, safe_parse_equation
+from oracles.base import (
+    check_dimensions,
+    evaluate_prediction_check,
+    extract_structured_fields,
+    extract_structured_fields_strict,
+    safe_parse_equation,
+)
 from scripts.pre1913_coldstart_data import (
     build_coldstart_examples,
     verify_coldstart_example,
 )
+from scripts.pre1913_coldstart_v2 import (
+    build_coldstart_v2_dataset,
+    verify_coldstart_v2_example,
+)
+
+VALID_COLDSTART_VERSIONS: tuple[str, ...] = ("v1", "v2")
 
 
 def build_sft_tokens_and_labels(
@@ -63,6 +76,8 @@ def build_sft_tokens_and_labels(
 
     if len(full_ids) > max_length:
         full_ids = full_ids[:max_length]
+        if eos_id is not None:
+            full_ids[-1] = int(eos_id)
         lcp = min(lcp, max_length - 1)
 
     labels = [-100] * lcp + full_ids[lcp:]
@@ -86,6 +101,7 @@ def build_sft_tokens_and_labels(
 def evaluate_val_completions(
     val_examples: Sequence[dict[str, Any]],
     completions: Sequence[str],
+    strict_v3: bool = False,
 ) -> dict[str, Any]:
     """Check syntax validity, symbol-binding compliance, and dimensional consistency on unseen laws."""
     if len(val_examples) != len(completions):
@@ -95,20 +111,54 @@ def evaluate_val_completions(
 
     per_item: list[dict[str, Any]] = []
     for rec, comp in zip(val_examples, completions):
-        assumption, raw_eq = extract_structured_fields(comp)
-        format_ok = bool(assumption is not None and raw_eq is not None)
+        pred_raw: str | None = None
+        if strict_v3:
+            assumption, raw_eq, pred_raw, struct_err = extract_structured_fields_strict(comp)
+            format_ok = bool(struct_err is None and assumption is not None and raw_eq is not None)
+        else:
+            assumption, raw_eq = extract_structured_fields(comp)
+            struct_err = None
+            format_ok = bool(assumption is not None and raw_eq is not None)
         syntax_ok = False
         dim_ok = False
-        parse_err: str | None = None
+        parse_err: str | None = struct_err
         parsed_str: str | None = None
+        pc_present: bool | None = None
+        pc_self_ok: bool | None = None
+        pc_gt_ok: bool | None = None
 
-        if raw_eq is not None:
+        has_pc_query = rec.get("prediction_check_var") is not None and rec.get("prediction_check_k") is not None
+        if has_pc_query:
+            pc_present = False
+            pc_self_ok = False
+            pc_gt_ok = False
+
+        if format_ok and raw_eq is not None:
             sym_names = list(rec["symbol_dims"].keys())
-            expr, _, err = safe_parse_equation(raw_eq, sym_names, {rec["target_symbol"]})
+            expr, _, err = safe_parse_equation(
+                raw_eq, sym_names, {rec["target_symbol"]}, positive_symbols=strict_v3
+            )
             if err is None and expr is not None:
                 syntax_ok = True
                 parsed_str = str(expr)
                 dim_ok, _ = check_dimensions(expr, rec["symbol_dims"], rec["target_dim"])
+                if has_pc_query:
+                    true_expr, _, _ = safe_parse_equation(
+                        rec["equation"], sym_names, {rec["target_symbol"]}, positive_symbols=strict_v3
+                    )
+                    if true_expr is not None:
+                        pc_res = evaluate_prediction_check(
+                            raw_check=pred_raw,
+                            expr=expr,
+                            true_expr=true_expr,
+                            query_var=str(rec["prediction_check_var"]),
+                            query_k=float(rec["prediction_check_k"]),
+                            active_symbols=sym_names,
+                            positive_symbols=strict_v3,
+                        )
+                        pc_present = pc_res["prediction_check_parsed_ratio"] is not None
+                        pc_self_ok = bool(pc_res["prediction_check_self_consistent"])
+                        pc_gt_ok = bool(pc_res["prediction_check_gt_consistent"])
             else:
                 parse_err = err
 
@@ -119,30 +169,139 @@ def evaluate_val_completions(
                 "format_ok": format_ok,
                 "syntax_ok": syntax_ok,
                 "dim_ok": dim_ok,
+                "has_div_op": bool(syntax_ok and raw_eq and "/" in raw_eq),
+                "pc_present": pc_present,
+                "pc_self_consistent": pc_self_ok,
+                "pc_gt_consistent": pc_gt_ok,
                 "assumption": assumption,
                 "equation": raw_eq,
+                "prediction_check": pred_raw,
                 "parsed_expr": parsed_str,
                 "error": parse_err,
             }
         )
 
-    def _agg(subset: Sequence[dict[str, Any]]) -> dict[str, float | int]:
+    def _agg(subset: Sequence[dict[str, Any]]) -> dict[str, float | int | None]:
         if not subset:
-            return {"n": 0, "format_rate": 0.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0}
-        return {
+            return {"n": 0, "format_rate": 0.0, "syntax_rate": 0.0, "dim_ok_rate": 0.0, "div_rate": 0.0}
+        syn_rows = [r for r in subset if r["syntax_ok"]]
+        out: dict[str, float | int | None] = {
             "n": len(subset),
             "format_rate": float(np.mean([1.0 if r["format_ok"] else 0.0 for r in subset])),
             "syntax_rate": float(np.mean([1.0 if r["syntax_ok"] else 0.0 for r in subset])),
             "dim_ok_rate": float(np.mean([1.0 if r["dim_ok"] else 0.0 for r in subset])),
+            "div_rate": (
+                float(np.mean([1.0 if r["has_div_op"] else 0.0 for r in syn_rows]))
+                if syn_rows
+                else 0.0
+            ),
         }
+        pc_rows = [r for r in subset if r["pc_present"] is not None]
+        if pc_rows:
+            out["pc_present_rate"] = float(np.mean([1.0 if r["pc_present"] else 0.0 for r in pc_rows]))
+            out["pc_self_consistent_rate"] = float(
+                np.mean([1.0 if r["pc_self_consistent"] else 0.0 for r in pc_rows])
+            )
+            out["pc_gt_consistent_rate"] = float(
+                np.mean([1.0 if r["pc_gt_consistent"] else 0.0 for r in pc_rows])
+            )
+        return out
 
     std_items = [r for r in per_item if not r["symbol_swap"]]
     swap_items = [r for r in per_item if r["symbol_swap"]]
     return {
+        "strict_v3": bool(strict_v3),
         "overall": _agg(per_item),
         "standard": _agg(std_items),
         "symbol_swap": _agg(swap_items),
         "samples": per_item[:6],
+    }
+
+
+def compute_adapter_delta_stats(
+    adapter_dir: Path, max_layers_sample: int = 8, max_elems_per_layer: int = 200_000
+) -> dict[str, Any]:
+    """Compute LoRA |dW| magnitude & simulated BF16 merge-underflow stats (pure Python/NumPy)."""
+    weights_path = adapter_dir / "adapter_model.safetensors"
+    cfg_path = adapter_dir / "adapter_config.json"
+    if not weights_path.is_file():
+        return {"available": False, "reason": "missing_safetensors"}
+
+    scale = 2.0
+    if cfg_path.is_file():
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        r_val = float(cfg.get("r", 16) or 16)
+        alpha_val = float(cfg.get("lora_alpha", 32) or 32)
+        scale = alpha_val / r_val
+
+    def _to_bf16(arr: np.ndarray) -> np.ndarray:
+        u = arr.astype(np.float32).view(np.uint32)
+        lsb = (u >> 16) & np.uint32(1)
+        return ((u + np.uint32(0x7FFF) + lsb) & np.uint32(0xFFFF0000)).view(np.float32)
+
+    with weights_path.open("rb") as fh:
+        hlen = struct.unpack("<Q", fh.read(8))[0]
+        hdr = json.loads(fh.read(hlen).decode("utf-8"))
+        base_off = 8 + hlen
+        a_keys = sorted(k for k in hdr if k != "__metadata__" and "lora_A" in k)
+        if not a_keys:
+            return {"available": False, "reason": "no_lora_A_keys"}
+
+        step = max(1, len(a_keys) // max(1, int(max_layers_sample)))
+        picked = a_keys[::step][:max_layers_sample]
+        samples: list[np.ndarray] = []
+
+        def _read_tensor(key: str) -> np.ndarray:
+            meta = hdr[key]
+            dt = meta["dtype"]
+            shape = meta["shape"]
+            s, e = meta["data_offsets"]
+            fh.seek(base_off + s)
+            raw = fh.read(e - s)
+            if dt == "F32":
+                return np.frombuffer(raw, dtype=np.float32).reshape(shape).copy()
+            if dt == "BF16":
+                u16 = np.frombuffer(raw, dtype=np.uint16).astype(np.uint32) << 16
+                return u16.view(np.float32).reshape(shape).copy()
+            return np.frombuffer(raw, dtype=np.float16).astype(np.float32).reshape(shape).copy()
+
+        for ak in picked:
+            bk = ak.replace("lora_A", "lora_B")
+            if bk not in hdr:
+                continue
+            mat_a = _read_tensor(ak)
+            mat_b = _read_tensor(bk)
+            with np.errstate(all="ignore"):
+                dw = (float(scale) * (mat_b.astype(np.float64) @ mat_a.astype(np.float64))).ravel()
+            stride = max(1, len(dw) // max_elems_per_layer)
+            samples.append(dw[::stride].astype(np.float32))
+
+    if not samples:
+        return {"available": False, "reason": "no_matched_pairs"}
+
+    dw_all = np.concatenate(samples).astype(np.float32)
+    abs_dw = np.abs(dw_all)
+    rng = np.random.default_rng(0)
+    w_sim = _to_bf16(rng.normal(0.0, 0.02, size=dw_all.shape).astype(np.float32))
+    merged_sim = _to_bf16(w_sim + _to_bf16(dw_all))
+    rec = merged_sim - w_sim
+    dw_norm = float(np.linalg.norm(dw_all))
+    rec_norm = float(np.linalg.norm(rec))
+    cos_sim = float(np.dot(rec, dw_all) / (rec_norm * dw_norm + 1e-12)) if dw_norm > 0 else 0.0
+    eff_scale = float(np.dot(rec, dw_all) / (dw_norm ** 2 + 1e-12)) if dw_norm > 0 else 0.0
+    return {
+        "available": True,
+        "lora_scale": float(scale),
+        "n_layers_total": len(a_keys),
+        "n_layers_sampled": len(samples),
+        "n_entries_sampled": int(len(dw_all)),
+        "median_abs_dw": float(np.median(abs_dw)),
+        "p90_abs_dw": float(np.quantile(abs_dw, 0.90)),
+        "p99_abs_dw": float(np.quantile(abs_dw, 0.99)),
+        "max_abs_dw": float(np.max(abs_dw)),
+        "bf16_sim_zeroed_frac": float(np.mean(rec == 0.0)),
+        "bf16_sim_cos_sim": cos_sim,
+        "bf16_sim_effective_scale": eff_scale,
     }
 
 
@@ -196,6 +355,9 @@ def run_coldstart_sft(
     model_id: str = DEFAULT_MODEL_ID,
     output_dir: Path = Path("results/option_b_coldstart"),
     drive_dir: Path | None = None,
+    dataset_version: str = "v1",
+    include_units_scratchpad: bool = False,
+    include_prediction_check: bool = False,
     epochs: int = 3,
     batch_size: int = 2,
     grad_accum: int = 2,
@@ -212,14 +374,26 @@ def run_coldstart_sft(
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
     validate_base_model_id(model_id)
+    if dataset_version not in VALID_COLDSTART_VERSIONS:
+        raise ValueError(f"Unsupported dataset_version {dataset_version!r}; expected {VALID_COLDSTART_VERSIONS}")
 
     # Fail-fast dataset verification BEFORE loading weights.
-    train_examples, val_examples = build_coldstart_examples(seed=seed)
-    for rec in (*train_examples, *val_examples):
-        verify_coldstart_example(rec)
+    if dataset_version == "v2":
+        train_examples, val_examples = build_coldstart_v2_dataset(
+            seed=seed,
+            include_units_scratchpad=include_units_scratchpad,
+            include_prediction_check=include_prediction_check,
+        )
+        for rec in (*train_examples, *val_examples):
+            verify_coldstart_v2_example(rec)
+    else:
+        train_examples, val_examples = build_coldstart_examples(seed=seed)
+        for rec in (*train_examples, *val_examples):
+            verify_coldstart_example(rec)
     print(
-        f"[COLDSTART] Verified {len(train_examples)} train + {len(val_examples)} held-out val "
-        f"strictly pre-1913 examples (0 leaks, 0 structural priming)."
+        f"[COLDSTART {dataset_version}] Verified {len(train_examples)} train + {len(val_examples)} held-out val "
+        f"strictly pre-1913 examples (0 leaks, 0 structural priming; units={include_units_scratchpad}, "
+        f"pred_check={include_prediction_check})."
     )
 
     torch.manual_seed(seed)
@@ -239,6 +413,18 @@ def run_coldstart_sft(
         build_sft_tokens_and_labels(tokenizer, r["prompt"], r["completion"], max_length=max_length)
         for r in val_examples
     ]
+    eos_id_check = getattr(tokenizer, "eos_token_id", None)
+    if eos_id_check is not None:
+        eos_supervised_frac = float(
+            np.mean([1.0 if int(it["labels"][-1]) == int(eos_id_check) else 0.0 for it in train_encoded])
+        )
+        assert eos_supervised_frac == 1.0, (
+            f"Trailing EOS token not supervised on all SFT examples (frac={eos_supervised_frac:.2f})"
+        )
+        print(
+            f"[COLDSTART EOS] Verified 100% trailing <eos> supervision "
+            f"(eos_id={eos_id_check}, pad_id={pad_id}, max_seq={max(len(it['input_ids']) for it in train_encoded)})"
+        )
 
     compute_dtype = (
         torch.bfloat16
@@ -358,50 +544,69 @@ def run_coldstart_sft(
         chunk = val_examples[start : start + 4]
         prompts = [r["prompt"] for r in chunk]
         inputs = tokenizer(prompts, return_tensors="pt", padding=True).to(device)
+        inputs.pop("token_type_ids", None)
         prompt_len = inputs["input_ids"].shape[1]
+        gen_kwargs = {
+            "input_ids": inputs["input_ids"],
+            "attention_mask": inputs["attention_mask"],
+            "max_new_tokens": 112 if include_prediction_check else 96,
+            "do_sample": False,
+            "pad_token_id": pad_id,
+            "eos_token_id": tokenizer.eos_token_id,
+        }
         with torch.no_grad():
             try:
                 gen_ids = model.generate(
-                    **inputs,
-                    max_new_tokens=96,
-                    do_sample=False,
-                    pad_token_id=pad_id,
-                    eos_token_id=tokenizer.eos_token_id,
+                    **gen_kwargs,
                     stop_strings=list(STOP_STRINGS),
                     tokenizer=tokenizer,
                 )
             except TypeError:
-                gen_ids = model.generate(
-                    **inputs,
-                    max_new_tokens=96,
-                    do_sample=False,
-                    pad_token_id=pad_id,
-                    eos_token_id=tokenizer.eos_token_id,
-                )
+                gen_ids = model.generate(**gen_kwargs)
         for row in gen_ids:
             decoded = tokenizer.decode(row[prompt_len:], skip_special_tokens=True)
             cleaned = truncate_at_stop(decoded, STOP_STRINGS)
             val_completions.append(f"CURRENT_ASSUMPTION:{cleaned}")
 
-    val_gen_metrics = evaluate_val_completions(val_examples, val_completions)
+    val_gen_metrics = evaluate_val_completions(
+        val_examples, val_completions, strict_v3=(dataset_version == "v2")
+    )
+    pc_summary = ""
+    if val_gen_metrics["overall"].get("pc_present_rate") is not None:
+        pc_summary = (
+            f", pc_present={val_gen_metrics['overall']['pc_present_rate']:.2f}, "
+            f"pc_gt={val_gen_metrics['overall']['pc_gt_consistent_rate']:.2f}"
+        )
     print(
         f"[COLDSTART VAL GEN] unseen pre-1913 syntax_rate={val_gen_metrics['overall']['syntax_rate']:.2f} "
         f"(std={val_gen_metrics['standard']['syntax_rate']:.2f}, "
         f"swap={val_gen_metrics['symbol_swap']['syntax_rate']:.2f}), "
-        f"dim_ok_rate={val_gen_metrics['overall']['dim_ok_rate']:.2f}"
+        f"dim_ok_rate={val_gen_metrics['overall']['dim_ok_rate']:.2f}, "
+        f"div_rate={val_gen_metrics['overall']['div_rate']:.2f}{pc_summary}"
     )
 
-    # Save LoRA adapter locally and verify non-empty weights.
+    # Save LoRA adapter locally and verify non-empty weights + BF16 merge delta magnitude.
     output_dir.mkdir(parents=True, exist_ok=True)
     adapter_dir = output_dir / "adapter"
     adapter_dir.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(str(adapter_dir), safe_serialization=True)
     tokenizer.save_pretrained(str(adapter_dir))
     local_weights = _assert_adapter_weights_present(adapter_dir)
+    delta_stats = compute_adapter_delta_stats(adapter_dir)
+    if delta_stats.get("available"):
+        print(
+            f"[COLDSTART DELTA] median|dW|={delta_stats['median_abs_dw']:.2e} | "
+            f"p90={delta_stats['p90_abs_dw']:.2e} | max={delta_stats['max_abs_dw']:.2e} | "
+            f"bf16_sim_zeroed={delta_stats['bf16_sim_zeroed_frac']*100:.1f}% | "
+            f"bf16_sim_cos={delta_stats['bf16_sim_cos_sim']:.4f}"
+        )
 
     metrics = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "model_id": model_id,
+        "dataset_version": dataset_version,
+        "include_units_scratchpad": bool(include_units_scratchpad),
+        "include_prediction_check": bool(include_prediction_check),
         "train_examples": len(train_examples),
         "val_examples": len(val_examples),
         "epochs": epochs,
@@ -415,6 +620,7 @@ def run_coldstart_sft(
         "val_loss_init": val_loss_init,
         "epoch_history": epoch_history,
         "val_generation_metrics": val_gen_metrics,
+        "adapter_delta_stats": delta_stats,
         "adapter_weights_file": local_weights.name,
         "adapter_weights_bytes": local_weights.stat().st_size,
     }
@@ -451,6 +657,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--drive-dir",
         default="/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart",
     )
+    parser.add_argument("--dataset-version", choices=VALID_COLDSTART_VERSIONS, default="v1")
+    parser.add_argument("--include-units-scratchpad", action="store_true")
+    parser.add_argument("--include-prediction-check", action="store_true")
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--grad-accum", type=int, default=2)
@@ -467,6 +676,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         model_id=args.model_id,
         output_dir=Path(args.output_dir),
         drive_dir=Path(args.drive_dir) if args.drive_dir else None,
+        dataset_version=args.dataset_version,
+        include_units_scratchpad=args.include_units_scratchpad,
+        include_prediction_check=args.include_prediction_check,
         epochs=args.epochs,
         batch_size=args.batch_size,
         grad_accum=args.grad_accum,

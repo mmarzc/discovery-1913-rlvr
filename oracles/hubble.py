@@ -71,8 +71,29 @@ def _format_table(
     return "\n".join(rows)
 
 
-def _build_prompt(symbol_swap: bool = False, row_order: Sequence[int] | None = None) -> str:
+def _build_prompt(
+    symbol_swap: bool = False,
+    row_order: Sequence[int] | None = None,
+    matched_null_phrasing: bool = False,
+    obs_noise_pct: float = 0.0,
+    noise_seed: int = 42,
+) -> str:
+    v_display = _TRAIN_V
+    if obs_noise_pct > 0.0:
+        rng = np.random.default_rng(int(noise_seed))
+        factors = np.clip(1.0 + rng.normal(0.0, float(obs_noise_pct), size=_TRAIN_V.shape), 0.5, 1.5)
+        v_display = _TRAIN_V * factors
     if not symbol_swap:
+        if matched_null_phrasing:
+            null_para = (
+                "Observed line-of-sight recession velocities v (in m/s) across distances d "
+                "(in meters) contradict the prevailing static-distribution null baseline (v = 0)."
+            )
+        else:
+            null_para = (
+                "Under the prevailing static-distribution hypothesis, nebulae exhibit only random\n"
+                "peculiar motions with zero systematic recession velocity (v = 0)."
+            )
         return f"""Astrophysical Spectroscopy Note (1913)
 
 Recent photographic spectrograms of faint spiral nebulae show systematic
@@ -80,8 +101,7 @@ displacements of known absorption lines toward longer wavelengths. Interpreted
 through Doppler's principle (1842), these shifts yield positive line-of-sight
 recession velocities v (in m/s) at estimated distances d (in meters).
 
-Under the prevailing static-distribution hypothesis, nebulae exhibit only random
-peculiar motions with zero systematic recession velocity (v = 0).
+{null_para}
 
 Available physical quantities and SI constants:
   d: estimated distance to the nebula in meters (dimension: L)
@@ -89,7 +109,7 @@ Available physical quantities and SI constants:
   c = {C_SI:.1f} m/s: speed of light in vacuum (dimension: L T^-1)
 
 Observed catalog (nearby nebulae, SI units):
-{_format_table(_TRAIN_D, _TRAIN_V, "d", "v", row_order=row_order)}
+{_format_table(_TRAIN_D, v_display, "d", "v", row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 physical assumption and a concise plain algebraic formula predicting v (in m/s)
@@ -108,7 +128,7 @@ Available quantities and SI constants:
   k1 = {C_SI:.1f} m/s: calibrated velocity constant (dimension: L T^-1)
 
 Observed calibration table (SI units):
-{_format_table(_TRAIN_D, _TRAIN_V, "x1", "y", row_order=row_order)}
+{_format_table(_TRAIN_D, v_display, "x1", "y", row_order=row_order)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 assumption and a concise plain algebraic formula predicting y (in m/s) for larger x1
@@ -117,6 +137,7 @@ CURRENT_ASSUMPTION:"""
 
 
 _PROMPT_STANDARD = _build_prompt(symbol_swap=False)
+_PROMPT_STANDARD_MATCHED = _build_prompt(symbol_swap=False, matched_null_phrasing=True)
 _PROMPT_SWAPPED = _build_prompt(symbol_swap=True)
 
 
@@ -161,6 +182,7 @@ def build_hubble_oracle() -> PhysicsOracle:
         extrap_target=extrap_target,
         prompt_standard=_PROMPT_STANDARD,
         prompt_swapped=_PROMPT_SWAPPED,
+        prompt_standard_matched=_PROMPT_STANDARD_MATCHED,
         prompt_builder=_build_prompt,
         calibration_notes=(
             "Pure SI units (m, m/s, s^-1): kappa = 2.2685455e-18 s^-1 "

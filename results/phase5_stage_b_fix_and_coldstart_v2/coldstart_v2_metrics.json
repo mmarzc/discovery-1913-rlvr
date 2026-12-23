@@ -1,0 +1,158 @@
+{
+  "timestamp_utc": "2026-12-23T02:40:53.467497+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "dataset_version": "v2",
+  "include_units_scratchpad": false,
+  "include_prediction_check": false,
+  "train_examples": 48,
+  "val_examples": 12,
+  "epochs": 4,
+  "optimizer_steps": 48,
+  "batch_size": 2,
+  "grad_accum": 2,
+  "lr": 0.00015,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "seed": 42,
+  "val_loss_init": 4.8053756554921465,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "optimizer_step": 12,
+      "train_loss": 3.1140853613615036,
+      "val_loss": 1.6185799837112427
+    },
+    {
+      "epoch": 2,
+      "optimizer_step": 24,
+      "train_loss": 1.0803867305318515,
+      "val_loss": 0.9759146571159363
+    },
+    {
+      "epoch": 3,
+      "optimizer_step": 36,
+      "train_loss": 0.5447931662201881,
+      "val_loss": 0.8617895692586899
+    },
+    {
+      "epoch": 4,
+      "optimizer_step": 48,
+      "train_loss": 0.3305971796313922,
+      "val_loss": 0.8121681958436966
+    }
+  ],
+  "val_generation_metrics": {
+    "strict_v3": true,
+    "overall": {
+      "n": 12,
+      "format_rate": 0.0,
+      "syntax_rate": 0.0,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.0
+    },
+    "standard": {
+      "n": 6,
+      "format_rate": 0.0,
+      "syntax_rate": 0.0,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.0
+    },
+    "symbol_swap": {
+      "n": 6,
+      "format_rate": 0.0,
+      "syntax_rate": 0.0,
+      "dim_ok_rate": 0.0,
+      "div_rate": 0.0
+    },
+    "samples": [
+      {
+        "id": "v2_val_impulse_div_std",
+        "symbol_swap": false,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "assumption": "Angular momentum equals impulse divided by arm length, independent of pendulum length.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_impulse_div_swap",
+        "symbol_swap": true,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "assumption": "Output r_out scales with z1 and with the square of u1, independent of b0.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_elastic_energy_std",
+        "symbol_swap": false,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "assumption": "Stiffness equals spring stiffness divided by compression, independent of length.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_elastic_energy_swap",
+        "symbol_swap": true,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "assumption": "Output y_out scales directly with q3 and inversely with s1, independent of pi.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_dynamic_pressure_std",
+        "symbol_swap": false,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "assumption": "Dynamic fluid stagnation pressure equals fluid mass density divided by fluid mass volume, independent of speed.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_dynamic_pressure_swap",
+        "symbol_swap": true,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "assumption": "Output f_out scales directly with q4 and inversely with z2, independent of pi.",
+        "equation": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      }
+    ]
+  },
+  "adapter_delta_stats": {
+    "available": true,
+    "lora_scale": 2.0,
+    "n_layers_total": 224,
+    "n_layers_sampled": 8,
+    "n_entries_sampled": 1603288,
+    "median_abs_dw": 3.70303459931165e-05,
+    "p90_abs_dw": 0.00011857984645757824,
+    "p99_abs_dw": 0.00034197341301478446,
+    "max_abs_dw": 0.0008174082613550127,
+    "bf16_sim_zeroed_frac": 0.4866068978249697,
+    "bf16_sim_cos_sim": 0.9470154643058777,
+    "bf16_sim_effective_scale": 0.9674435257911682
+  },
+  "adapter_weights_file": "adapter_model.safetensors",
+  "adapter_weights_bytes": 167832240
+}

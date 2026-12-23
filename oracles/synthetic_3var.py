@@ -78,7 +78,11 @@ _EXTRAP_TAU = np.array(
 _EXTRAP_GAMMA = _true_modulus(_EXTRAP_M, _EXTRAP_U, _EXTRAP_W)
 
 
-def _format_standard_table(row_order: Sequence[int] | None = None) -> str:
+def _format_standard_table(
+    row_order: Sequence[int] | None = None,
+    gamma_vals: np.ndarray | None = None,
+) -> str:
+    g_arr = _TRAIN_GAMMA if gamma_vals is None else gamma_vals
     indices = range(len(_TRAIN_M)) if row_order is None else row_order
     rows = [
         f"  {'Trial':<10}{'m (kg)':<12}{'u (m/s)':<12}{'w (m)':<12}{'tau (s)':<12}{'gamma (kg/m/s)':<16}"
@@ -86,12 +90,16 @@ def _format_standard_table(row_order: Sequence[int] | None = None) -> str:
     for pos, i in enumerate(indices, start=1):
         rows.append(
             f"  {'Run ' + str(pos):<10}{_TRAIN_M[i]:<12.4e}{_TRAIN_U[i]:<12.4e}"
-            f"{_TRAIN_W[i]:<12.4e}{_TRAIN_TAU[i]:<12.3f}{_TRAIN_GAMMA[i]:<16.5e}"
+            f"{_TRAIN_W[i]:<12.4e}{_TRAIN_TAU[i]:<12.3f}{g_arr[i]:<16.5e}"
         )
     return "\n".join(rows)
 
 
-def _format_swapped_table(row_order: Sequence[int] | None = None) -> str:
+def _format_swapped_table(
+    row_order: Sequence[int] | None = None,
+    gamma_vals: np.ndarray | None = None,
+) -> str:
+    g_arr = _TRAIN_GAMMA if gamma_vals is None else gamma_vals
     indices = range(len(_TRAIN_M)) if row_order is None else row_order
     rows = [
         f"  {'Case':<10}{'x1 (kg)':<12}{'x2 (m/s)':<12}{'x3 (m)':<12}{'x4 (s)':<12}{'y (kg/m/s)':<16}"
@@ -99,12 +107,26 @@ def _format_swapped_table(row_order: Sequence[int] | None = None) -> str:
     for pos, i in enumerate(indices, start=1):
         rows.append(
             f"  {'Case ' + str(pos):<10}{_TRAIN_M[i]:<12.4e}{_TRAIN_U[i]:<12.4e}"
-            f"{_TRAIN_W[i]:<12.4e}{_TRAIN_TAU[i]:<12.3f}{_TRAIN_GAMMA[i]:<16.5e}"
+            f"{_TRAIN_W[i]:<12.4e}{_TRAIN_TAU[i]:<12.3f}{g_arr[i]:<16.5e}"
         )
     return "\n".join(rows)
 
 
-def _build_prompt(symbol_swap: bool = False, row_order: Sequence[int] | None = None) -> str:
+def _build_prompt(
+    symbol_swap: bool = False,
+    row_order: Sequence[int] | None = None,
+    obs_noise_pct: float = 0.0,
+    noise_seed: int = 42,
+) -> str:
+    g_display = _TRAIN_GAMMA
+    if obs_noise_pct > 0.0:
+        rng = np.random.default_rng(int(noise_seed))
+        factors = np.clip(
+            1.0 + rng.normal(0.0, float(obs_noise_pct), size=_TRAIN_GAMMA.shape),
+            0.5,
+            1.5,
+        )
+        g_display = _TRAIN_GAMMA * factors
     if not symbol_swap:
         return f"""Rotary Brass-Drum Baffle Damping Note (1913)
 
@@ -123,7 +145,7 @@ Available physical quantities (SI units):
   tau: strobe observation interval in s (dimension: T)
 
 Observed baffle damping trials (SI units):
-{_format_standard_table(row_order=row_order)}
+{_format_standard_table(row_order=row_order, gamma_vals=g_display)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 physical assumption and a concise, dimensionally consistent plain algebraic formula
@@ -143,7 +165,7 @@ Available quantities (SI units):
   x4: time-type input in s (dimension: T)
 
 Calibration table (SI units):
-{_format_swapped_table(row_order=row_order)}
+{_format_swapped_table(row_order=row_order, gamma_vals=g_display)}
 
 Write two lines starting with CURRENT_ASSUMPTION: and EQUATION: giving a brief
 assumption and a concise, dimensionally consistent plain algebraic formula

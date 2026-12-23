@@ -1,0 +1,191 @@
+{
+  "timestamp_utc": "2026-12-23T16:19:29.087537+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "dataset_version": "v2",
+  "include_units_scratchpad": false,
+  "include_prediction_check": true,
+  "train_examples": 64,
+  "val_examples": 12,
+  "epochs": 4,
+  "optimizer_steps": 64,
+  "batch_size": 2,
+  "grad_accum": 2,
+  "lr": 0.00015,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "seed": 42,
+  "val_loss_init": 4.702284495035808,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "optimizer_step": 16,
+      "train_loss": 2.7881969027221203,
+      "val_loss": 1.247189958890279
+    },
+    {
+      "epoch": 2,
+      "optimizer_step": 32,
+      "train_loss": 0.9199186973273754,
+      "val_loss": 0.8821146488189697
+    },
+    {
+      "epoch": 3,
+      "optimizer_step": 48,
+      "train_loss": 0.4828686211258173,
+      "val_loss": 0.6954755783081055
+    },
+    {
+      "epoch": 4,
+      "optimizer_step": 64,
+      "train_loss": 0.28440304985269904,
+      "val_loss": 0.6797148386637369
+    }
+  ],
+  "val_generation_metrics": {
+    "strict_v3": true,
+    "overall": {
+      "n": 12,
+      "format_rate": 0.5833333333333334,
+      "syntax_rate": 0.5833333333333334,
+      "dim_ok_rate": 0.16666666666666666,
+      "div_rate": 0.2857142857142857,
+      "pc_present_rate": 0.0,
+      "pc_self_consistent_rate": 0.0,
+      "pc_gt_consistent_rate": 0.0
+    },
+    "standard": {
+      "n": 6,
+      "format_rate": 0.16666666666666666,
+      "syntax_rate": 0.16666666666666666,
+      "dim_ok_rate": 0.0,
+      "div_rate": 1.0,
+      "pc_present_rate": 0.0,
+      "pc_self_consistent_rate": 0.0,
+      "pc_gt_consistent_rate": 0.0
+    },
+    "symbol_swap": {
+      "n": 6,
+      "format_rate": 1.0,
+      "syntax_rate": 1.0,
+      "dim_ok_rate": 0.3333333333333333,
+      "div_rate": 0.16666666666666666,
+      "pc_present_rate": 0.0,
+      "pc_self_consistent_rate": 0.0,
+      "pc_gt_consistent_rate": 0.0
+    },
+    "samples": [
+      {
+        "id": "v2_val_impulse_div_std",
+        "symbol_swap": false,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "pc_present": false,
+        "pc_self_consistent": false,
+        "pc_gt_consistent": false,
+        "assumption": "Imparted impulse equals impulse multiplied by contact distance, independent of pendulum arm length.",
+        "equation": null,
+        "prediction_check": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_impulse_div_swap",
+        "symbol_swap": true,
+        "format_ok": true,
+        "syntax_ok": true,
+        "dim_ok": false,
+        "has_div_op": false,
+        "pc_present": false,
+        "pc_self_consistent": false,
+        "pc_gt_consistent": false,
+        "assumption": "Output f_out equals the product of s3 and q1, independent of b0.",
+        "equation": "s3*q1",
+        "prediction_check": null,
+        "parsed_expr": "q1*s3",
+        "error": null
+      },
+      {
+        "id": "v2_val_elastic_energy_std",
+        "symbol_swap": false,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "pc_present": false,
+        "pc_self_consistent": false,
+        "pc_gt_consistent": false,
+        "assumption": "Spring stiffness equals stored force multiplied by compression, independent of distance.",
+        "equation": null,
+        "prediction_check": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_elastic_energy_swap",
+        "symbol_swap": true,
+        "format_ok": true,
+        "syntax_ok": true,
+        "dim_ok": false,
+        "has_div_op": false,
+        "pc_present": false,
+        "pc_self_consistent": false,
+        "pc_gt_consistent": false,
+        "assumption": "Output f_out equals the product of q3 and q4, independent of pi.",
+        "equation": "q4*q3",
+        "prediction_check": null,
+        "parsed_expr": "q3*q4",
+        "error": null
+      },
+      {
+        "id": "v2_val_dynamic_pressure_std",
+        "symbol_swap": false,
+        "format_ok": false,
+        "syntax_ok": false,
+        "dim_ok": false,
+        "has_div_op": false,
+        "pc_present": false,
+        "pc_self_consistent": false,
+        "pc_gt_consistent": false,
+        "assumption": "Dynamic fluid stagnation pressure equals fluid mass density multiplied by fluid speed, independent of flow velocity.",
+        "equation": null,
+        "prediction_check": null,
+        "parsed_expr": null,
+        "error": "multiple_equation_lines"
+      },
+      {
+        "id": "v2_val_dynamic_pressure_swap",
+        "symbol_swap": true,
+        "format_ok": true,
+        "syntax_ok": true,
+        "dim_ok": false,
+        "has_div_op": false,
+        "pc_present": false,
+        "pc_self_consistent": false,
+        "pc_gt_consistent": false,
+        "assumption": "Output r_out equals the product of q1 and z3, independent of pi.",
+        "equation": "q1*z3",
+        "prediction_check": null,
+        "parsed_expr": "q1*z3",
+        "error": null
+      }
+    ]
+  },
+  "adapter_delta_stats": {
+    "available": true,
+    "lora_scale": 2.0,
+    "n_layers_total": 224,
+    "n_layers_sampled": 8,
+    "n_entries_sampled": 1603288,
+    "median_abs_dw": 4.3470550735946745e-05,
+    "p90_abs_dw": 0.00014944224676582962,
+    "p99_abs_dw": 0.0005064743454568088,
+    "max_abs_dw": 0.0013493126025423408,
+    "bf16_sim_zeroed_frac": 0.4393371621318191,
+    "bf16_sim_cos_sim": 0.9689872860908508,
+    "bf16_sim_effective_scale": 0.9847548007965088
+  },
+  "adapter_weights_file": "adapter_model.safetensors",
+  "adapter_weights_bytes": 167832240
+}

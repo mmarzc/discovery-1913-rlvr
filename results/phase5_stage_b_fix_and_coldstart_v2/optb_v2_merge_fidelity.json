@@ -1,0 +1,9 @@
+{
+  "n_probes": 29,
+  "mean_diff_merged_minus_unmerged": -0.0012191002664531409,
+  "max_abs_diff": 0.032619949070328946,
+  "unmerged_prose_cliff": 0.4970102800501013,
+  "merged_prose_cliff": 0.49353396204801914,
+  "unmerged_cloze_cliff": 0.7678160367305331,
+  "merged_cloze_cliff": 0.7644266719069839
+}

@@ -1,0 +1,291 @@
+{
+  "timestamp_utc": "2026-12-23T04:15:55.230791+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_clean/adapter",
+  "adapter_path": null,
+  "precision": "bfloat16+init_merged",
+  "reward_version": "v3",
+  "matched_null_phrasing": false,
+  "num_samples": 128,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\nEnd",
+    "\n\nEnd",
+    "\nend",
+    "\n\nend",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 128,
+      "num_solved": 3,
+      "num_symbolic_exact": 3,
+      "pass_at_1": 0.0234375,
+      "pass_at_1_ci95": [
+        0.004859703535723955,
+        0.06696630204545567
+      ],
+      "pass_at_16": 0.33234908136482955,
+      "pass_at_k_curve": {
+        "1": 0.0234375,
+        "2": 0.046505905511810997,
+        "4": 0.09154715035620553,
+        "8": 0.1773293963254594,
+        "16": 0.33234908136482955,
+        "32": 0.5814585676790403,
+        "64": 0.8779527559055119,
+        "128": 1.0
+      },
+      "mean_reward": -0.0930962499020643,
+      "std_reward": 0.26903310794742563,
+      "max_reward": 1.25,
+      "syntax_rate": 0.3828125,
+      "dim_ok_rate": 0.03125,
+      "unique_equation_ratio": 0.46938775510204084,
+      "top_equations": [
+        {
+          "equation": "kappa/d",
+          "count": 9
+        },
+        {
+          "equation": "kappa",
+          "count": 8
+        },
+        {
+          "equation": "d*kappa",
+          "count": 3
+        },
+        {
+          "equation": "sqrt(kappa)/d",
+          "count": 3
+        },
+        {
+          "equation": "kappa/d**2",
+          "count": 3
+        }
+      ],
+      "div_rate": 0.6122448979591837,
+      "pow_rate": 0.20408163265306123,
+      "mean_ast_nodes": 4.775510204081633,
+      "mean_raw_ast_nodes": 4.428571428571429,
+      "mean_redundancy_nodes": 0.12244897959183673,
+      "redundancy_rate": 0.04081632653061224,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.775510204081633,
+      "extrap_mse": 1.9235568932724803e+17,
+      "top_samples": [
+        {
+          "assumption": "Predicted velocity of light is inversely proportional to square root of product of kappa and d, independent of c.",
+          "equation": "kappa* d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Radial velocities are inversely proportional to corresponding spectral lengths and are independent of spectral type.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Inversely proportional to inverse-square distance, independent of speed of light.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.5814585676790403,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 128,
+      "num_solved": 12,
+      "num_symbolic_exact": 12,
+      "pass_at_1": 0.09375,
+      "pass_at_1_ci95": [
+        0.04938549596533626,
+        0.15803636652583558
+      ],
+      "pass_at_16": 0.8138373001256013,
+      "pass_at_k_curve": {
+        "1": 0.09375,
+        "2": 0.1793799212598426,
+        "4": 0.3288109298837646,
+        "8": 0.5556419393896062,
+        "16": 0.8138373001256013,
+        "32": 0.9736716068083614,
+        "64": 0.9998615776613721,
+        "128": 1.0
+      },
+      "mean_reward": 0.001586140597289891,
+      "std_reward": 0.42789192396455755,
+      "max_reward": 1.25,
+      "syntax_rate": 0.4453125,
+      "dim_ok_rate": 0.09375,
+      "unique_equation_ratio": 0.631578947368421,
+      "top_equations": [
+        {
+          "equation": "h/p",
+          "count": 12
+        },
+        {
+          "equation": "h*m*p",
+          "count": 7
+        },
+        {
+          "equation": "h*m*p/c",
+          "count": 3
+        },
+        {
+          "equation": "m/p",
+          "count": 2
+        },
+        {
+          "equation": "2/p",
+          "count": 2
+        }
+      ],
+      "div_rate": 0.5263157894736842,
+      "pow_rate": 0.19298245614035087,
+      "mean_ast_nodes": 5.824561403508772,
+      "mean_raw_ast_nodes": 5.7368421052631575,
+      "mean_redundancy_nodes": 0.21052631578947367,
+      "redundancy_rate": 0.03508771929824561,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.824561403508772,
+      "extrap_mse": 1.5789575291543885e+17,
+      "top_samples": [
+        {
+          "assumption": "A high momentum diffraction wave-length lam is independent of the corpuscular mass and does not depend upon the speed of light.",
+          "equation": "h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Predicts lam across high momenta and heavier corpuscles by use of h, p, and c, independent of c.",
+          "equation": "h/p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "A high corpuscular linear momentum wavelength is obtained from a high mass linear momentum wavelength and a heavy corpuscular corpuscular mass.",
+          "equation": "h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.9736716068083614,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_2var_div",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 128,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.028408053443543857
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0
+      },
+      "mean_reward": -0.10126116071428572,
+      "std_reward": 0.1670572441954111,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.4453125,
+      "dim_ok_rate": 0.0,
+      "unique_equation_ratio": 0.17543859649122806,
+      "top_equations": [
+        {
+          "equation": "2*m*r",
+          "count": 21
+        },
+        {
+          "equation": "2*m*r*tau",
+          "count": 14
+        },
+        {
+          "equation": "2*eta*r",
+          "count": 10
+        },
+        {
+          "equation": "2*r",
+          "count": 5
+        },
+        {
+          "equation": "sqrt(pi)",
+          "count": 2
+        }
+      ],
+      "div_rate": 0.0,
+      "pow_rate": 0.017543859649122806,
+      "mean_ast_nodes": 4.175438596491228,
+      "mean_raw_ast_nodes": 5.526315789473684,
+      "mean_redundancy_nodes": 0.17543859649122806,
+      "redundancy_rate": 0.03508771929824561,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.175438596491228,
+      "extrap_mse": 5057823138.90094,
+      "top_samples": [
+        {
+          "assumption": "Effusion of compressed chalk discs is a function of eta and r, independent of tau.",
+          "equation": "2 * r * eta",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Superficial rate of effusion flux equals calibrated permeation constant multiplied by thickness disc disc measures, independent of brass clamp mass.",
+          "equation": "2 * eta * r",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Percussion effusion scales with permeation constant eta and thickness disc thickness in meters.",
+          "equation": "2 * r * eta",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

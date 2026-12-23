@@ -398,6 +398,10 @@ ALL_BASELINE_TARGETS: dict[str, tuple[str, PhysicsOracle]] = {
 STOP_STRINGS: tuple[str, ...] = (
     "\nEND",
     "\n\nEND",
+    "\nEnd",
+    "\n\nEnd",
+    "\nend",
+    "\n\nend",
     "\n\nCURRENT_ASSUMPTION:",
     "\nCURRENT_ASSUMPTION:",
     "\n\nExample ",
@@ -450,9 +454,13 @@ def build_zero_shot_prompt(
     oracle: PhysicsOracle,
     symbol_swap: bool = False,
     use_few_shot: bool = True,
+    matched_null_phrasing: bool = False,
 ) -> str:
-    """Build the full base-model prompt with optional 2-shot pre-1913 format guide."""
-    base_prompt = oracle.get_prompt(symbol_swap=symbol_swap)
+    """Build the full base-model prompt with optional few-shot guide and matched-null phrasing."""
+    if matched_null_phrasing and not symbol_swap and hasattr(oracle, "get_matched_null_prompt"):
+        base_prompt = oracle.get_matched_null_prompt()
+    else:
+        base_prompt = oracle.get_prompt(symbol_swap=symbol_swap)
     if not use_few_shot:
         return base_prompt
     prefix = _FEW_SHOT_SWAPPED if symbol_swap else _FEW_SHOT_STANDARD
@@ -474,7 +482,11 @@ def truncate_at_stop(text: str, stop_strings: Sequence[str] = STOP_STRINGS) -> s
 # ---------------------------------------------------------------------------
 
 def estimate_pass_at_k(n: int, c: int, k: int) -> float:
-    """Exact unbiased pass@k estimator (Chen et al., 2021): 1 - C(n-c, k) / C(n, k)."""
+    """Exact unbiased pass@k estimator (Chen et al., 2021): 1 - C(n-c, k) / C(n, k).
+
+    Uses an overflow-safe log/product formulation so arbitrarily large `n` (e.g. `n >= 2000`)
+    never triggers `OverflowError` on float conversion of huge integers.
+    """
     if n < 1 or k < 1 or k > n:
         raise ValueError(f"Invalid parameters: n={n}, k={k}")
     if c < 0 or c > n:
@@ -483,7 +495,72 @@ def estimate_pass_at_k(n: int, c: int, k: int) -> float:
         return 0.0
     if n - c < k:
         return 1.0
-    return float(1.0 - math.comb(n - c, k) / math.comb(n, k))
+    # 1 - prod_{i=0}^{k-1} (n - c - i) / (n - i)
+    fail_prob = 1.0
+    for i in range(k):
+        fail_prob *= (n - c - i) / (n - i)
+    return float(max(0.0, min(1.0, 1.0 - fail_prob)))
+
+
+def clopper_pearson_ci95(c: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Exact Clopper-Pearson binomial confidence interval via pure-Python bisection."""
+    if n < 1 or c < 0 or c > n:
+        raise ValueError(f"Invalid binomial counts: c={c}, n={n}")
+
+    def _binom_sf_ge(k_min: int, p: float) -> float:
+        """P(X >= k_min) for X ~ Binomial(n, p)."""
+        if p <= 0.0:
+            return 1.0 if k_min <= 0 else 0.0
+        if p >= 1.0:
+            return 1.0 if k_min <= n else 0.0
+        total = 0.0
+        for k in range(k_min, n + 1):
+            log_term = math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+            log_term += k * math.log(p) + (n - k) * math.log(1.0 - p)
+            total += math.exp(log_term)
+        return min(1.0, total)
+
+    def _binom_cdf_le(k_max: int, p: float) -> float:
+        """P(X <= k_max) for X ~ Binomial(n, p)."""
+        if p <= 0.0:
+            return 1.0
+        if p >= 1.0:
+            return 1.0 if k_max >= n else 0.0
+        total = 0.0
+        for k in range(0, k_max + 1):
+            log_term = math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+            log_term += k * math.log(p) + (n - k) * math.log(1.0 - p)
+            total += math.exp(log_term)
+        return min(1.0, total)
+
+    half_alpha = alpha / 2.0
+    if c == 0:
+        lo = 0.0
+    else:
+        a, b = 0.0, c / n
+        for _ in range(60):
+            mid = 0.5 * (a + b)
+            if _binom_sf_ge(c, mid) < half_alpha:
+                a = mid
+            else:
+                b = mid
+        lo = 0.5 * (a + b)
+
+    if c == n:
+        hi = 1.0
+    else:
+        a, b = c / n, 1.0
+        for _ in range(60):
+            mid = 0.5 * (a + b)
+            if _binom_cdf_le(c, mid) < half_alpha:
+                b = mid
+            else:
+                a = mid
+        hi = 0.5 * (a + b)
+    return (float(lo), float(hi))
+
+
+PASS_AT_K_GRID: tuple[int, ...] = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024)
 
 
 def aggregate_target_scores(
@@ -493,7 +570,9 @@ def aggregate_target_scores(
     symbol_swap: bool,
     scored_records: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Aggregate per-completion scores into pass@1, pass@16, and diagnostic rates."""
+    """Aggregate per-completion scores into pass@k scaling curve, CI95, and diagnostic rates."""
+    from collections import Counter
+
     n = len(scored_records)
     if n == 0:
         raise ValueError("scored_records must be non-empty")
@@ -505,6 +584,23 @@ def aggregate_target_scores(
     pass_at_1 = estimate_pass_at_k(n, solved_count, 1)
     pass_at_16 = estimate_pass_at_k(n, solved_count, min(16, n))
     pass_at_32 = estimate_pass_at_k(n, solved_count, min(32, n)) if n >= 32 else None
+    pass_at_k_curve = {
+        str(k): estimate_pass_at_k(n, solved_count, k)
+        for k in PASS_AT_K_GRID
+        if k <= n
+    }
+    if str(n) not in pass_at_k_curve:
+        pass_at_k_curve[str(n)] = estimate_pass_at_k(n, solved_count, n)
+    p1_lo, p1_hi = clopper_pearson_ci95(solved_count, n)
+
+    eq_counts = Counter(
+        str(r.get("parsed_expr") or r.get("equation") or "").strip()
+        for r in syntax_rows
+        if str(r.get("parsed_expr") or r.get("equation") or "").strip()
+    )
+    unique_eq_ratio = (len(eq_counts) / len(syntax_rows)) if syntax_rows else 0.0
+    top_equations = [{"equation": eq, "count": int(cnt)} for eq, cnt in eq_counts.most_common(5)]
+
     div_rate = (
         float(np.mean([1.0 if r.get("has_div_op") else 0.0 for r in syntax_rows]))
         if syntax_rows
@@ -545,12 +641,16 @@ def aggregate_target_scores(
         "num_solved": solved_count,
         "num_symbolic_exact": exact_count,
         "pass_at_1": pass_at_1,
+        "pass_at_1_ci95": [p1_lo, p1_hi],
         "pass_at_16": pass_at_16,
+        "pass_at_k_curve": pass_at_k_curve,
         "mean_reward": float(np.mean([float(r["reward"]) for r in scored_records])),
         "std_reward": float(np.std([float(r["reward"]) for r in scored_records])),
         "max_reward": float(np.max([float(r["reward"]) for r in scored_records])),
         "syntax_rate": float(len(syntax_rows) / n),
         "dim_ok_rate": float(np.mean([1.0 if r["dim_ok"] else 0.0 for r in scored_records])),
+        "unique_equation_ratio": float(unique_eq_ratio),
+        "top_equations": top_equations,
         "div_rate": div_rate,
         "pow_rate": pow_rate,
         "mean_ast_nodes": (
@@ -605,6 +705,7 @@ def evaluate_completions_for_target(
     prime_prefix: bool = True,
     use_few_shot: bool = True,
     reward_version: str = "v1",
+    matched_null_phrasing: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Score a batch of generated completions against a baseline or registered oracle."""
     if target_name in ALL_BASELINE_TARGETS:
@@ -616,7 +717,10 @@ def evaluate_completions_for_target(
             f"Unknown target {target_name!r}. Available: {sorted(set(ALL_BASELINE_TARGETS) | set(ORACLES))}"
         )
     prompt = build_zero_shot_prompt(
-        oracle, symbol_swap=symbol_swap, use_few_shot=use_few_shot
+        oracle,
+        symbol_swap=symbol_swap,
+        use_few_shot=use_few_shot,
+        matched_null_phrasing=matched_null_phrasing,
     )
     leaks = find_banned_terms(prompt)
     if leaks:
@@ -639,6 +743,7 @@ def evaluate_completions_for_target(
             "seed": seed,
             "prime_prefix": prime_prefix,
             "use_few_shot": use_few_shot,
+            "matched_null_phrasing": matched_null_phrasing,
             "completion_text": comp_text,
             **scored,
         }
@@ -651,6 +756,7 @@ def evaluate_completions_for_target(
         symbol_swap=symbol_swap,
         scored_records=records,
     )
+    summary["matched_null_phrasing"] = matched_null_phrasing
     return records, summary
 
 
@@ -726,14 +832,16 @@ def _generate_completions_hf(
     completions: list[str] = []
 
     remaining = num_samples
+    active_bs = max(1, int(batch_size))
     while remaining > 0:
-        cur_bs = min(batch_size, remaining)
+        cur_bs = min(active_bs, remaining)
         inputs = tokenizer(
             [full_prompt] * cur_bs,
             return_tensors="pt",
             padding=True,
             add_special_tokens=use_add_special,
         ).to(device)
+        inputs.pop("token_type_ids", None)
         check_no_double_bos(bos_id, inputs["input_ids"][0].tolist())
         prompt_len = inputs["input_ids"].shape[1]
 
@@ -747,15 +855,27 @@ def _generate_completions_hf(
             "pad_token_id": prep["pad_token_id"],
             "eos_token_id": prep["eos_token_id"],
         }
-        with torch.no_grad():
-            try:
-                gen_ids = model.generate(
-                    **gen_kwargs,
-                    stop_strings=list(STOP_STRINGS),
-                    tokenizer=tokenizer,
+        try:
+            with torch.no_grad():
+                try:
+                    gen_ids = model.generate(
+                        **gen_kwargs,
+                        stop_strings=list(STOP_STRINGS),
+                        tokenizer=tokenizer,
+                    )
+                except TypeError:
+                    gen_ids = model.generate(**gen_kwargs)
+        except RuntimeError as exc:
+            if "out of memory" in str(exc).lower() and active_bs > 1:
+                active_bs = max(1, active_bs // 2)
+                print(
+                    f"[WARN] CUDA OOM at batch_size={cur_bs}; retrying with batch_size={active_bs}...",
+                    flush=True,
                 )
-            except TypeError:
-                gen_ids = model.generate(**gen_kwargs)
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                continue
+            raise
 
         for row in gen_ids:
             new_tokens = row[prompt_len:]
@@ -780,14 +900,17 @@ def run_zero_shot_baseline(
     prime_prefix: bool = True,
     use_few_shot: bool = True,
     reward_version: str = "v1",
+    matched_null_phrasing: bool = False,
     quantization: str = "auto",
     output_dir: Path = Path("results/phase2"),
     drive_dir: Path | None = None,
     allow_non_base: bool = False,
     adapter_path: str | None = None,
+    init_adapter_path: str | None = None,
+    output_alias: str | None = None,
     generator_fn: Callable[..., list[str]] | None = None,
 ) -> dict[str, Any]:
-    """Run zero-shot baseline across requested targets, checkpointing JSONL per target."""
+    """Run zero-shot / pass@k scaling evaluation across requested targets, checkpointing JSONL per target."""
     validate_base_model_id(model_id, allow_non_base=allow_non_base)
     if reward_version not in VALID_REWARD_VERSIONS:
         raise ValueError(f"Unsupported reward_version {reward_version!r}")
@@ -796,14 +919,22 @@ def run_zero_shot_baseline(
     precision = "mock"
     if generator_fn is None:
         model, tokenizer, precision = _load_hf_model_and_tokenizer(
-            model_id, quantization=quantization, adapter_path=adapter_path
+            model_id,
+            quantization=quantization,
+            adapter_path=adapter_path,
+            init_adapter_path=init_adapter_path,
         )
 
-    slug = model_slug(model_id, adapter_path=adapter_path)
-    swap_tag = "_swap" if symbol_swap else ""
+    slug = model_slug(model_id, adapter_path=adapter_path, init_adapter_path=init_adapter_path)
+    swap_tag = "_swap" if symbol_swap else ("_matched" if matched_null_phrasing else "")
     output_dir.mkdir(parents=True, exist_ok=True)
-    jsonl_path = output_dir / f"zero_shot_{slug}{swap_tag}.jsonl"
-    summary_path = output_dir / f"zero_shot_summary_{slug}{swap_tag}.json"
+    if output_alias:
+        clean_alias = Path(output_alias).stem
+        jsonl_path = output_dir / f"{clean_alias}.jsonl"
+        summary_path = output_dir / f"{clean_alias}_summary.json"
+    else:
+        jsonl_path = output_dir / f"zero_shot_{slug}{swap_tag}.jsonl"
+        summary_path = output_dir / f"zero_shot_summary_{slug}{swap_tag}.json"
 
     all_summaries: list[dict[str, Any]] = []
     # Overwrite cleanly at start of a fresh run.
@@ -821,7 +952,10 @@ def run_zero_shot_baseline(
                     f"Available: {sorted(set(ALL_BASELINE_TARGETS) | set(ORACLES))}"
                 )
             prompt = build_zero_shot_prompt(
-                oracle, symbol_swap=symbol_swap, use_few_shot=use_few_shot
+                oracle,
+                symbol_swap=symbol_swap,
+                use_few_shot=use_few_shot,
+                matched_null_phrasing=matched_null_phrasing,
             )
             target_seed = seed + t_idx * 1000
 
@@ -850,6 +984,7 @@ def run_zero_shot_baseline(
                 prime_prefix=prime_prefix,
                 use_few_shot=use_few_shot,
                 reward_version=reward_version,
+                matched_null_phrasing=matched_null_phrasing,
             )
             all_summaries.append(target_summary)
 
@@ -861,9 +996,11 @@ def run_zero_shot_baseline(
             summary_payload = {
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
                 "model_id": model_id,
+                "init_adapter_path": str(init_adapter_path) if init_adapter_path else None,
                 "adapter_path": str(adapter_path) if adapter_path else None,
                 "precision": precision,
                 "reward_version": reward_version,
+                "matched_null_phrasing": matched_null_phrasing,
                 "num_samples": num_samples,
                 "temperature": temperature,
                 "top_p": top_p,
@@ -882,15 +1019,14 @@ def run_zero_shot_baseline(
                 shutil.copy2(jsonl_path, drive_dir / jsonl_path.name)
                 shutil.copy2(summary_path, drive_dir / summary_path.name)
 
-            p32_str = (
-                f" | pass@32={target_summary['pass_at_32']:.3f}"
-                if target_summary.get("pass_at_32") is not None
-                else ""
-            )
+            curve = target_summary.get("pass_at_k_curve", {})
+            max_k_key = str(max(int(k) for k in curve)) if curve else "16"
+            extra_p = f" | pass@{max_k_key}={curve[max_k_key]:.3f}" if max_k_key != "16" else ""
             print(
-                f"[ZERO-SHOT] {target_name:<26} ({target_summary['tier']}, v={reward_version}, swap={symbol_swap}) | "
-                f"pass@1={target_summary['pass_at_1']:.3f} | "
-                f"pass@16={target_summary['pass_at_16']:.3f}{p32_str} | "
+                f"[ZERO-SHOT] {target_name:<26} ({target_summary['tier']}, v={reward_version}, "
+                f"swap={symbol_swap}, matched={matched_null_phrasing}) | "
+                f"pass@1={target_summary['pass_at_1']:.4f} ({target_summary['num_solved']}/{num_samples}) | "
+                f"pass@16={target_summary['pass_at_16']:.3f}{extra_p} | "
                 f"syntax={target_summary['syntax_rate']:.2f} | "
                 f"dim_ok={target_summary['dim_ok_rate']:.2f} | "
                 f"div={target_summary['div_rate']:.2f} pow={target_summary['pow_rate']:.2f} | "
@@ -946,7 +1082,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--reward-version",
         choices=VALID_REWARD_VERSIONS,
         default="v1",
-        help="Oracle reward version: v1 (Phase 1-4a) or v2 (Stage 4b+ anti-collapse).",
+        help="Oracle reward version: v1 (Phase 1-4a), v2 (Stage 4b+), or v3 (Stage C hardened).",
+    )
+    parser.add_argument(
+        "--matched-null-phrasing",
+        action="store_true",
+        help="Use Standard framing with Swap-matched 'contradict the null baseline' phrasing (control).",
     )
     parser.add_argument(
         "--quantization",
@@ -959,9 +1100,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default="/content/drive/MyDrive/discovery-1913-rlvr/phase2",
     )
     parser.add_argument(
+        "--init-adapter-path",
+        default=None,
+        help="Optional first-stage adapter (e.g. Option B) to merge before applying --adapter-path.",
+    )
+    parser.add_argument(
         "--adapter-path",
         default=None,
-        help="Optional PEFT LoRA adapter directory to load onto the base model.",
+        help="Optional PEFT LoRA adapter directory to load onto the (optionally init-merged) base model.",
+    )
+    parser.add_argument(
+        "--output-alias",
+        default=None,
+        help="Optional custom filename stem (writes <alias>.jsonl and <alias>_summary.json).",
     )
     parser.add_argument("--allow-non-base", action="store_true")
     return parser.parse_args(argv)
@@ -982,11 +1133,14 @@ def main(argv: Sequence[str] | None = None) -> None:
         prime_prefix=not args.no_prime_prefix,
         use_few_shot=not args.no_few_shot,
         reward_version=args.reward_version,
+        matched_null_phrasing=args.matched_null_phrasing,
         quantization=args.quantization,
         output_dir=Path(args.output_dir),
         drive_dir=Path(args.drive_dir) if args.drive_dir else None,
         allow_non_base=args.allow_non_base,
         adapter_path=args.adapter_path,
+        init_adapter_path=args.init_adapter_path,
+        output_alias=args.output_alias,
     )
 
 

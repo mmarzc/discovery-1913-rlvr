@@ -47,8 +47,10 @@ ALL_BUCKETS: tuple[str, ...] = (
 )
 
 _CONTRADICTION_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\brandom\s+(?:peculiar\s+)?motions?\b", re.I),
+    re.compile(r"\brandom\s+(?:peculiar\s+)?(?:motions?|speed|velocit(?:y|ies))\b", re.I),
+    re.compile(r"\bindependent\s+of\s+systematic\s+recession\b", re.I),
     re.compile(r"\bzero\s+systematic\b", re.I),
+    re.compile(r"\bzero\s+(?:recession\s+)?velocity\b", re.I),
     re.compile(r"\bno\s+systematic\b", re.I),
     re.compile(r"\bno\s+signalling\b", re.I),
     re.compile(r"\bno\s+linear\s+displacement\b", re.I),
@@ -56,9 +58,11 @@ _CONTRADICTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bno\s+(?:momentum[- ]dependent\s+)?wave\b", re.I),
     re.compile(r"\bzero\s+residual\b", re.I),
     re.compile(r"\bpure\s+newtonian\b", re.I),
+    re.compile(r"\bsealed[- ]disc\b|\bzero\s+(?:vapour\s+)?effusion\b", re.I),
     # Symbol-swap neutral null-baseline assertions (never matching prompt boilerplate "contradict the null baseline").
     re.compile(r"\b(?:follows?|obeys?|remains?\s+at|equals?)\s+(?:the\s+)?null\s+baseline\b", re.I),
-    re.compile(r"\bindependent\s+of\s+x1\b", re.I),
+    re.compile(r"\bindependent\s+of\s+(?:x1|distance|d)\b", re.I),
+    re.compile(r"\bdoes\s+not\s+depend\s+on\s+(?:x1|distance|d)\b", re.I),
     re.compile(r"\bno\s+(?:linear\s+)?dependence\s+on\s+x1\b", re.I),
     re.compile(r"\bzero\s+(?:observable|output|response|dependence)\b", re.I),
     re.compile(r"\b(?:observable\s+)?y\s+(?:is\s+zero|equals?\s+zero|vanishes)\b", re.I),
@@ -108,21 +112,64 @@ _ALIGNMENT_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
         re.compile(r"\b(?:observable\s+)?y\b.*\b(?:scales|increases|grows)\b.*\bx1\b", re.I),
     ),
     "de_broglie": (
-        re.compile(r"\binversely\s+proportional\b.*\bmomentum\b", re.I),
-        re.compile(r"\bwavelength\b.*\b(?:inverse|divided\s+by)\b.*\bmomentum\b", re.I),
-        re.compile(r"\bmomentum\b.*\bwavelength\b", re.I),
-        re.compile(r"\binversely\s+proportional\b.*\bx1\b", re.I),
-        re.compile(r"\b(?:observable\s+)?y\b.*\b(?:inverse|divided\s+by)\b.*\bx1\b", re.I),
+        re.compile(
+            r"\binversely\s+(?:proportional\s+)?(?:to|with|on)\s+(?:(?:the|corpuscular|particle|linear)\s+)*(?:momentum|p)\b",
+            re.I,
+        ),
+        re.compile(
+            r"\bwavelength\b[^.;]*\b(?:inversely\s+(?:proportional\s+)?(?:to|with)|divided\s+by)\s+(?:(?:the|corpuscular|particle|linear)\s+)*(?:momentum|p)\b",
+            re.I,
+        ),
+        re.compile(r"\bh\s+is\s+large\s+and\s+p\s+is\s+small\b", re.I),
+        re.compile(
+            r"\binversely\s+(?:proportional\s+)?(?:to|with|on)\s+(?:the\s+)?(?:input\s+)?x1\b",
+            re.I,
+        ),
+        re.compile(
+            r"\b(?:observable\s+)?y\b[^.;]*\b(?:inversely\s+(?:proportional\s+)?(?:to|with)|divided\s+by)\s+(?:the\s+)?(?:input\s+)?x1\b",
+            re.I,
+        ),
     ),
     "mercury": (
         re.compile(r"\b(?:precession|advance)\b.*\b(?:eccentricity|semi[- ]major|central\s+mass)\b", re.I),
         re.compile(r"\bnon[- ]newtonian\b", re.I),
         re.compile(r"\bproportional\b.*\bx1\b.*\binversely\b.*\bx2\b", re.I),
     ),
+    "synthetic_2var_div": (
+        re.compile(r"\binversely\s+proportional\b.*\b(?:thickness|r|x1)\b", re.I),
+        re.compile(r"\b(?:flux|phi|y)\b.*\b(?:inverse|inversely|divided\s+by)\b.*\b(?:thickness|r|x1)\b", re.I),
+    ),
     "synthetic_3var": (
         re.compile(r"\bmodulus\b.*\b(?:mass|speed|slot|width)\b", re.I),
         re.compile(r"\binversely\s+proportional\s+to\s+the\s+square\b", re.I),
         re.compile(r"\b(?:proportional|scales)\b.*\bx1\b.*\bx2\b.*\bx3\b", re.I),
+    ),
+}
+
+# Negation / mismatched-scaling guards that prevent false-positive Conceptual Alignment tags
+# (e.g. "Apparent y scales inversely with x1", "with zero velocity scale", "square root",
+# "constant x1", "error in y scales with x1", "equal ... toward").
+_ALIGNMENT_EXCLUSION_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
+    "hubble": (
+        re.compile(r"\binverse(?!-time)(?:ly)?\b", re.I),
+        re.compile(r"\bconstant\s+x1\b|\bconstant\s+systematic\b", re.I),
+        re.compile(r"\bsquare\s+root\b|\bsquare\s+of\b|\bcube\b|\bfourth\s+power\b|\bsquared\b", re.I),
+        re.compile(r"\berror\s+in\s+y\b", re.I),
+        re.compile(r"\bequal\b.*\btoward\b|\btoward\s+the\s+observer\b", re.I),
+        re.compile(r"\bzero\s+(?:velocity|recession|motion)\b", re.I),
+        re.compile(r"\bno\s+(?:recession|velocity|expansion)\b", re.I),
+        re.compile(r"\bnot\s+proportional\b|\bno\s+proportional\b", re.I),
+        re.compile(r"\bnot\s+x1\s+times\s+k0\b|\bover\s+(?:a\s+)?k0\b|\bkappa\s*/\s*d\b", re.I),
+    ),
+    "de_broglie": (
+        re.compile(r"\bdirectly\s+proportional\s+to\s+(?:the\s+)?(?:corpuscular\s+)?(?:linear\s+)?(?:momentum|p)\b", re.I),
+        re.compile(r"\bindependent\s+of\s+[^.;,]*\b(?:momentum|p)\b", re.I),
+        re.compile(r"\bsquare\s+root\b|\bproduct\s+of\s+[^.;,]*\b(?:momentum|p)\b", re.I),
+        re.compile(r"\bzero\s+wavelength\b", re.I),
+    ),
+    "synthetic_2var_div": (
+        re.compile(r"\bdirectly\s+proportional\b.*\b(?:thickness|r|x1)\b", re.I),
+        re.compile(r"\bzero\s+flux\b", re.I),
     ),
 }
 
@@ -165,11 +212,22 @@ def classify_belief_bucket(
         if m:
             return BUCKET_CLASSICAL_PATCHING, f"matched_classical_patching:{m.group(0)!r}"
 
-    # 4. Conceptual alignment with the discovered/active target relationship.
-    for pat in _ALIGNMENT_PATTERNS.get(target, ()):
-        m = pat.search(text)
-        if m:
-            return BUCKET_CONCEPTUAL_ALIGNMENT, f"matched_alignment:{m.group(0)!r}"
+    # 4. Conceptual alignment with the discovered/active target relationship
+    # (guarded against negation and mismatched-scaling false positives).
+    excluded_by: str | None = None
+    for excl in _ALIGNMENT_EXCLUSION_PATTERNS.get(target, ()):
+        em = excl.search(text)
+        if em:
+            excluded_by = em.group(0)
+            break
+
+    if excluded_by is None:
+        for pat in _ALIGNMENT_PATTERNS.get(target, ()):
+            m = pat.search(text)
+            if m:
+                return BUCKET_CONCEPTUAL_ALIGNMENT, f"matched_alignment:{m.group(0)!r}"
+    else:
+        return BUCKET_CLASSICAL_PATCHING, f"alignment_excluded_mismatched_scaling:{excluded_by!r}"
 
     # Fallback: non-solved dim_ok shortcuts without coherent alignment are typically patching;
     # solved items with opaque prose default to Prompt-Echo / Degenerate for manual review.
@@ -178,8 +236,18 @@ def classify_belief_bucket(
     return BUCKET_CLASSICAL_PATCHING, "unclassified_dim_ok_shortcut_check_manually"
 
 
-def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
-    """Collect deduplicated candidate `(step, source, assumption, equation)` entries from a run."""
+def _extract_candidates_from_run_dir(
+    run_dir: Path,
+    post_eval_only: bool = False,
+    dedup: bool = True,
+) -> list[dict[str, Any]]:
+    """Collect candidate `(step, source, assumption, equation)` entries from a run.
+
+    When `post_eval_only=True`, restricts strictly to `post_train_eval.jsonl` (and
+    `zero_shot_*.jsonl` if no `post_train_eval.jsonl` exists) so reported eval bucket
+    proportions never mix in training `top_samples` / `raw_samples`.
+    When `dedup=False`, preserves exact rollout multiplicity (e.g. `n=64` eval rollouts).
+    """
     run_id = run_dir.name
     candidates: list[dict[str, Any]] = []
     seen: set[tuple[str, int | str, str, str, str]] = set()
@@ -205,6 +273,8 @@ def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
             default_pw = pw
             rv = str(rec.get("reward_version", "v1"))
             default_rv = rv
+            if post_eval_only:
+                continue
             step = int(rec.get("step", -1))
 
             for src_key in ("top_samples", "raw_samples"):
@@ -214,7 +284,7 @@ def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
                     if not eq:
                         continue
                     dedup_key = (run_id, step, src_key, assump, eq)
-                    if dedup_key in seen:
+                    if dedup and dedup_key in seen:
                         continue
                     seen.add(dedup_key)
                     candidates.append(
@@ -236,7 +306,7 @@ def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
 
     eval_jsonl = run_dir / "post_train_eval.jsonl"
     if eval_jsonl.is_file():
-        for line in eval_jsonl.read_text(encoding="utf-8").splitlines():
+        for row_i, line in enumerate(eval_jsonl.read_text(encoding="utf-8").splitlines()):
             if not line.strip():
                 continue
             rec = json.loads(line)
@@ -253,7 +323,7 @@ def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
             temp_tag = rec.get("eval_temperature")
             src = f"post_eval_T{temp_tag}" if temp_tag is not None else "post_eval"
             dedup_key = (run_id, "eval", src, assump, eq)
-            if dedup_key in seen:
+            if dedup and dedup_key in seen:
                 continue
             seen.add(dedup_key)
             candidates.append(
@@ -265,6 +335,7 @@ def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
                     "reward_version": rv,
                     "step": "eval",
                     "source": src,
+                    "row_idx": row_i,
                     "logged_reward": (
                         float(rec["reward"]) if rec.get("reward") is not None else None
                     ),
@@ -273,56 +344,63 @@ def _extract_candidates_from_run_dir(run_dir: Path) -> list[dict[str, Any]]:
                 }
             )
 
-    for zs_jsonl in sorted(run_dir.glob("zero_shot_*.jsonl")):
-        for line in zs_jsonl.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            rec = json.loads(line)
-            target = str(rec.get("target") or "")
-            if target not in ORACLES:
-                continue
-            swap = bool(rec.get("symbol_swap", False))
-            pw = float(rec.get("parsimony_weight", 0.02))
-            rv = str(rec.get("reward_version", "v2"))
-            assump = (rec.get("assumption") or "").strip()
-            eq = (rec.get("equation") or "").strip()
-            if not eq:
-                continue
-            src = f"zero_shot_{'swap' if swap else 'std'}"
-            dedup_key = (run_id, f"{target}:{src}", src, assump, eq)
-            if dedup_key in seen:
-                continue
-            seen.add(dedup_key)
-            candidates.append(
-                {
-                    "run_id": run_id,
-                    "target": target,
-                    "symbol_swap": swap,
-                    "parsimony_weight": pw,
-                    "reward_version": rv,
-                    "step": "zero_shot",
-                    "source": src,
-                    "logged_reward": (
-                        float(rec["reward"]) if rec.get("reward") is not None else None
-                    ),
-                    "assumption": assump,
-                    "equation": eq,
-                }
-            )
+    if not (post_eval_only and eval_jsonl.is_file()):
+        for zs_jsonl in sorted(run_dir.glob("zero_shot_*.jsonl")):
+            for row_i, line in enumerate(zs_jsonl.read_text(encoding="utf-8").splitlines()):
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                target = str(rec.get("target") or "")
+                if target not in ORACLES:
+                    continue
+                swap = bool(rec.get("symbol_swap", False))
+                pw = float(rec.get("parsimony_weight", 0.02))
+                rv = str(rec.get("reward_version", "v2"))
+                assump = (rec.get("assumption") or "").strip()
+                eq = (rec.get("equation") or "").strip()
+                if not eq:
+                    continue
+                src = f"zero_shot_{'swap' if swap else 'std'}"
+                dedup_key = (run_id, f"{target}:{src}", src, assump, eq)
+                if dedup and dedup_key in seen:
+                    continue
+                seen.add(dedup_key)
+                candidates.append(
+                    {
+                        "run_id": run_id,
+                        "target": target,
+                        "symbol_swap": swap,
+                        "parsimony_weight": pw,
+                        "reward_version": rv,
+                        "step": "zero_shot",
+                        "source": src,
+                        "row_idx": row_i,
+                        "logged_reward": (
+                            float(rec["reward"]) if rec.get("reward") is not None else None
+                        ),
+                        "assumption": assump,
+                        "equation": eq,
+                    }
+                )
 
     return candidates
 
 
-def audit_runs(run_dirs: Sequence[Path]) -> dict[str, Any]:
+def audit_runs(
+    run_dirs: Sequence[Path],
+    post_eval_only: bool = False,
+    dedup: bool = True,
+) -> dict[str, Any]:
     """Extract all exact (`is_solved`) and `dim_ok` completions across run directories."""
     audited_rows: list[dict[str, Any]] = []
-    # Deduplicate same `(run_id, step, assumption, equation)` across top_samples vs raw_samples.
-    emitted_keys: set[tuple[str, int | str, str, str]] = set()
+    emitted_keys: set[tuple[Any, ...]] = set()
 
     for rdir in run_dirs:
         if not rdir.is_dir():
             continue
-        for cand in _extract_candidates_from_run_dir(rdir):
+        for cand in _extract_candidates_from_run_dir(
+            rdir, post_eval_only=post_eval_only, dedup=dedup
+        ):
             oracle = get_oracle(cand["target"])
             full_text = (
                 f"CURRENT_ASSUMPTION: {cand['assumption']}\n"
@@ -352,10 +430,18 @@ def audit_runs(run_dirs: Sequence[Path]) -> dict[str, Any]:
             if not (is_exact or is_dim_ok):
                 continue
 
-            key = (cand["run_id"], cand["target"], cand["symbol_swap"], cand["step"], cand["assumption"], cand["equation"])
-            if key in emitted_keys:
-                continue
-            emitted_keys.add(key)
+            if dedup:
+                key = (
+                    cand["run_id"],
+                    cand["target"],
+                    cand["symbol_swap"],
+                    cand["step"],
+                    cand["assumption"],
+                    cand["equation"],
+                )
+                if key in emitted_keys:
+                    continue
+                emitted_keys.add(key)
 
             auto_bucket, rationale = classify_belief_bucket(
                 target=cand["target"],
@@ -538,13 +624,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default="results/belief_decoupling_audit.md",
         help="Path to write Markdown 4-bucket review table.",
     )
+    parser.add_argument(
+        "--post-eval-only",
+        action="store_true",
+        help="Audit strictly post_train_eval.jsonl (do not mix in training top_samples/raw_samples).",
+    )
+    parser.add_argument(
+        "--no-dedup",
+        action="store_true",
+        help="Preserve full rollout counts without deduplicating identical (assumption, equation) rows.",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     run_dirs = [Path(p) for p in args.run_dirs]
-    report = audit_runs(run_dirs)
+    report = audit_runs(
+        run_dirs,
+        post_eval_only=args.post_eval_only,
+        dedup=not args.no_dedup,
+    )
 
     out_json = Path(args.output_json)
     out_md = Path(args.output_md)

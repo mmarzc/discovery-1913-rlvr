@@ -1,0 +1,451 @@
+{
+  "timestamp_utc": "2026-12-23T00:41:33.844777+00:00",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "init_adapter_path": null,
+  "adapter_path": null,
+  "precision": "bfloat16",
+  "reward_version": "v2",
+  "matched_null_phrasing": false,
+  "num_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 2,
+      "num_symbolic_exact": 2,
+      "pass_at_1": 0.0625,
+      "pass_at_1_ci95": [
+        0.007660736346456455,
+        0.20806942989500693
+      ],
+      "pass_at_16": 0.7580645161290323,
+      "pass_at_k_curve": {
+        "1": 0.0625,
+        "2": 0.12298387096774199,
+        "4": 0.23790322580645173,
+        "8": 0.44354838709677424,
+        "16": 0.7580645161290323,
+        "32": 1.0
+      },
+      "mean_reward": 0.1120186786073677,
+      "std_reward": 0.34854881855403325,
+      "max_reward": 1.25,
+      "syntax_rate": 0.75,
+      "dim_ok_rate": 0.1875,
+      "unique_equation_ratio": 0.75,
+      "top_equations": [
+        {
+          "equation": "d*kappa/c",
+          "count": 3
+        },
+        {
+          "equation": "c*d*kappa",
+          "count": 3
+        },
+        {
+          "equation": "0",
+          "count": 2
+        },
+        {
+          "equation": "d*kappa",
+          "count": 2
+        },
+        {
+          "equation": "c*(d*kappa + 1)",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.5833333333333334,
+      "pow_rate": 0.20833333333333334,
+      "mean_ast_nodes": 8.5,
+      "mean_raw_ast_nodes": 7.833333333333333,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 8.416666666666666,
+      "extrap_mse": 1.1655293090693963e+17,
+      "top_samples": [
+        {
+          "assumption": "Hubble's law",
+          "equation": "v = kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Assuming that the velocity v of the spiral nebulae is directly",
+          "equation": "v = kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The observed line-of-sight recession velocity is due to the Doppler effect.",
+          "equation": "v = c * (1 - d / c * kappa)",
+          "reward": 0.45038019542793645,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 14,
+      "num_symbolic_exact": 13,
+      "pass_at_1": 0.4375,
+      "pass_at_1_ci95": [
+        0.2636381244109851,
+        0.6233742684099057
+      ],
+      "pass_at_16": 0.9999997454583405,
+      "pass_at_k_curve": {
+        "1": 0.4375,
+        "2": 0.6915322580645161,
+        "4": 0.9149054505005562,
+        "8": 0.9958398220244716,
+        "16": 0.9999997454583405,
+        "32": 1.0
+      },
+      "mean_reward": 0.4985658334147327,
+      "std_reward": 0.6759186881080977,
+      "max_reward": 1.25,
+      "syntax_rate": 0.6875,
+      "dim_ok_rate": 0.5,
+      "unique_equation_ratio": 0.45454545454545453,
+      "top_equations": [
+        {
+          "equation": "h/p",
+          "count": 13
+        },
+        {
+          "equation": "c*h/(m*p)",
+          "count": 1
+        },
+        {
+          "equation": "c*h/p",
+          "count": 1
+        },
+        {
+          "equation": "h*p/(c*m)",
+          "count": 1
+        },
+        {
+          "equation": "h/(m*p)",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.9545454545454546,
+      "pow_rate": 0.09090909090909091,
+      "mean_ast_nodes": 6.409090909090909,
+      "mean_raw_ast_nodes": 4.7272727272727275,
+      "mean_redundancy_nodes": 0.18181818181818182,
+      "redundancy_rate": 0.09090909090909091,
+      "solved_redundancy_count": 1,
+      "mean_prior_distance": 6.363636363636363,
+      "extrap_mse": 1.438196277477374e+17,
+      "top_samples": [
+        {
+          "assumption": "The Corpuscular diffraction experiment confirms the wavelength",
+          "equation": "lam = h/p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Momentum is proportional to frequency.",
+          "equation": "lam = h/p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "corpuscles exhibit a de Broglie wavelength of lam = h/p",
+          "equation": "lam = h/p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_2var_div",
+      "tier": "tier1_synthetic",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 3,
+      "num_symbolic_exact": 3,
+      "pass_at_1": 0.09375,
+      "pass_at_1_ci95": [
+        0.01976718017328486,
+        0.2502269506837945
+      ],
+      "pass_at_16": 0.8870967741935484,
+      "pass_at_k_curve": {
+        "1": 0.09375,
+        "2": 0.18145161290322587,
+        "4": 0.33951612903225803,
+        "8": 0.5919354838709676,
+        "16": 0.8870967741935484,
+        "32": 1.0
+      },
+      "mean_reward": 0.1438888888888889,
+      "std_reward": 0.3775654019054836,
+      "max_reward": 1.25,
+      "syntax_rate": 0.84375,
+      "dim_ok_rate": 0.125,
+      "unique_equation_ratio": 0.7777777777777778,
+      "top_equations": [
+        {
+          "equation": "eta/r",
+          "count": 3
+        },
+        {
+          "equation": "eta*r/(m*tau)",
+          "count": 3
+        },
+        {
+          "equation": "eta*m/(r*tau)",
+          "count": 2
+        },
+        {
+          "equation": "eta*r",
+          "count": 2
+        },
+        {
+          "equation": "eta*r*sqrt(tau)/(pi*m)",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.8518518518518519,
+      "pow_rate": 0.18518518518518517,
+      "mean_ast_nodes": 9.407407407407407,
+      "mean_raw_ast_nodes": 8.407407407407407,
+      "mean_redundancy_nodes": 0.18518518518518517,
+      "redundancy_rate": 0.037037037037037035,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 9.37037037037037,
+      "extrap_mse": 5747820946723177.0,
+      "top_samples": [
+        {
+          "assumption": "The effusion flux is directly proportional to",
+          "equation": "phi = eta / r",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "In a porous medium, vapour diffusion occurs in",
+          "equation": "phi = eta / r",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "A porous chalk disc allows a steady mass effusion flux.",
+          "equation": "phi = eta/r",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.10888116067935288
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0
+      },
+      "mean_reward": -0.008563988095238093,
+      "std_reward": 0.1435649933947206,
+      "max_reward": 0.13,
+      "syntax_rate": 0.75,
+      "dim_ok_rate": 0.0625,
+      "unique_equation_ratio": 0.8333333333333334,
+      "top_equations": [
+        {
+          "equation": "pi*m*u*w/tau",
+          "count": 3
+        },
+        {
+          "equation": "0",
+          "count": 2
+        },
+        {
+          "equation": "0.0",
+          "count": 2
+        },
+        {
+          "equation": "m*sqrt(1/(tau**2*w))*Abs(u)/(2*pi) + 2*pi*u*w*sqrt(1/m)*Abs(tau)/m",
+          "count": 1
+        },
+        {
+          "equation": "pi*u/w",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.8333333333333334,
+      "pow_rate": 0.3333333333333333,
+      "mean_ast_nodes": 11.666666666666666,
+      "mean_raw_ast_nodes": 12.333333333333334,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 11.583333333333334,
+      "extrap_mse": 6.262843200664798,
+      "top_samples": [
+        {
+          "assumption": "a thin plate at ambient temperature with negligible thickness",
+          "equation": "gamma = 2.17265e+02 * m * (u / w) * sqrt(2 * pi / tau)",
+          "reward": 0.13,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Gamma is proportional to air jet velocity, inverse proportional to baffle slot width, and is independent of baffle mass, baffle mass velocity, baffle mass acceleration, baffle slot length, baffle slot perimeter, and strobe observation interval.",
+          "equation": "gamma = pi * u / w",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Under the ideal inviscid uncoupled baffle hypothesis, no",
+          "equation": "gamma = pi*m*u/(w*tau)",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "mercury",
+      "tier": "tier1",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": false,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.10888116067935288
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0
+      },
+      "mean_reward": -0.03153689622060867,
+      "std_reward": 0.1672503235634327,
+      "max_reward": 0.2520211614933773,
+      "syntax_rate": 0.65625,
+      "dim_ok_rate": 0.125,
+      "unique_equation_ratio": 1.0,
+      "top_equations": [
+        {
+          "equation": "G*M*e/(a**3*c**2)",
+          "count": 1
+        },
+        {
+          "equation": "3*pi*c*sqrt(1 - e**2)/(2*a**3*sqrt(G*M))",
+          "count": 1
+        },
+        {
+          "equation": "663.404456147733*pi",
+          "count": 1
+        },
+        {
+          "equation": "G*M*(1 - e**2)*(e + 1)/(a**3*c**2)",
+          "count": 1
+        },
+        {
+          "equation": "G*M*(1 - 2*e**2)*(1 - e**2)/(a*c**2*(e**2 + 1))",
+          "count": 1
+        }
+      ],
+      "div_rate": 1.0,
+      "pow_rate": 1.0,
+      "mean_ast_nodes": 24.80952380952381,
+      "mean_raw_ast_nodes": 31.0,
+      "mean_redundancy_nodes": 5.428571428571429,
+      "redundancy_rate": 0.6190476190476191,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 24.80952380952381,
+      "extrap_mse": 2.309385154250723e+17,
+      "top_samples": [
+        {
+          "assumption": "Central mass M and orbital semi-major axis a are the only",
+          "equation": "Delta_phi = (G * M * (1 - e^2)) / (a * c^2) * (1 - 2 * e^2) / (1 + e^2)",
+          "reward": 0.2520211614933773,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "A central mass M produces an inertial frame that experiences time dilation",
+          "equation": "Delta_phi = (2 * G * M / c^2) * (1 - (1 / sqrt(1 - e^2)))^2 / (2 * pi * a)",
+          "reward": 0.18051658838319534,
+          "is_solved": false,
+          "redundancy_nodes": 4
+        },
+        {
+          "assumption": "Newtonian gravity with the presence of a third body.",
+          "equation": "Delta_phi = (G*M) / (c^2*a*(1-e^2)) * (3*e^2-2*e^4+3*e^6-2*e^8) / (1-e^2)^2",
+          "reward": 0.1782815710639498,
+          "is_solved": false,
+          "redundancy_nodes": 5
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

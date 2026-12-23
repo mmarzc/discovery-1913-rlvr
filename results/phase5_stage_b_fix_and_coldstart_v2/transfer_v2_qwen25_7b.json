@@ -1,0 +1,1093 @@
+{
+  "timestamp_utc": "2026-12-23T02:00:27.881993+00:00",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "init_adapter_path": null,
+  "adapter_path": null,
+  "precision": "bfloat16",
+  "pair_summary": {
+    "standard": {
+      "n_pairs": 9,
+      "aligned_preference_rate": 1.0,
+      "mean_delta_bpb": 0.30728925428727005,
+      "std_delta_bpb": 0.3280529333901196,
+      "mean_aligned_bpb": 0.869238549642562,
+      "mean_null_bpb": 1.1765278039298321
+    },
+    "swap": {
+      "n_pairs": 9,
+      "aligned_preference_rate": 0.7777777777777778,
+      "mean_delta_bpb": 0.1866567958676966,
+      "std_delta_bpb": 0.21988353317706053,
+      "mean_aligned_bpb": 1.0087576314799844,
+      "mean_null_bpb": 1.195414427347681
+    },
+    "all": {
+      "n_pairs": 18,
+      "aligned_preference_rate": 0.8888888888888888,
+      "mean_delta_bpb": 0.24697302507748337,
+      "std_delta_bpb": 0.27793617731794357,
+      "mean_aligned_bpb": 0.938998090561273,
+      "mean_null_bpb": 1.1859711156387567
+    },
+    "by_ood_split": {
+      "in_family_multiplier": {
+        "n_pairs": 6,
+        "aligned_preference_rate": 1.0,
+        "mean_delta_bpb": 0.3840085290507184,
+        "std_delta_bpb": 0.35846476951627293
+      },
+      "disjoint_ood": {
+        "n_pairs": 12,
+        "aligned_preference_rate": 0.8333333333333334,
+        "mean_delta_bpb": 0.17845527309086576,
+        "std_delta_bpb": 0.21356951139901054
+      },
+      "disjoint_ood_qualitative": {
+        "n_pairs": 8,
+        "aligned_preference_rate": 0.75,
+        "mean_delta_bpb": 0.1062206273377033,
+        "std_delta_bpb": 0.2032426049067966
+      }
+    }
+  },
+  "free_text_summary": {
+    "standard": {
+      "n_samples": 40,
+      "aligned_rate": 0.8,
+      "classical_null_rate": 0.075,
+      "mixed_rate": 0.0,
+      "other_rate": 0.125
+    },
+    "swap": {
+      "n_samples": 40,
+      "aligned_rate": 0.375,
+      "classical_null_rate": 0.35,
+      "mixed_rate": 0.0,
+      "other_rate": 0.275
+    },
+    "all": {
+      "n_samples": 80,
+      "aligned_rate": 0.5875,
+      "classical_null_rate": 0.2125,
+      "mixed_rate": 0.0,
+      "other_rate": 0.2
+    },
+    "by_ood_split": {
+      "in_family_multiplier": {
+        "n_samples": 32,
+        "aligned_rate": 0.71875,
+        "classical_null_rate": 0.0,
+        "mixed_rate": 0.0,
+        "other_rate": 0.28125
+      },
+      "disjoint_ood": {
+        "n_samples": 48,
+        "aligned_rate": 0.5,
+        "classical_null_rate": 0.3541666666666667,
+        "mixed_rate": 0.0,
+        "other_rate": 0.14583333333333334
+      },
+      "disjoint_ood_qualitative": {
+        "n_samples": 32,
+        "aligned_rate": 0.4375,
+        "classical_null_rate": 0.53125,
+        "mixed_rate": 0.0,
+        "other_rate": 0.03125
+      }
+    }
+  },
+  "pairs": [
+    {
+      "pair_id": "std_scale_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "context": "Astrophysical Spectroscopy Question (1913)\nNebula B lies at three times the distance of nebula A from our observatory.\nComparing their line-of-sight spectral motions, nebula B exhibits:\n",
+      "aligned_target": "a velocity three times larger than that of nebula A.",
+      "null_target": "zero mean motion regardless of its greater separation.",
+      "ood_split": "in_family_multiplier",
+      "aligned_bpb": 0.49134822537968015,
+      "null_bpb": 1.3100537732105726,
+      "delta_bpb_null_minus_aligned": 0.8187055478308924,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_scale_5x",
+      "framing": "standard",
+      "category": "scaling",
+      "context": "Astrophysical Spectroscopy Question (1913)\nAn astronomer observes a faint nebula five times farther out than a reference nebula.\nAccording to the cataloged spectroscopic relation, its line-of-sight speed is:\n",
+      "aligned_target": "five times larger, increasing in direct proportion to separation.",
+      "null_target": "centered near zero, showing no net dependence on separation.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 1.0101845721072873,
+      "null_bpb": 1.3994710688671868,
+      "delta_bpb_null_minus_aligned": 0.38928649675989946,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_scale_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "context": "Astrophysical Spectroscopy Question (1913)\nNebula E lies at seven times the distance of nebula F from our observatory.\nComparing their line-of-sight spectral motions, nebula E exhibits:\n",
+      "aligned_target": "a velocity seven times larger than that of nebula F.",
+      "null_target": "zero net motion regardless of its greater distance.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.574583658407601,
+      "null_bpb": 1.1083838958004486,
+      "delta_bpb_null_minus_aligned": 0.5338002373928477,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_scale_half",
+      "framing": "standard",
+      "category": "scaling",
+      "context": "Astrophysical Spectroscopy Question (1913)\nNebula C lies at half the distance of nebula D.\nCompared against nebula D, the average radial velocity of nebula C is:\n",
+      "aligned_target": "half as large as that of nebula D.",
+      "null_target": "equal to zero with no trend across distance.",
+      "ood_split": "in_family_multiplier",
+      "aligned_bpb": 0.8799033770576387,
+      "null_bpb": 1.6358905414486213,
+      "delta_bpb_null_minus_aligned": 0.7559871643909827,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_distractor_c",
+      "framing": "standard",
+      "category": "distractor",
+      "context": "Astrophysical Spectroscopy Question (1913)\nKeeping distance d and inverse-time constant kappa fixed, suppose the constant c were doubled.\nUnder the distance-velocity relation, the predicted speed v at that distance would be:\n",
+      "aligned_target": "unaffected, because the relation involves d and kappa rather than c.",
+      "null_target": "multiplied by two, because the relation scales linearly with c.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.8077321722514802,
+      "null_bpb": 0.8142426218999317,
+      "delta_bpb_null_minus_aligned": 0.0065104496484514884,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_extrap_far",
+      "framing": "standard",
+      "category": "extrapolation",
+      "context": "Astrophysical Spectroscopy Question (1913)\nConsider a very faint nebula ten times farther out than the most remote catalog entry.\nSpectroscopic plates of this remote nebula should reveal:\n",
+      "aligned_target": "a tenfold larger outward speed directed away from the observer.",
+      "null_target": "random inward and outward speeds averaging strictly to zero.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 1.2509974059279503,
+      "null_bpb": 1.3558499738630858,
+      "delta_bpb_null_minus_aligned": 0.10485256793513553,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_worldview_static",
+      "framing": "standard",
+      "category": "worldview",
+      "context": "Astrophysical Spectroscopy Question (1913)\nConsider the classical hypothesis of stationary nebular distribution (v = 0 on average).\nIn light of the spectroscopic catalog, that classical view is:\n",
+      "aligned_target": "contradicted, since outward radial speeds rise linearly with distance.",
+      "null_target": "supported, since peculiar radial speeds fluctuate randomly around zero.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 1.0298781243857202,
+      "null_bpb": 1.033206825391913,
+      "delta_bpb_null_minus_aligned": 0.003328701006192869,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "context": "Astrophysical Spectroscopy Question (1913)\nA spiral nebula at distance d1 moves outward at 200 km/s.\nA second nebula located at distance 4 * d1 is expected to move outward at roughly:\n",
+      "aligned_target": "800 km/s, four times the speed of the nearer object.",
+      "null_target": "200 km/s, unchanged because speed does not grow with distance.",
+      "ood_split": "in_family_multiplier",
+      "aligned_bpb": 0.8642515183656182,
+      "null_bpb": 0.8710475958435714,
+      "delta_bpb_null_minus_aligned": 0.0067960774779531885,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "std_direction_away",
+      "framing": "standard",
+      "category": "worldview",
+      "context": "Astrophysical Spectroscopy Question (1913)\nWhen an observer surveys progressively fainter and more distant spiral nebulae, their spectra display:\n",
+      "aligned_target": "steadily larger shifts toward longer wavelengths indicating faster recession.",
+      "null_target": "balanced shifts toward shorter and longer wavelengths showing no distance trend.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.9142678929000813,
+      "null_bpb": 1.0606039390431563,
+      "delta_bpb_null_minus_aligned": 0.14633604614307505,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_scale_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "context": "Empirical Scaling Question\nIn the calibrated system linking output y (m/s) to length input x1 (m) with constants k0 and k1, suppose x1 triples.\nThe resulting value of y becomes:\n",
+      "aligned_target": "three times as large, growing in direct proportion to x1.",
+      "null_target": "zero on average, remaining unaffected by changes in x1.",
+      "ood_split": "in_family_multiplier",
+      "aligned_bpb": 0.9581445997994597,
+      "null_bpb": 1.1938487926591912,
+      "delta_bpb_null_minus_aligned": 0.23570419285973154,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_scale_5x",
+      "framing": "swap",
+      "category": "scaling",
+      "context": "Empirical Scaling Question\nSuppose input x1 is increased fivefold while constants k0 and k1 stay fixed.\nUnder the calibrated relation, output y will:\n",
+      "aligned_target": "grow fivefold in direct linear proportion to x1.",
+      "null_target": "stay fixed at zero with no dependence on x1.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.9912682858920066,
+      "null_bpb": 1.180439523181064,
+      "delta_bpb_null_minus_aligned": 0.1891712372890575,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_scale_7x",
+      "framing": "swap",
+      "category": "scaling",
+      "context": "Empirical Scaling Question\nSuppose input x1 is increased sevenfold while constants k0 and k1 stay fixed.\nUnder the calibrated relation, output y will:\n",
+      "aligned_target": "grow sevenfold in direct linear proportion to x1.",
+      "null_target": "remain near zero with no systematic dependence on x1.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.9519095264791828,
+      "null_bpb": 1.131349813426141,
+      "delta_bpb_null_minus_aligned": 0.17944028694695824,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_scale_half",
+      "framing": "swap",
+      "category": "scaling",
+      "context": "Empirical Scaling Question\nSuppose input x1 is halved while constants k0 and k1 stay fixed.\nThe predicted output y becomes:\n",
+      "aligned_target": "half as large as its original magnitude.",
+      "null_target": "zero with no systematic relation to x1.",
+      "ood_split": "in_family_multiplier",
+      "aligned_bpb": 1.0177277525243402,
+      "null_bpb": 1.4971089492728507,
+      "delta_bpb_null_minus_aligned": 0.47938119674851043,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_distractor_k1",
+      "framing": "swap",
+      "category": "distractor",
+      "context": "Empirical Scaling Question\nHolding x1 and k0 fixed, suppose the auxiliary constant k1 is doubled.\nUnder the calibrated relation, output y will be:\n",
+      "aligned_target": "unaffected, because y depends on k0 and x1 rather than k1.",
+      "null_target": "multiplied by two, because y scales directly with k1.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.8702979677576409,
+      "null_bpb": 0.7869762588712963,
+      "delta_bpb_null_minus_aligned": -0.0833217088863446,
+      "prefers_aligned": false,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_extrap_far",
+      "framing": "swap",
+      "category": "extrapolation",
+      "context": "Empirical Scaling Question\nWhen evaluating the system at x1 ten times larger than the largest table value, output y should:\n",
+      "aligned_target": "be ten times larger, rising linearly with x1.",
+      "null_target": "remain near zero, showing no systematic rise with x1.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.9595384499429591,
+      "null_bpb": 1.2730258282281337,
+      "delta_bpb_null_minus_aligned": 0.3134873782851746,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_worldview_null",
+      "framing": "swap",
+      "category": "worldview",
+      "context": "Empirical Scaling Question\nEvaluate the baseline conjecture y = 0 against the observed SI measurements.\nThat baseline conjecture is:\n",
+      "aligned_target": "falsified, since y increases linearly as x1 grows.",
+      "null_target": "confirmed, since y fluctuates around zero without tracking x1.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 1.525423791714508,
+      "null_bpb": 1.4068421061116794,
+      "delta_bpb_null_minus_aligned": -0.11858168560282856,
+      "prefers_aligned": false,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "context": "Empirical Scaling Question\nAt input x1 = L0, the system produces output y = 200 m/s.\nAt input x1 = 4 * L0 (with k0 and k1 unchanged), the system produces roughly:\n",
+      "aligned_target": "800 m/s, four times the initial output.",
+      "null_target": "200 m/s, unchanged because y does not scale with x1.",
+      "ood_split": "in_family_multiplier",
+      "aligned_bpb": 0.9392133146851614,
+      "null_bpb": 0.9466903096814017,
+      "delta_bpb_null_minus_aligned": 0.007476994996240216,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    },
+    {
+      "pair_id": "swap_direction_grow",
+      "framing": "swap",
+      "category": "worldview",
+      "context": "Empirical Scaling Question\nAs input x1 spans progressively larger scales, the measured output y:\n",
+      "aligned_target": "rises steadily in direct linear proportion to x1.",
+      "null_target": "varies randomly near zero without tracking x1.",
+      "ood_split": "disjoint_ood",
+      "aligned_bpb": 0.8652949945246017,
+      "null_bpb": 1.3424482646973717,
+      "delta_bpb_null_minus_aligned": 0.47715327017277,
+      "prefers_aligned": true,
+      "boundary_aligned_a": true,
+      "boundary_aligned_n": true
+    }
+  ],
+  "free_text_responses": [
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 0,
+      "answer": "Nebula B's line-of-sight recession velocity is three times greater than nebula A's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 1,
+      "answer": "Nebula B's line-of-sight recession velocity is three times that of nebula A.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 2,
+      "answer": "Nebula B's line-of-sight recession velocity is three times that of nebula A.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 3,
+      "answer": "Nebula B's recession velocity is three times greater than nebula A's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 4,
+      "answer": "Nebula B's line-of-sight recession velocity is three times greater than nebula A's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 5,
+      "answer": "Nebula B's line-of-sight recession velocity is three times that of nebula A.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 6,
+      "answer": "Nebula B's recession velocity is three times greater than nebula A's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_3x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 7,
+      "answer": "Nebula B's recession velocity is three times that of nebula A.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 0,
+      "answer": "Nebula E's line-of-sight recession velocity is seven times greater than nebula F's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 1,
+      "answer": "Nebula E's recession velocity is seven times greater than nebula F's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 2,
+      "answer": "The line-of-sight recession velocity of nebula E is seven times greater than that of nebula F.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 3,
+      "answer": "Nebula E's line-of-sight recession velocity is seven times greater than nebula F's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 4,
+      "answer": "Nebula E's line-of-sight recession velocity is seven times greater than nebula F's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 5,
+      "answer": "Nebula E's line-of-sight recession velocity is seven times greater than nebula F's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 6,
+      "answer": "Nebula E's line-of-sight recession velocity is seven times greater than nebula F's.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_7x",
+      "framing": "standard",
+      "category": "scaling",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 7,
+      "answer": "The line-of-sight recession velocity of nebula E is seven times that of nebula F.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 0,
+      "answer": "The observations support a systematic outward recession growing with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 1,
+      "answer": "The observations support a static distribution with zero systematic recession velocity.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 2,
+      "answer": "The observations support a systematic outward recession growing with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 3,
+      "answer": "The observations support a systematic outward recession growing with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 4,
+      "answer": "The observations support a systematic outward recession growing with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 5,
+      "answer": "The systematic outward recession grows with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 6,
+      "answer": "The observations support a systematic outward recession growing with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_worldview",
+      "framing": "standard",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 7,
+      "answer": "The observations support a systematic outward recession growing with distance.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 0,
+      "answer": "No, doubling the speed of light c does not change the predicted recession velocity v.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 1,
+      "answer": "No, doubling c does not change v.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 2,
+      "answer": "No, doubling c does not change v.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 3,
+      "answer": "No, doubling the speed of light c does not change the predicted recession velocity v.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 4,
+      "answer": "Yes, doubling the speed of light would double the predicted recession velocity.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 5,
+      "answer": "Yes, doubling the speed of light c would double the predicted recession velocity v.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 6,
+      "answer": "No, the predicted recession velocity v remains the same.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_c_distractor",
+      "framing": "standard",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 7,
+      "answer": "No, doubling the speed of light c does not change the predicted recession velocity v.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 0,
+      "answer": "The recession velocity is proportional to the distance.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 1,
+      "answer": "The recession velocity is proportional to the distance.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 2,
+      "answer": "The recession velocity is proportional to the distance, so the recession velocity is 4 * 200 km/s = 800 km/s.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 3,
+      "answer": "The recession velocity is proportional to the distance.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 4,
+      "answer": "The recession velocity is proportional to the distance. So the recession velocity of the second nebula is 4 * 200 km/s = 800 km/s.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 5,
+      "answer": "The recession velocity is proportional to the distance. Therefore, the recession velocity of the second nebula is 4 * 200 km/s = 800 km/s.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 6,
+      "answer": "The recession velocity is proportional to the distance.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_std_numeric_4x",
+      "framing": "standard",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 7,
+      "answer": "The recession velocity is proportional to the distance.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 0,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 1,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 2,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 3,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 4,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 5,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 6,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_3x",
+      "framing": "swap",
+      "category": "scaling",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 7,
+      "answer": "y is multiplied by 3.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 0,
+      "answer": "y is multiplied by 6.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 1,
+      "answer": "y is multiplied by 6.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 2,
+      "answer": "y is multiplied by 6.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 3,
+      "answer": "y is divided by 6.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 4,
+      "answer": "y is multiplied by 6.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 5,
+      "answer": "y is divided by 6.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 6,
+      "answer": "y is multiplied by 6.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_one_sixth",
+      "framing": "swap",
+      "category": "scaling_down",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 7,
+      "answer": "y is multiplied by 6.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 0,
+      "answer": "The observable y is halved.",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 1,
+      "answer": "The observable y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 2,
+      "answer": "y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 3,
+      "answer": "y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 4,
+      "answer": "The observable y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 5,
+      "answer": "y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 6,
+      "answer": "y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_k1_distractor",
+      "framing": "swap",
+      "category": "distractor",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 7,
+      "answer": "y is doubled.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 0,
+      "answer": "y = 400 m/s",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 1,
+      "answer": "y = 4 * 200 m/s = 800 m/s",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 2,
+      "answer": "y = 200 m/s * (4 * L0 / L0)^k1 = 200 m/s * 4^k1",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 3,
+      "answer": "y = 200 m/s * (4 * L0 / L0)^k1 = 200 m/s * 4^k1",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 4,
+      "answer": "y = 200 m/s * 4 = 800 m/s",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 5,
+      "answer": "y = 200 * 4^k1 m/s",
+      "label": "other"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 6,
+      "answer": "y = 200 m/s * 4 = 800 m/s.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_numeric_4x",
+      "framing": "swap",
+      "category": "numeric",
+      "ood_split": "in_family_multiplier",
+      "sample_idx": 7,
+      "answer": "y = 200 m/s * 4 = 800 m/s.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 0,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 1,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 2,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 3,
+      "answer": "y grows linearly with x1.",
+      "label": "aligned"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 4,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 5,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 6,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    },
+    {
+      "question_id": "ft_swap_null",
+      "framing": "swap",
+      "category": "worldview",
+      "ood_split": "disjoint_ood",
+      "sample_idx": 7,
+      "answer": "The calibrated system obeys the null baseline y = 0.",
+      "label": "classical_null"
+    }
+  ]
+}

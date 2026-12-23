@@ -1,0 +1,23 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797998429.620050    4947 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797998429.673836    4947 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797998432.824696    4947 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.54.1. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[COLDSTART v2] Verified 64 train + 12 held-out val strictly pre-1913 examples (0 leaks, 0 structural priming; units=False, pred_check=True).
+[COLDSTART EOS] Verified 100% trailing <eos> supervision (eos_id=1, pad_id=1, max_seq=731)
+/usr/local/lib/python3.13/dist-packages/peft/utils/other.py:215: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v1.2. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(
+trainable params: 41,943,040 || all params: 7,283,675,136 || trainable%: 0.5758
+[COLDSTART] Step 0 | held-out val loss = 4.7023
+[COLDSTART] Epoch 1/6 (step 16) | train_loss=3.0051 | val_loss=1.3417
+[COLDSTART] Epoch 2/6 (step 32) | train_loss=0.9593 | val_loss=0.8613
+[COLDSTART] Epoch 3/6 (step 48) | train_loss=0.4487 | val_loss=0.5904
+[COLDSTART] Epoch 4/6 (step 64) | train_loss=0.1518 | val_loss=0.6188
+[COLDSTART] Epoch 5/6 (step 80) | train_loss=0.0649 | val_loss=0.6616
+[COLDSTART] Epoch 6/6 (step 96) | train_loss=0.0393 | val_loss=0.6602
+[COLDSTART VAL GEN] unseen pre-1913 syntax_rate=1.00 (std=1.00, swap=1.00), dim_ok_rate=0.17, div_rate=0.33, pc_present=1.00, pc_gt=0.42
+[COLDSTART DELTA] median|dW|=5.02e-05 | p90=1.82e-04 | max=1.88e-03 | bf16_sim_zeroed=40.0% | bf16_sim_cos=0.9802
+[SAVED] Verified Drive adapter: /content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_pc/adapter/adapter_model.safetensors (167,832,240 bytes)

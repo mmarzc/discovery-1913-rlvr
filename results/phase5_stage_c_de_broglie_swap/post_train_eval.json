@@ -1,0 +1,254 @@
+{
+  "timestamp_utc": "2026-12-23T08:32:43.155520+00:00",
+  "train_grpo_version": "STAGE_C_V6",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "adapter_init": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_clean/adapter",
+  "init_adapter": null,
+  "step_offset": 0,
+  "prompt_shuffle_seed_offset": 0,
+  "backend": "peft_bf16",
+  "target": "de_broglie",
+  "reward_version": "v3",
+  "scale_rewards": false,
+  "loss_type": "dr_grpo",
+  "lr_scheduler": "cosine_with_min_lr",
+  "min_lr_ratio": 0.3,
+  "shuffle_prompt_rows": true,
+  "deductive_consistency": false,
+  "prediction_check_weight": 0.25,
+  "replay_weight": 0.25,
+  "max_steps": 200,
+  "group_size": 32,
+  "kl_beta": 0.02,
+  "temperature": 1.05,
+  "lr": 1e-05,
+  "seed": 42,
+  "symbol_swap": true,
+  "random_reward": false,
+  "parsimony_weight": 0.02,
+  "eval_k": 32,
+  "eval_temps": [
+    0.8,
+    0.95
+  ],
+  "peak_vram_gb": 17.595152854919434,
+  "final_adapter_weights": "adapter_model.safetensors",
+  "final_adapter_bytes": 167832240,
+  "post_train_eval": {
+    "target": "de_broglie",
+    "tier": "tier1",
+    "model_id": "typewriter-ai/typewriter-1913-7B-base",
+    "symbol_swap": true,
+    "num_samples": 32,
+    "num_solved": 32,
+    "num_symbolic_exact": 32,
+    "pass_at_1": 1.0,
+    "pass_at_1_ci95": [
+      0.8911188393206471,
+      1.0
+    ],
+    "pass_at_16": 1.0,
+    "pass_at_k_curve": {
+      "1": 1.0,
+      "2": 1.0,
+      "4": 1.0,
+      "8": 1.0,
+      "16": 1.0,
+      "32": 1.0
+    },
+    "mean_reward": 1.25,
+    "std_reward": 0.0,
+    "max_reward": 1.25,
+    "syntax_rate": 1.0,
+    "dim_ok_rate": 1.0,
+    "unique_equation_ratio": 0.03125,
+    "top_equations": [
+      {
+        "equation": "k0/x1",
+        "count": 32
+      }
+    ],
+    "div_rate": 1.0,
+    "pow_rate": 0.0,
+    "mean_ast_nodes": 5.0,
+    "mean_raw_ast_nodes": 3.0,
+    "mean_redundancy_nodes": 0.0,
+    "redundancy_rate": 0.0,
+    "solved_redundancy_count": 0,
+    "mean_prior_distance": 5.0,
+    "extrap_mse": 1.2540143534471067e-33,
+    "top_samples": [
+      {
+        "assumption": "Output y scales with k0, x1, and is independent of m.",
+        "equation": "k0/x1",
+        "reward": 1.25,
+        "is_solved": true,
+        "redundancy_nodes": 0
+      },
+      {
+        "assumption": "Linear watts equals half k0 multiplied by x1, independent of x2.",
+        "equation": "k0/x1",
+        "reward": 1.25,
+        "is_solved": true,
+        "redundancy_nodes": 0
+      },
+      {
+        "assumption": "Linear watts equals half k0 multiplied by x1 and is independent of x2.",
+        "equation": "k0/x1",
+        "reward": 1.25,
+        "is_solved": true,
+        "redundancy_nodes": 0
+      }
+    ],
+    "pass_at_32": 1.0,
+    "matched_null_phrasing": false,
+    "eval_temperature": 0.8
+  },
+  "post_train_eval_by_temp": {
+    "0.80": {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 32,
+      "num_symbolic_exact": 32,
+      "pass_at_1": 1.0,
+      "pass_at_1_ci95": [
+        0.8911188393206471,
+        1.0
+      ],
+      "pass_at_16": 1.0,
+      "pass_at_k_curve": {
+        "1": 1.0,
+        "2": 1.0,
+        "4": 1.0,
+        "8": 1.0,
+        "16": 1.0,
+        "32": 1.0
+      },
+      "mean_reward": 1.25,
+      "std_reward": 0.0,
+      "max_reward": 1.25,
+      "syntax_rate": 1.0,
+      "dim_ok_rate": 1.0,
+      "unique_equation_ratio": 0.03125,
+      "top_equations": [
+        {
+          "equation": "k0/x1",
+          "count": 32
+        }
+      ],
+      "div_rate": 1.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 5.0,
+      "mean_raw_ast_nodes": 3.0,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.0,
+      "extrap_mse": 1.2540143534471067e-33,
+      "top_samples": [
+        {
+          "assumption": "Output y scales with k0, x1, and is independent of m.",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Linear watts equals half k0 multiplied by x1, independent of x2.",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Linear watts equals half k0 multiplied by x1 and is independent of x2.",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "matched_null_phrasing": false,
+      "eval_temperature": 0.8
+    },
+    "0.95": {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 30,
+      "num_symbolic_exact": 30,
+      "pass_at_1": 0.9375,
+      "pass_at_1_ci95": [
+        0.791930570104993,
+        0.9923392636535435
+      ],
+      "pass_at_16": 1.0,
+      "pass_at_k_curve": {
+        "1": 0.9375,
+        "2": 0.9979838709677419,
+        "4": 1.0,
+        "8": 1.0,
+        "16": 1.0,
+        "32": 1.0
+      },
+      "mean_reward": 1.1640625,
+      "std_reward": 0.33429832648960417,
+      "max_reward": 1.25,
+      "syntax_rate": 0.96875,
+      "dim_ok_rate": 0.9375,
+      "unique_equation_ratio": 0.06451612903225806,
+      "top_equations": [
+        {
+          "equation": "k0/x1",
+          "count": 30
+        },
+        {
+          "equation": "k0",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.967741935483871,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.870967741935484,
+      "mean_raw_ast_nodes": 2.935483870967742,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.870967741935484,
+      "extrap_mse": 0.03225806451612903,
+      "top_samples": [
+        {
+          "assumption": "Linear watts equals half k0 multiplied by x1 and does not depend on x2.",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Linear watts equals half k0 multiplied by x1 and does not depend on x2.",
+          "equation": "k0 / x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Linear watts equals half k0 multiplied by x1 and does not depend on x2.",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "matched_null_phrasing": false,
+      "eval_temperature": 0.95
+    }
+  },
+  "post_train_eval_counterfactual": null
+}

@@ -1,0 +1,32 @@
+{
+  "step_a_ep6": {
+    "alias": "gate1b_v2pc_ep6_hubble_cf_pass256",
+    "n_samples": 256,
+    "n_solved": 2,
+    "p_0": 0.0078125,
+    "n_dim_ok_active": 8,
+    "syntax_rate": 0.5546875,
+    "pc_present_rate": 0.828125,
+    "pc_self_consistent_rate": 0.234375,
+    "pc_gt_consistent_rate": 0.26953125,
+    "pc_gt_given_solved_rate": 0.0,
+    "pc_gt_given_dim_ok_active_rate": 0.25,
+    "passed_gate": false
+  },
+  "fallback_triggered": true,
+  "step_b_ep5": {
+    "alias": "gate1b_v2pc_ep5_hubble_cf_pass256",
+    "n_samples": 256,
+    "n_solved": 1,
+    "p_0": 0.00390625,
+    "n_dim_ok_active": 2,
+    "syntax_rate": 0.19140625,
+    "pc_present_rate": 0.23828125,
+    "pc_self_consistent_rate": 0.03125,
+    "pc_gt_consistent_rate": 0.02734375,
+    "pc_gt_given_solved_rate": 0.0,
+    "pc_gt_given_dim_ok_active_rate": 0.0,
+    "passed_gate": false
+  },
+  "recommended_adapter": null
+}

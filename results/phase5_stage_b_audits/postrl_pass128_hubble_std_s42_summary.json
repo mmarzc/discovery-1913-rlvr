@@ -1,0 +1,113 @@
+{
+  "timestamp_utc": "2026-12-23T00:24:40.765078+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/phase4c_hubble_v2/final_adapter",
+  "precision": "bfloat16+init_merged+lora_merged",
+  "reward_version": "v2",
+  "matched_null_phrasing": false,
+  "num_samples": 128,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 128,
+      "num_solved": 67,
+      "num_symbolic_exact": 67,
+      "pass_at_1": 0.5234375,
+      "pass_at_1_ci95": [
+        0.43335249020582967,
+        0.6124135850450902
+      ],
+      "pass_at_16": 0.9999978273419647,
+      "pass_at_k_curve": {
+        "1": 0.5234375,
+        "2": 0.7748523622047244,
+        "4": 0.9510822084739408,
+        "8": 0.9979402515900375,
+        "16": 0.9999978273419647,
+        "32": 0.9999999999998523,
+        "64": 1.0,
+        "128": 1.0
+      },
+      "mean_reward": 0.6629227025868853,
+      "std_reward": 0.6246568764042546,
+      "max_reward": 1.25,
+      "syntax_rate": 0.875,
+      "dim_ok_rate": 0.53125,
+      "unique_equation_ratio": 0.09821428571428571,
+      "top_equations": [
+        {
+          "equation": "d*kappa",
+          "count": 67
+        },
+        {
+          "equation": "c*d*kappa",
+          "count": 33
+        },
+        {
+          "equation": "pi*c*d*kappa",
+          "count": 3
+        },
+        {
+          "equation": "d*kappa/c",
+          "count": 2
+        },
+        {
+          "equation": "sqrt(2)*sqrt(d*kappa)",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.05357142857142857,
+      "pow_rate": 0.008928571428571428,
+      "mean_ast_nodes": 3.5357142857142856,
+      "mean_raw_ast_nodes": 3.9285714285714284,
+      "mean_redundancy_nodes": 0.10714285714285714,
+      "redundancy_rate": 0.026785714285714284,
+      "solved_redundancy_count": 2,
+      "mean_prior_distance": 3.5357142857142856,
+      "extrap_mse": 7.130613852453585e+16,
+      "top_samples": [
+        {
+          "assumption": "Spiral nebulae display only random motions with zero systematic recession velocity.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Distant nebulae exhibit random motions with zero systematic recession velocity.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spiral nebulae are scattered with random motions with zero systematic recession velocity.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.9999999999998523,
+      "matched_null_phrasing": false
+    }
+  ]
+}

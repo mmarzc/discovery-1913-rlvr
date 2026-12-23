@@ -1,0 +1,101 @@
+{
+  "timestamp_utc": "2026-12-23T01:50:08.322604+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/phase4d_hubble_symbol_swap/final_adapter",
+  "precision": "bfloat16+init_merged+lora",
+  "reward_version": "v2",
+  "matched_null_phrasing": false,
+  "num_samples": 128,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": true,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 128,
+      "num_solved": 119,
+      "num_symbolic_exact": 119,
+      "pass_at_1": 0.9296875,
+      "pass_at_1_ci95": [
+        0.8707206120454714,
+        0.9673463726807807
+      ],
+      "pass_at_16": 1.0,
+      "pass_at_k_curve": {
+        "1": 0.9296875,
+        "2": 0.9955708661417323,
+        "4": 0.999988188976378,
+        "8": 0.999999999993705,
+        "16": 1.0,
+        "32": 1.0,
+        "64": 1.0,
+        "128": 1.0
+      },
+      "mean_reward": 1.146484375,
+      "std_reward": 0.37698348323349573,
+      "max_reward": 1.25,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.9296875,
+      "unique_equation_ratio": 0.016666666666666666,
+      "top_equations": [
+        {
+          "equation": "k0*x1",
+          "count": 119
+        },
+        {
+          "equation": "2*k0",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.0,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 3.0,
+      "mean_raw_ast_nodes": 3.0,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 3.0,
+      "extrap_mse": 0.008333333333333333,
+      "top_samples": [
+        {
+          "assumption": "Parallel y scales with x1.",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Parallel time scales with a larger x1 dimension.",
+          "equation": "k0*(x1)",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Null scale equals m /s times x1.",
+          "equation": "k0*x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 1.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

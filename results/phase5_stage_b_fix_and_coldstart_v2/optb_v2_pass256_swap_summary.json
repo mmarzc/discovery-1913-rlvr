@@ -1,0 +1,290 @@
+{
+  "timestamp_utc": "2026-12-23T03:09:18.971472+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_coldstart/adapter",
+  "adapter_path": null,
+  "precision": "bfloat16+init_merged",
+  "reward_version": "v3",
+  "matched_null_phrasing": false,
+  "num_samples": 256,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": true,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 256,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.014306362729039346
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0,
+        "256": 0.0
+      },
+      "mean_reward": -0.23739583333333333,
+      "std_reward": 0.05756704650883178,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.046875,
+      "dim_ok_rate": 0.0,
+      "unique_equation_ratio": 0.6666666666666666,
+      "top_equations": [
+        {
+          "equation": "k0",
+          "count": 5
+        },
+        {
+          "equation": "sqrt(pi)",
+          "count": 1
+        },
+        {
+          "equation": "pi*k0",
+          "count": 1
+        },
+        {
+          "equation": "k0/2",
+          "count": 1
+        },
+        {
+          "equation": "pi**2*k0",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.4166666666666667,
+      "pow_rate": 0.08333333333333333,
+      "mean_ast_nodes": 2.9166666666666665,
+      "mean_raw_ast_nodes": 3.3333333333333335,
+      "mean_redundancy_nodes": 0.6666666666666666,
+      "redundancy_rate": 0.16666666666666666,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 2.9166666666666665,
+      "extrap_mse": 8.333333333333333e+16,
+      "top_samples": [
+        {
+          "assumption": "A linear function of x1 and y scales with the independent variable in linear terms of the inverse square of x1, independent of k0.",
+          "equation": "k0 / x1",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The meter scale divides linearly with the square root of the length, independent of the velocity scale.",
+          "equation": "sqrt(1/pi)*(x1)*(k1)",
+          "reward": 0.11000000000000001,
+          "is_solved": false,
+          "redundancy_nodes": 2
+        },
+        {
+          "assumption": "Linear scale equals inverse time scale divided by linear scale.",
+          "equation": "k0",
+          "reward": 0.0,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 256,
+      "num_solved": 2,
+      "num_symbolic_exact": 2,
+      "pass_at_1": 0.0078125,
+      "pass_at_1_ci95": [
+        0.0009475342881076177,
+        0.027934914204054306
+      ],
+      "pass_at_16": 0.1213235294117645,
+      "pass_at_k_curve": {
+        "1": 0.0078125,
+        "2": 0.015594362745098067,
+        "4": 0.03106617647058818,
+        "8": 0.0616421568627451,
+        "16": 0.1213235294117645,
+        "32": 0.23480392156862706,
+        "64": 0.4382352941176467,
+        "128": 0.7509803921568626,
+        "256": 1.0
+      },
+      "mean_reward": -0.22369655456576223,
+      "std_reward": 0.14555046699951196,
+      "max_reward": 1.25,
+      "syntax_rate": 0.05859375,
+      "dim_ok_rate": 0.0078125,
+      "unique_equation_ratio": 0.7333333333333333,
+      "top_equations": [
+        {
+          "equation": "k0/pi",
+          "count": 3
+        },
+        {
+          "equation": "k0/x1",
+          "count": 2
+        },
+        {
+          "equation": "k0",
+          "count": 2
+        },
+        {
+          "equation": "0.0754595089821076*k0*x1",
+          "count": 1
+        },
+        {
+          "equation": "x1/x2",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.6,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.866666666666666,
+      "mean_raw_ast_nodes": 4.866666666666666,
+      "mean_redundancy_nodes": 0.26666666666666666,
+      "redundancy_rate": 0.13333333333333333,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.866666666666666,
+      "extrap_mse": 1.3333333333333333e+17,
+      "top_samples": [
+        {
+          "assumption": "Linear watts scales with x1 and with x2, inversely with k1, independent of k1.",
+          "equation": "k0 / x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Linear wave length y scales with k0, inversely with mass-type input, and directly with length-",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Linear y scales with x1 and x2 and with k0 only.",
+          "equation": "(x1) / (x2)",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.23480392156862706,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_2var_div",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": true,
+      "num_samples": 256,
+      "num_solved": 7,
+      "num_symbolic_exact": 7,
+      "pass_at_1": 0.02734375,
+      "pass_at_1_ci95": [
+        0.011062786808498141,
+        0.05552459054714248
+      ],
+      "pass_at_16": 0.36703235081831953,
+      "pass_at_k_curve": {
+        "1": 0.02734375,
+        "2": 0.054044117647058854,
+        "4": 0.10556516567287955,
+        "8": 0.20143065085851486,
+        "16": 0.36703235081831953,
+        "32": 0.6119633341562427,
+        "64": 0.8701883271433267,
+        "128": 0.992818217944312,
+        "256": 1.0
+      },
+      "mean_reward": -0.19895833333333335,
+      "std_reward": 0.24873159130655054,
+      "max_reward": 1.25,
+      "syntax_rate": 0.0625,
+      "dim_ok_rate": 0.02734375,
+      "unique_equation_ratio": 0.4375,
+      "top_equations": [
+        {
+          "equation": "k0/x1",
+          "count": 7
+        },
+        {
+          "equation": "k0*x1",
+          "count": 2
+        },
+        {
+          "equation": "k0/pi",
+          "count": 2
+        },
+        {
+          "equation": "k0",
+          "count": 2
+        },
+        {
+          "equation": "k0/2",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.6875,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 4.0,
+      "mean_raw_ast_nodes": 2.75,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.0,
+      "extrap_mse": 16674838.764759263,
+      "top_samples": [
+        {
+          "assumption": "Output flux y scales with x1, independent of k0, directly across x1 scales with independent k0, divided by x1 scales with independent k0.",
+          "equation": "k0/x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Output flux y scales with the product of x1 and k0, independent of k2.",
+          "equation": "k0 / x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Output flux y crosses x1 scales with the independent length-type variable and does not scale with mass constant, independent of length, divided by mass.",
+          "equation": "k0 / x1",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.6119633341562427,
+      "matched_null_phrasing": false
+    }
+  ]
+}

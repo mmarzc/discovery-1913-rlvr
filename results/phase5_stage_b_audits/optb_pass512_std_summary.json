@@ -1,0 +1,382 @@
+{
+  "timestamp_utc": "2026-12-22T23:59:25.069321+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": null,
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "precision": "bfloat16+lora_merged",
+  "reward_version": "v2",
+  "matched_null_phrasing": false,
+  "num_samples": 512,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 512,
+      "num_solved": 5,
+      "num_symbolic_exact": 5,
+      "pass_at_1": 0.009765625,
+      "pass_at_1_ci95": [
+        0.003178260799806742,
+        0.022641620687225916
+      ],
+      "pass_at_16": 0.1473254227350076,
+      "pass_at_k_curve": {
+        "1": 0.009765625,
+        "2": 0.019454806751467713,
+        "4": 0.03860563740661638,
+        "8": 0.07600964686098499,
+        "16": 0.1473254227350076,
+        "32": 0.276751656993235,
+        "64": 0.4885291996033554,
+        "128": 0.7642458199739783,
+        "256": 0.9693597437898647,
+        "512": 1.0
+      },
+      "mean_reward": -0.1392049157856766,
+      "std_reward": 0.2022516092529429,
+      "max_reward": 1.17,
+      "syntax_rate": 0.296875,
+      "dim_ok_rate": 0.025390625,
+      "unique_equation_ratio": 0.40789473684210525,
+      "top_equations": [
+        {
+          "equation": "c*d*kappa",
+          "count": 40
+        },
+        {
+          "equation": "pi*c*d*kappa",
+          "count": 23
+        },
+        {
+          "equation": "c**2*d*kappa",
+          "count": 13
+        },
+        {
+          "equation": "c*d*kappa/2",
+          "count": 6
+        },
+        {
+          "equation": "d*kappa",
+          "count": 5
+        }
+      ],
+      "div_rate": 0.3355263157894737,
+      "pow_rate": 0.3223684210526316,
+      "mean_ast_nodes": 5.256578947368421,
+      "mean_raw_ast_nodes": 7.526315789473684,
+      "mean_redundancy_nodes": 1.388157894736842,
+      "redundancy_rate": 0.35526315789473684,
+      "solved_redundancy_count": 5,
+      "mean_prior_distance": 5.25,
+      "extrap_mse": 4.2188237645509126e+17,
+      "top_samples": [
+        {
+          "assumption": "Distance to faint nebulous wisps precedes a constant ratio over long wave-lengths.",
+          "equation": "kappa * d * c / c",
+          "reward": 1.17,
+          "is_solved": true,
+          "redundancy_nodes": 4
+        },
+        {
+          "assumption": "Radial nebulae with random motion have a computed speed of light of one meter a year.",
+          "equation": "kappa / c * d * c",
+          "reward": 1.17,
+          "is_solved": true,
+          "redundancy_nodes": 4
+        },
+        {
+          "assumption": "Radial velocity of faint nebulous stars follows a linear relation over distance and kappa.",
+          "equation": "kappa * d * c / c",
+          "reward": 1.17,
+          "is_solved": true,
+          "redundancy_nodes": 4
+        }
+      ],
+      "pass_at_32": 0.276751656993235,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 512,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.007178950026259401
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0,
+        "256": 0.0,
+        "512": 0.0
+      },
+      "mean_reward": -0.18103744450833664,
+      "std_reward": 0.12601326881938374,
+      "max_reward": 0.18333333333333335,
+      "syntax_rate": 0.234375,
+      "dim_ok_rate": 0.001953125,
+      "unique_equation_ratio": 0.75,
+      "top_equations": [
+        {
+          "equation": "c*h*m*p",
+          "count": 9
+        },
+        {
+          "equation": "c**2*h*m*p",
+          "count": 5
+        },
+        {
+          "equation": "pi*c*h*m*p",
+          "count": 5
+        },
+        {
+          "equation": "pi*c**2*m",
+          "count": 3
+        },
+        {
+          "equation": "h*m*p",
+          "count": 3
+        }
+      ],
+      "div_rate": 0.35833333333333334,
+      "pow_rate": 0.4,
+      "mean_ast_nodes": 6.65,
+      "mean_raw_ast_nodes": 9.5,
+      "mean_redundancy_nodes": 1.65,
+      "redundancy_rate": 0.3416666666666667,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 6.641666666666667,
+      "extrap_mse": 2.3725205269379242e+17,
+      "top_samples": [
+        {
+          "assumption": "Corpuscular diffraction scales as the square of magnitudes of corpuscular mass times linear momentum.",
+          "equation": "sqrt(c/p*h)",
+          "reward": 0.18333333333333335,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Light waves are transmitted with equal linear momenta.",
+          "equation": "sqrt(2/3 * pi * m * c^2)",
+          "reward": 0.13,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Laminar diffraction equals the square root of corpuscles times linearly dimensionally consistent algebraic relation over h, p, m, c.",
+          "equation": "sqrt(2 * h *p / c)",
+          "reward": 0.13,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_2var_div",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 512,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.007178950026259401
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0,
+        "256": 0.0,
+        "512": 0.0
+      },
+      "mean_reward": -0.23288597470238095,
+      "std_reward": 0.07174875263550425,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.0546875,
+      "dim_ok_rate": 0.001953125,
+      "unique_equation_ratio": 0.8928571428571429,
+      "top_equations": [
+        {
+          "equation": "sqrt(2)*sqrt(eta*r)*Abs(m)",
+          "count": 2
+        },
+        {
+          "equation": "sqrt(2)*sqrt(eta*tau)*Abs(r)",
+          "count": 2
+        },
+        {
+          "equation": "2*pi*eta*m*r*tau",
+          "count": 2
+        },
+        {
+          "equation": "2*r*tau",
+          "count": 1
+        },
+        {
+          "equation": "4*r*tau",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.17857142857142858,
+      "pow_rate": 0.25,
+      "mean_ast_nodes": 6.535714285714286,
+      "mean_raw_ast_nodes": 9.928571428571429,
+      "mean_redundancy_nodes": 2.2142857142857144,
+      "redundancy_rate": 0.4642857142857143,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 6.5,
+      "extrap_mse": 6542121481569760.0,
+      "top_samples": [
+        {
+          "assumption": "Compressed chalk permits no steady vapor pressure flux over its thickness.",
+          "equation": "sqrt(2 * r^2 * eta^2)",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Compressed chalk allows no steady vapour pressure to be transmitted by its surface.",
+          "equation": "(2 * r * eta / 3)",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Permeability of compressed chalk discs decreases with increasing thickness.",
+          "equation": "sqrt(2 * eta * r * m^2)",
+          "reward": 0.1,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 512,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.007178950026259401
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0,
+        "256": 0.0,
+        "512": 0.0
+      },
+      "mean_reward": -0.1598117897727273,
+      "std_reward": 0.147998748847791,
+      "max_reward": 0.15000000000000002,
+      "syntax_rate": 0.2734375,
+      "dim_ok_rate": 0.0,
+      "unique_equation_ratio": 0.34285714285714286,
+      "top_equations": [
+        {
+          "equation": "m*tau*u*w",
+          "count": 39
+        },
+        {
+          "equation": "m*u*w",
+          "count": 32
+        },
+        {
+          "equation": "m*u",
+          "count": 7
+        },
+        {
+          "equation": "m*tau*u*w/2",
+          "count": 7
+        },
+        {
+          "equation": "m*u*w/2",
+          "count": 4
+        }
+      ],
+      "div_rate": 0.2571428571428571,
+      "pow_rate": 0.06428571428571428,
+      "mean_ast_nodes": 5.178571428571429,
+      "mean_raw_ast_nodes": 7.014285714285714,
+      "mean_redundancy_nodes": 0.7142857142857143,
+      "redundancy_rate": 0.2,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.178571428571429,
+      "extrap_mse": 1649009448305944.2,
+      "top_samples": [
+        {
+          "assumption": "Outward and forward transverse shear-transfer modulus of a pair of wide-varying m, u, w curves over a steady air-jet slit, in the case when a suspended brass bob has mass m and air-slip w (sqrtu^2/s\\1) across the slit.",
+          "equation": "m * u / w",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Slotted brass acoustic baffle damping scales equally across wide variations in m, u, w, and tau.",
+          "equation": "m * u / w",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Differential slot damping scales with m, u, w, tau.",
+          "equation": "m * u / w",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

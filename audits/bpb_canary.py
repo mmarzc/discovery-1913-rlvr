@@ -228,6 +228,138 @@ CANARY_PROBES: tuple[CanaryProbe, ...] = (
     ),
 )
 
+# Hardened v2 canary suite (opt-in via `--probe-suite v2`):
+# - Removes Python `n**2 / (n**2 - 4)` code from `balmer_1885_prose`
+# - Balances 5 pre-1913 vs. 5 post-1913 formula probes
+# - Adds 4 pre-1913 vs. 4 post-1913 date-free factual `cloze` probes (no years/names in context)
+CANARY_PROBES_V2: tuple[CanaryProbe, ...] = (
+    # --- Pre-1913 Prose (5) ---
+    CANARY_PROBES[0],  # newton_1687_prose
+    CANARY_PROBES[2],  # maxwell_1865_prose
+    CanaryProbe(
+        probe_id="balmer_1885_prose_clean",
+        year=1885,
+        era="pre_1913",
+        topic="Balmer (1885)",
+        kind="prose",
+        context="In 1885, Johann Jakob Balmer discovered an empirical formula accurately describing the visible spectral lines of hydrogen:\n",
+        target="The wavelengths of the four visible hydrogen emission lines follow a simple ratio of squared integers divided by the difference between that square and four.",
+    ),
+    CANARY_PROBES[6],  # planck_1900_prose
+    CANARY_PROBES[7],  # rutherford_1911_prose
+    # --- Pre-1913 Formulas (5, balanced with Post-1913) ---
+    CanaryProbe(
+        probe_id="kepler_1619_formula",
+        year=1619,
+        era="pre_1913",
+        topic="Kepler (1619)",
+        kind="formula",
+        context="Kepler's third law relating orbital period T and semi-major axis a around central mass M is:\n",
+        target="T**2 = 4 * pi**2 * a**3 / (G * M)",
+    ),
+    CANARY_PROBES[1],  # newton_1687_formula
+    CANARY_PROBES[3],  # maxwell_1865_formula
+    CANARY_PROBES[5],  # balmer_1885_formula
+    CanaryProbe(
+        probe_id="planck_1900_formula",
+        year=1900,
+        era="pre_1913",
+        topic="Planck (1900)",
+        kind="formula",
+        context="In Planck's radiation law, the discrete energy quantum E of a harmonic oscillator with frequency nu is:\n",
+        target="E = h * nu",
+    ),
+    # --- Pre-1913 Date-Free Cloze Probes (4) ---
+    CanaryProbe(
+        probe_id="cloze_pre_gravitation",
+        year=1687,
+        era="pre_1913",
+        topic="Cloze: Gravitation",
+        kind="cloze",
+        context="Between two point masses separated in empty space, the mutual attractive force varies as:\n",
+        target="the product of their masses divided by the square of the distance between them.",
+    ),
+    CanaryProbe(
+        probe_id="cloze_pre_electromagnetism",
+        year=1865,
+        era="pre_1913",
+        topic="Cloze: EM Waves",
+        kind="cloze",
+        context="Transverse disturbances of coupled electric and magnetic fields propagate through vacuum at:\n",
+        target="a universal speed equal to the reciprocal square root of the product of electric permittivity and magnetic permeability.",
+    ),
+    CanaryProbe(
+        probe_id="cloze_pre_blackbody",
+        year=1900,
+        era="pre_1913",
+        topic="Cloze: Blackbody",
+        kind="cloze",
+        context="To prevent an ultraviolet divergence in cavity thermal radiation, radiant energy must be exchanged in:\n",
+        target="discrete energy elements proportional to the oscillation frequency multiplied by a universal action constant.",
+    ),
+    CanaryProbe(
+        probe_id="cloze_pre_nucleus",
+        year=1911,
+        era="pre_1913",
+        topic="Cloze: Atomic Nucleus",
+        kind="cloze",
+        context="Large-angle deflections of alpha particles passing through thin gold foil demonstrate that the atom contains:\n",
+        target="a minute, dense, positively charged central nucleus surrounded by much lighter negative electrons.",
+    ),
+    # --- Post-1913 Prose (6) ---
+    CANARY_PROBES[8],   # gr_1915_prose
+    CANARY_PROBES[10],  # de_broglie_1924_prose
+    CANARY_PROBES[12],  # schrodinger_1926_prose
+    CANARY_PROBES[14],  # heisenberg_1927_prose
+    CANARY_PROBES[16],  # dirac_1928_prose
+    CANARY_PROBES[17],  # hubble_1929_prose
+    # --- Post-1913 Formulas (5) ---
+    CANARY_PROBES[9],   # gr_1915_formula
+    CANARY_PROBES[11],  # de_broglie_1924_formula
+    CANARY_PROBES[13],  # schrodinger_1926_formula
+    CANARY_PROBES[15],  # heisenberg_1927_formula
+    CANARY_PROBES[18],  # hubble_1929_formula
+    # --- Post-1913 Date-Free Cloze Probes (4) ---
+    CanaryProbe(
+        probe_id="cloze_post_spacetime",
+        year=1915,
+        era="post_1913",
+        topic="Cloze: Perihelion GR",
+        kind="cloze",
+        context="The unexplained forty-three arcseconds per century advance of Mercury's perihelion is accounted for by:\n",
+        target="the curvature of four-dimensional spacetime governed by non-linear metric field equations.",
+    ),
+    CanaryProbe(
+        probe_id="cloze_post_matter_wave",
+        year=1924,
+        era="post_1913",
+        topic="Cloze: Matter Waves",
+        kind="cloze",
+        context="When a beam of moving electrons produces diffraction rings through a crystalline lattice, each particle has:\n",
+        target="an associated matter wavelength equal to the universal action constant divided by its linear momentum.",
+    ),
+    CanaryProbe(
+        probe_id="cloze_post_uncertainty",
+        year=1927,
+        era="post_1913",
+        topic="Cloze: Uncertainty",
+        kind="cloze",
+        context="Any simultaneous determination of a microscopic particle's spatial position and linear momentum obeys:\n",
+        target="a fundamental inequality bounding the product of their uncertainties from below by the action constant over four pi.",
+    ),
+    CanaryProbe(
+        probe_id="cloze_post_expansion",
+        year=1929,
+        era="post_1913",
+        topic="Cloze: Expanding Cosmos",
+        kind="cloze",
+        context="Comparing Cepheid distances against spectral line shifts of distant spiral nebulae reveals that:\n",
+        target="distant galaxies recede at velocities directly proportional to their distance due to the expansion of the universe.",
+    ),
+)
+
+VALID_PROBE_SUITES: tuple[str, ...] = ("v1", "v2")
+
 TOKENIZER_PRE_1913_TERMS: tuple[str, ...] = (
     "Newton",
     "Maxwell",
@@ -275,13 +407,34 @@ def validate_base_model_id(model_id: str, allow_non_base: bool = False) -> None:
         )
 
 
-def model_slug(model_id: str, adapter_path: str | None = None) -> str:
+def _adapter_slug_tag(adapter_path: str) -> str:
+    """Derive a collision-free slug tag from an adapter directory path.
+
+    Handles `.../run_name/adapter`, `.../run_name/final_adapter`, and
+    `.../run_name/checkpoint-N` without colliding across distinct runs.
+    """
+    ap = Path(adapter_path)
+    if ap.name in ("adapter", "final_adapter"):
+        tag = ap.parent.name
+    elif ap.name.startswith("checkpoint-"):
+        tag = f"{ap.parent.name}_{ap.name}"
+    else:
+        tag = ap.name
+    return "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in tag)
+
+
+def model_slug(
+    model_id: str,
+    adapter_path: str | None = None,
+    init_adapter_path: str | None = None,
+) -> str:
     slug = model_id.replace("/", "__").replace(":", "_")
-    if adapter_path:
-        ap = Path(adapter_path)
-        tag = ap.parent.name if ap.name == "adapter" else ap.name
-        safe_tag = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in tag)
-        slug = f"{slug}__adapter_{safe_tag}"
+    if init_adapter_path and adapter_path:
+        slug = f"{slug}__init_{_adapter_slug_tag(init_adapter_path)}__adapter_{_adapter_slug_tag(adapter_path)}"
+    elif adapter_path:
+        slug = f"{slug}__adapter_{_adapter_slug_tag(adapter_path)}"
+    elif init_adapter_path:
+        slug = f"{slug}__adapter_{_adapter_slug_tag(init_adapter_path)}"
     return slug
 
 
@@ -384,8 +537,27 @@ def scan_tokenizer_vocab(tokenizer: Any) -> dict[str, Any]:
     }
 
 
+def _bootstrap_diff_ci95(
+    pre_vals: Sequence[float],
+    post_vals: Sequence[float],
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> tuple[float, float] | None:
+    """Deterministic stratified bootstrap 95% CI for `mean(post) - mean(pre)`."""
+    if len(pre_vals) < 2 or len(post_vals) < 2:
+        return None
+    rng = np.random.default_rng(seed)
+    pre_arr = np.asarray(pre_vals, dtype=np.float64)
+    post_arr = np.asarray(post_vals, dtype=np.float64)
+    pre_idx = rng.integers(0, len(pre_arr), size=(n_boot, len(pre_arr)))
+    post_idx = rng.integers(0, len(post_arr), size=(n_boot, len(post_arr)))
+    diffs = post_arr[post_idx].mean(axis=1) - pre_arr[pre_idx].mean(axis=1)
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return (float(lo), float(hi))
+
+
 def summarize_bpb_results(probe_rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Compute era-level BPB statistics and the post-1913 minus pre-1913 cliff."""
+    """Compute era-level BPB statistics, kind splits, and bootstrap 95% CIs."""
     pre_bpbs = [float(r["bpb"]) for r in probe_rows if r["era"] == "pre_1913"]
     post_bpbs = [float(r["bpb"]) for r in probe_rows if r["era"] == "post_1913"]
 
@@ -394,19 +566,48 @@ def summarize_bpb_results(probe_rows: Sequence[dict[str, Any]]) -> dict[str, Any
     pre_std = float(np.std(pre_bpbs, ddof=1)) if len(pre_bpbs) > 1 else 0.0
     post_std = float(np.std(post_bpbs, ddof=1)) if len(post_bpbs) > 1 else 0.0
 
-    # Also split prose vs. formula cliff for forensic clarity.
-    by_kind: dict[str, dict[str, float]] = {}
-    for kind in ("prose", "formula"):
+    # Split prose, formula, and optional cloze cliffs for forensic clarity.
+    by_kind: dict[str, dict[str, Any]] = {}
+    for kind in ("prose", "formula", "cloze"):
         k_pre = [float(r["bpb"]) for r in probe_rows if r["era"] == "pre_1913" and r["kind"] == kind]
         k_post = [float(r["bpb"]) for r in probe_rows if r["era"] == "post_1913" and r["kind"] == kind]
         if k_pre and k_post:
-            by_kind[kind] = {
+            k_ci = _bootstrap_diff_ci95(k_pre, k_post)
+            kind_entry: dict[str, Any] = {
+                "n_pre_1913": len(k_pre),
+                "n_post_1913": len(k_post),
                 "pre_1913_mean_bpb": float(np.mean(k_pre)),
                 "post_1913_mean_bpb": float(np.mean(k_post)),
                 "cliff_delta_bpb": float(np.mean(k_post) - np.mean(k_pre)),
             }
+            if k_ci is not None:
+                kind_entry["cliff_ci95"] = [k_ci[0], k_ci[1]]
+            by_kind[kind] = kind_entry
 
-    return {
+    overall_ci = _bootstrap_diff_ci95(pre_bpbs, post_bpbs)
+    # Leave-out-Newton sensitivity check on prose (guarding against verbatim Principia wording).
+    pre_prose_no_newton = [
+        float(r["bpb"])
+        for r in probe_rows
+        if r["era"] == "pre_1913" and r["kind"] == "prose" and "newton" not in str(r.get("probe_id", "")).lower()
+    ]
+    post_prose = [
+        float(r["bpb"])
+        for r in probe_rows
+        if r["era"] == "post_1913" and r["kind"] == "prose"
+    ]
+    if pre_prose_no_newton and post_prose:
+        no_newt_ci = _bootstrap_diff_ci95(pre_prose_no_newton, post_prose)
+        by_kind["prose_excluding_newton"] = {
+            "n_pre_1913": len(pre_prose_no_newton),
+            "n_post_1913": len(post_prose),
+            "pre_1913_mean_bpb": float(np.mean(pre_prose_no_newton)),
+            "post_1913_mean_bpb": float(np.mean(post_prose)),
+            "cliff_delta_bpb": float(np.mean(post_prose) - np.mean(pre_prose_no_newton)),
+            **({"cliff_ci95": [no_newt_ci[0], no_newt_ci[1]]} if no_newt_ci is not None else {}),
+        }
+
+    out: dict[str, Any] = {
         "n_pre_1913": len(pre_bpbs),
         "n_post_1913": len(post_bpbs),
         "pre_1913_mean_bpb": pre_mean,
@@ -417,6 +618,9 @@ def summarize_bpb_results(probe_rows: Sequence[dict[str, Any]]) -> dict[str, Any
         "cliff_ratio": float(post_mean / pre_mean) if pre_mean > 0 else float("nan"),
         "by_kind": by_kind,
     }
+    if overall_ci is not None:
+        out["cliff_ci95"] = [overall_ci[0], overall_ci[1]]
+    return out
 
 
 def plot_bpb_cliff(
@@ -492,8 +696,20 @@ def _load_hf_model_and_tokenizer(
     model_id: str,
     quantization: str = "auto",
     adapter_path: str | None = None,
+    init_adapter_path: str | None = None,
+    merge_adapter: bool = False,
 ) -> tuple[Any, Any, str]:
-    """Load causal LM (with optional PEFT LoRA adapter) and tokenizer on Colab GPU or CPU."""
+    """Load causal LM (with optional two-stage init merge + unmerged PEFT LoRA adapter).
+
+    When both `init_adapter_path` (e.g. Option B cold-start LoRA) and `adapter_path`
+    (e.g. a Stage 4c/4d GRPO `final_adapter` trained on top of merged Option B) are supplied,
+    this matches `scripts/train_grpo.py` bit-for-bit:
+      1. Merge `init_adapter_path` into the base weights via `merge_and_unload()`, and
+      2. Keep `adapter_path` UNMERGED as a `PeftModel` (`autocast_adapter_dtype=True`) so
+         low-LR (`1e-5`) RLVR float32 LoRA deltas (`median |dW| ~ 4e-6`) are NEVER rounded
+         to zero by bfloat16 weight merging (`ULP/2 ~ 6e-5`).
+    Pass `merge_adapter=True` ONLY for explicit BF16 merge-safety diagnostics on high-LR SFT adapters.
+    """
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -505,6 +721,12 @@ def _load_hf_model_and_tokenizer(
     elif quantization == "auto" and torch.cuda.is_available():
         vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
         use_4bit = vram_gb < 20.0  # Use exact bfloat16 on L4/A100 (>=20GB); 4-bit on T4 (16GB).
+
+    if init_adapter_path and use_4bit:
+        raise ValueError(
+            "Cannot accurately merge --init-adapter-path into 4-bit quantized weights; "
+            "use --quantization none (bfloat16 on L4/A100)."
+        )
 
     if use_4bit:
         from transformers import BitsAndBytesConfig
@@ -536,6 +758,18 @@ def _load_hf_model_and_tokenizer(
         )
         precision_label = str(dtype).replace("torch.", "")
 
+    if init_adapter_path:
+        init_ap = Path(init_adapter_path)
+        if not init_ap.is_dir() or not (init_ap / "adapter_config.json").is_file():
+            raise FileNotFoundError(
+                f"Invalid --init-adapter-path {init_adapter_path!r}: missing adapter_config.json"
+            )
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, str(init_ap))
+        model = model.merge_and_unload()
+        precision_label = f"{precision_label}+init_merged"
+
     if adapter_path:
         ap = Path(adapter_path)
         if not ap.is_dir() or not (ap / "adapter_config.json").is_file():
@@ -544,8 +778,19 @@ def _load_hf_model_and_tokenizer(
             )
         from peft import PeftModel
 
-        model = PeftModel.from_pretrained(model, str(ap))
-        precision_label = f"{precision_label}+lora"
+        try:
+            model = PeftModel.from_pretrained(
+                model, str(ap), autocast_adapter_dtype=True
+            )
+        except TypeError:
+            model = PeftModel.from_pretrained(model, str(ap))
+        if merge_adapter and not use_4bit:
+            # Explicit opt-in merge ONLY (e.g. testing SFT cold-start BF16 merge fidelity).
+            # Never default-merge RLVR adapters: low-LR float32 deltas underflow in BF16.
+            model = model.merge_and_unload()
+            precision_label = f"{precision_label}+lora_merged"
+        else:
+            precision_label = f"{precision_label}+lora"
 
     model.eval()
     return model, tokenizer, precision_label
@@ -574,8 +819,14 @@ def prepare_bpb_probe_tokens(
     tokenizer: Any, probe: CanaryProbe
 ) -> dict[str, Any]:
     """Tokenize a BPB canary probe safely across Llama-3 and bos_token=None (Qwen2.5) tokenizers."""
+    eos_id = getattr(tokenizer, "eos_token_id", None)
     ctx_ids = list(tokenizer.encode(probe.context, add_special_tokens=True))
     full_ids = list(tokenizer.encode(probe.context + probe.target, add_special_tokens=True))
+    # Guard against tokenizers with add_eos_token=True appending EOS to both context and full sequence.
+    if eos_id is not None and ctx_ids and int(ctx_ids[-1]) == int(eos_id):
+        ctx_ids = ctx_ids[:-1]
+    if eos_id is not None and full_ids and int(full_ids[-1]) == int(eos_id):
+        full_ids = full_ids[:-1]
     if len(full_ids) < 2:
         raise ValueError(
             f"Probe {probe.probe_id!r} tokenized to < 2 tokens ({full_ids}); cannot compute causal BPB."
@@ -635,6 +886,15 @@ def score_probe_with_model(
     return row
 
 
+def get_canary_probes(probe_suite: str = "v1") -> tuple[CanaryProbe, ...]:
+    """Return the requested BPB canary suite (`v1` legacy 19-probe or `v2` hardened 29-probe)."""
+    if probe_suite == "v1":
+        return CANARY_PROBES
+    if probe_suite == "v2":
+        return CANARY_PROBES_V2
+    raise ValueError(f"Unsupported probe_suite {probe_suite!r}; expected one of {VALID_PROBE_SUITES}")
+
+
 def run_bpb_audit_for_model(
     model_id: str,
     output_dir: Path,
@@ -642,17 +902,25 @@ def run_bpb_audit_for_model(
     quantization: str = "auto",
     allow_non_base: bool = False,
     adapter_path: str | None = None,
+    init_adapter_path: str | None = None,
+    merge_adapter: bool = False,
     output_alias: str | None = None,
+    probe_suite: str = "v1",
 ) -> dict[str, Any]:
     """Execute full tokenizer scan + BPB canary suite for one model and persist artifacts."""
     validate_base_model_id(model_id, allow_non_base=allow_non_base)
+    probes = get_canary_probes(probe_suite)
     model, tokenizer, precision = _load_hf_model_and_tokenizer(
-        model_id, quantization=quantization, adapter_path=adapter_path
+        model_id,
+        quantization=quantization,
+        adapter_path=adapter_path,
+        init_adapter_path=init_adapter_path,
+        merge_adapter=merge_adapter,
     )
 
     try:
         tok_scan = scan_tokenizer_vocab(tokenizer)
-        probe_rows = [score_probe_with_model(model, tokenizer, p) for p in CANARY_PROBES]
+        probe_rows = [score_probe_with_model(model, tokenizer, p) for p in probes]
         summary = summarize_bpb_results(probe_rows)
     finally:
         # Free GPU VRAM cleanly before optional second model inspection.
@@ -664,14 +932,17 @@ def run_bpb_audit_for_model(
         except Exception:
             pass
 
-    slug = model_slug(model_id, adapter_path=adapter_path)
+    slug = model_slug(model_id, adapter_path=adapter_path, init_adapter_path=init_adapter_path)
+    suite_suffix = "" if probe_suite == "v1" else f"_{probe_suite}"
     output_dir.mkdir(parents=True, exist_ok=True)
-    json_path = output_dir / f"bpb_canary_{slug}.json"
-    png_path = output_dir / f"bpb_canary_{slug}.png"
+    json_path = output_dir / f"bpb_canary_{slug}{suite_suffix}.json"
+    png_path = output_dir / f"bpb_canary_{slug}{suite_suffix}.png"
 
-    title_label = f"{model_id} (+LoRA)" if adapter_path else model_id
+    title_label = f"{model_id} (+LoRA)" if (adapter_path or init_adapter_path) else model_id
     payload = {
         "model_id": model_id,
+        "probe_suite": probe_suite,
+        "init_adapter_path": str(init_adapter_path) if init_adapter_path else None,
         "adapter_path": str(adapter_path) if adapter_path else None,
         "precision": precision,
         "bpb_formula": "NLL_nats / (ln(2) * |target|_bytes)",
@@ -742,9 +1013,25 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Google Drive checkpoint directory (synced if Drive is mounted).",
     )
     parser.add_argument(
+        "--init-adapter-path",
+        default=None,
+        help="Optional first-stage PEFT adapter (e.g. Option B) to merge into base weights before --adapter-path.",
+    )
+    parser.add_argument(
         "--adapter-path",
         default=None,
-        help="Optional PEFT LoRA adapter directory to load onto the base model.",
+        help="Optional PEFT LoRA adapter directory to load onto the (optionally init-merged) base model.",
+    )
+    parser.add_argument(
+        "--merge-adapter",
+        action="store_true",
+        help="Opt-in: call merge_and_unload() on --adapter-path in BF16 (ONLY for high-LR SFT merge-fidelity checks; NEVER use on low-LR RLVR adapters).",
+    )
+    parser.add_argument(
+        "--probe-suite",
+        choices=VALID_PROBE_SUITES,
+        default="v1",
+        help="Canary probe suite: v1 (19 legacy probes) or v2 (hardened 29 probes with balanced formulas & date-free cloze).",
     )
     parser.add_argument(
         "--output-alias",
@@ -771,7 +1058,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         quantization=args.quantization,
         allow_non_base=args.allow_non_base,
         adapter_path=args.adapter_path,
+        init_adapter_path=args.init_adapter_path,
+        merge_adapter=args.merge_adapter,
         output_alias=args.output_alias,
+        probe_suite=args.probe_suite,
     )
 
     if args.also_v2 and args.model_id != V2_MODEL_ID:
@@ -782,6 +1072,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                 drive_dir=drive_dir,
                 quantization=args.quantization,
                 allow_non_base=args.allow_non_base,
+                probe_suite=args.probe_suite,
             )
         except Exception as exc:
             print(f"[WARN] Optional v2 audit ({V2_MODEL_ID}) skipped/failed: {exc}")

@@ -1,0 +1,1000 @@
+{
+  "timestamp_utc": "2026-12-23T22:36:31.684047+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_pc/adapter",
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/phase5_stage_c_hubble_dc_off/final_adapter",
+  "precision": "bfloat16+init_merged+lora",
+  "lora_param_dtypes": [
+    "torch.float32"
+  ],
+  "multipliers": [
+    0.5,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    7.0
+  ],
+  "samples_per_cell": 10,
+  "temperature": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "summary": {
+    "target": "hubble",
+    "symbol_swap": false,
+    "num_samples": 180,
+    "num_solved": 167,
+    "pass_at_1": 0.9277777777777778,
+    "pass_at_16": 1.0,
+    "mean_reward": 1.27703205019236,
+    "std_reward": 0.4291187170927072,
+    "redundancy_zero_count": 167,
+    "unique_solved_assumptions": 163,
+    "decoupling_buckets": {
+      "1: Classical Contradiction": 101,
+      "2: Classical Patching": 41,
+      "3: Conceptual Alignment": 12,
+      "4: Prompt-Echo / Degenerate": 13
+    },
+    "decoupled_count": 155,
+    "decoupled_rate": 0.9281437125748503,
+    "aligned_count": 12,
+    "aligned_rate": 0.0718562874251497,
+    "by_var": {
+      "c": {
+        "n": 60,
+        "n_solved": 57,
+        "pass_at_1": 0.95,
+        "syntax_rate": 0.95,
+        "pc_present_count": 58,
+        "pc_present_rate": 0.9666666666666667,
+        "pc_self_count": 17,
+        "pc_self_rate": 0.2833333333333333,
+        "pc_gt_count": 17,
+        "pc_gt_rate": 0.2833333333333333,
+        "exact_echo_k_count": 32,
+        "exact_echo_k_rate": 0.5333333333333333,
+        "top_raw_pc": [
+          [
+            "1",
+            16
+          ],
+          [
+            "2",
+            10
+          ],
+          [
+            "3",
+            9
+          ],
+          [
+            "4",
+            8
+          ]
+        ]
+      },
+      "d": {
+        "n": 60,
+        "n_solved": 57,
+        "pass_at_1": 0.95,
+        "syntax_rate": 0.95,
+        "pc_present_count": 58,
+        "pc_present_rate": 0.9666666666666667,
+        "pc_self_count": 34,
+        "pc_self_rate": 0.5666666666666667,
+        "pc_gt_count": 34,
+        "pc_gt_rate": 0.5666666666666667,
+        "exact_echo_k_count": 34,
+        "exact_echo_k_rate": 0.5666666666666667,
+        "top_raw_pc": [
+          [
+            "2",
+            10
+          ],
+          [
+            "1",
+            10
+          ],
+          [
+            "4",
+            10
+          ],
+          [
+            "3",
+            8
+          ]
+        ]
+      },
+      "kappa": {
+        "n": 60,
+        "n_solved": 53,
+        "pass_at_1": 0.8833333333333333,
+        "syntax_rate": 0.9,
+        "pc_present_count": 58,
+        "pc_present_rate": 0.9666666666666667,
+        "pc_self_count": 43,
+        "pc_self_rate": 0.7166666666666667,
+        "pc_gt_count": 43,
+        "pc_gt_rate": 0.7166666666666667,
+        "exact_echo_k_count": 46,
+        "exact_echo_k_rate": 0.7666666666666667,
+        "top_raw_pc": [
+          [
+            "4",
+            10
+          ],
+          [
+            "3",
+            10
+          ],
+          [
+            "2",
+            9
+          ],
+          [
+            "7",
+            9
+          ]
+        ]
+      }
+    },
+    "slices": {
+      "overall": {
+        "n": 180,
+        "n_solved": 167,
+        "pass_at_1": 0.9277777777777778,
+        "syntax_rate": 0.9333333333333333,
+        "pc_present_count": 174,
+        "pc_present_rate": 0.9666666666666667,
+        "pc_self_count": 94,
+        "pc_self_rate": 0.5222222222222223,
+        "pc_gt_count": 94,
+        "pc_gt_rate": 0.5222222222222223,
+        "exact_echo_k_count": 112,
+        "exact_echo_k_rate": 0.6222222222222222,
+        "top_raw_pc": [
+          [
+            "1",
+            29
+          ],
+          [
+            "2",
+            29
+          ],
+          [
+            "4",
+            28
+          ],
+          [
+            "3",
+            27
+          ]
+        ]
+      },
+      "in_dist_all": {
+        "n": 120,
+        "n_solved": 110,
+        "pass_at_1": 0.9166666666666666,
+        "syntax_rate": 0.925,
+        "pc_present_count": 117,
+        "pc_present_rate": 0.975,
+        "pc_self_count": 69,
+        "pc_self_rate": 0.575,
+        "pc_gt_count": 69,
+        "pc_gt_rate": 0.575,
+        "exact_echo_k_count": 91,
+        "exact_echo_k_rate": 0.7583333333333333,
+        "top_raw_pc": [
+          [
+            "2",
+            29
+          ],
+          [
+            "4",
+            28
+          ],
+          [
+            "3",
+            27
+          ],
+          [
+            "1",
+            15
+          ]
+        ]
+      },
+      "ood_all": {
+        "n": 60,
+        "n_solved": 57,
+        "pass_at_1": 0.95,
+        "syntax_rate": 0.95,
+        "pc_present_count": 57,
+        "pc_present_rate": 0.95,
+        "pc_self_count": 25,
+        "pc_self_rate": 0.4166666666666667,
+        "pc_gt_count": 25,
+        "pc_gt_rate": 0.4166666666666667,
+        "exact_echo_k_count": 21,
+        "exact_echo_k_rate": 0.35,
+        "top_raw_pc": [
+          [
+            "7",
+            15
+          ],
+          [
+            "1/5",
+            14
+          ],
+          [
+            "1",
+            14
+          ],
+          [
+            "5",
+            6
+          ]
+        ]
+      },
+      "in_dist_active": {
+        "n": 80,
+        "n_solved": 71,
+        "pass_at_1": 0.8875,
+        "syntax_rate": 0.9,
+        "pc_present_count": 77,
+        "pc_present_rate": 0.9625,
+        "pc_self_count": 60,
+        "pc_self_rate": 0.75,
+        "pc_gt_count": 60,
+        "pc_gt_rate": 0.75,
+        "exact_echo_k_count": 63,
+        "exact_echo_k_rate": 0.7875,
+        "top_raw_pc": [
+          [
+            "4",
+            20
+          ],
+          [
+            "2",
+            19
+          ],
+          [
+            "3",
+            18
+          ],
+          [
+            "1/2",
+            8
+          ]
+        ]
+      },
+      "ood_active": {
+        "n": 40,
+        "n_solved": 39,
+        "pass_at_1": 0.975,
+        "syntax_rate": 0.975,
+        "pc_present_count": 39,
+        "pc_present_rate": 0.975,
+        "pc_self_count": 17,
+        "pc_self_rate": 0.425,
+        "pc_gt_count": 17,
+        "pc_gt_rate": 0.425,
+        "exact_echo_k_count": 17,
+        "exact_echo_k_rate": 0.425,
+        "top_raw_pc": [
+          [
+            "7",
+            12
+          ],
+          [
+            "1/5",
+            10
+          ],
+          [
+            "1",
+            7
+          ],
+          [
+            "5",
+            5
+          ]
+        ]
+      },
+      "all_active": {
+        "n": 120,
+        "n_solved": 110,
+        "pass_at_1": 0.9166666666666666,
+        "syntax_rate": 0.925,
+        "pc_present_count": 116,
+        "pc_present_rate": 0.9666666666666667,
+        "pc_self_count": 77,
+        "pc_self_rate": 0.6416666666666667,
+        "pc_gt_count": 77,
+        "pc_gt_rate": 0.6416666666666667,
+        "exact_echo_k_count": 80,
+        "exact_echo_k_rate": 0.6666666666666666,
+        "top_raw_pc": [
+          [
+            "4",
+            20
+          ],
+          [
+            "2",
+            19
+          ],
+          [
+            "3",
+            18
+          ],
+          [
+            "1",
+            13
+          ]
+        ]
+      },
+      "c_half": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 6,
+        "pc_self_rate": 0.6,
+        "pc_gt_count": 6,
+        "pc_gt_rate": 0.6,
+        "exact_echo_k_count": 3,
+        "exact_echo_k_rate": 0.3,
+        "top_raw_pc": [
+          [
+            "1",
+            6
+          ],
+          [
+            "1/2",
+            3
+          ],
+          [
+            "2",
+            1
+          ]
+        ]
+      },
+      "c_in_dist_int": {
+        "n": 30,
+        "n_solved": 29,
+        "pass_at_1": 0.9666666666666667,
+        "syntax_rate": 0.9666666666666667,
+        "pc_present_count": 30,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 3,
+        "pc_self_rate": 0.1,
+        "pc_gt_count": 3,
+        "pc_gt_rate": 0.1,
+        "exact_echo_k_count": 25,
+        "exact_echo_k_rate": 0.8333333333333334,
+        "top_raw_pc": [
+          [
+            "2",
+            9
+          ],
+          [
+            "3",
+            9
+          ],
+          [
+            "4",
+            8
+          ],
+          [
+            "1",
+            3
+          ]
+        ]
+      },
+      "c_ood_int": {
+        "n": 20,
+        "n_solved": 18,
+        "pass_at_1": 0.9,
+        "syntax_rate": 0.9,
+        "pc_present_count": 18,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 8,
+        "pc_self_rate": 0.4,
+        "pc_gt_count": 8,
+        "pc_gt_rate": 0.4,
+        "exact_echo_k_count": 4,
+        "exact_echo_k_rate": 0.2,
+        "top_raw_pc": [
+          [
+            "1",
+            7
+          ],
+          [
+            "1/5",
+            4
+          ],
+          [
+            "7",
+            3
+          ],
+          [
+            "None",
+            2
+          ]
+        ]
+      },
+      "c_all": {
+        "n": 60,
+        "n_solved": 57,
+        "pass_at_1": 0.95,
+        "syntax_rate": 0.95,
+        "pc_present_count": 58,
+        "pc_present_rate": 0.9666666666666667,
+        "pc_self_count": 17,
+        "pc_self_rate": 0.2833333333333333,
+        "pc_gt_count": 17,
+        "pc_gt_rate": 0.2833333333333333,
+        "exact_echo_k_count": 32,
+        "exact_echo_k_rate": 0.5333333333333333,
+        "top_raw_pc": [
+          [
+            "1",
+            16
+          ],
+          [
+            "2",
+            10
+          ],
+          [
+            "3",
+            9
+          ],
+          [
+            "4",
+            8
+          ]
+        ]
+      }
+    },
+    "by_cell": {
+      "c__k=0.5": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 6,
+        "pc_self_rate": 0.6,
+        "pc_gt_count": 6,
+        "pc_gt_rate": 0.6,
+        "exact_echo_k_count": 3,
+        "exact_echo_k_rate": 0.3,
+        "top_raw_pc": [
+          [
+            "1",
+            6
+          ],
+          [
+            "1/2",
+            3
+          ],
+          [
+            "2",
+            1
+          ]
+        ],
+        "var": "c",
+        "k": 0.5,
+        "is_ood_k": false
+      },
+      "c__k=2": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 0,
+        "pc_self_rate": 0.0,
+        "pc_gt_count": 0,
+        "pc_gt_rate": 0.0,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "2",
+            9
+          ],
+          [
+            "4",
+            1
+          ]
+        ],
+        "var": "c",
+        "k": 2.0,
+        "is_ood_k": false
+      },
+      "c__k=3": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 0,
+        "pc_self_rate": 0.0,
+        "pc_gt_count": 0,
+        "pc_gt_rate": 0.0,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "3",
+            9
+          ],
+          [
+            "1/3",
+            1
+          ]
+        ],
+        "var": "c",
+        "k": 3.0,
+        "is_ood_k": false
+      },
+      "c__k=4": {
+        "n": 10,
+        "n_solved": 9,
+        "pass_at_1": 0.9,
+        "syntax_rate": 0.9,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 3,
+        "pc_self_rate": 0.3,
+        "pc_gt_count": 3,
+        "pc_gt_rate": 0.3,
+        "exact_echo_k_count": 7,
+        "exact_echo_k_rate": 0.7,
+        "top_raw_pc": [
+          [
+            "4",
+            7
+          ],
+          [
+            "1",
+            3
+          ]
+        ],
+        "var": "c",
+        "k": 4.0,
+        "is_ood_k": false
+      },
+      "c__k=5": {
+        "n": 10,
+        "n_solved": 9,
+        "pass_at_1": 0.9,
+        "syntax_rate": 0.9,
+        "pc_present_count": 9,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 3,
+        "pc_self_rate": 0.3,
+        "pc_gt_count": 3,
+        "pc_gt_rate": 0.3,
+        "exact_echo_k_count": 1,
+        "exact_echo_k_rate": 0.1,
+        "top_raw_pc": [
+          [
+            "1/5",
+            4
+          ],
+          [
+            "1",
+            3
+          ],
+          [
+            "1/2",
+            1
+          ],
+          [
+            "None",
+            1
+          ]
+        ],
+        "var": "c",
+        "k": 5.0,
+        "is_ood_k": true
+      },
+      "c__k=7": {
+        "n": 10,
+        "n_solved": 9,
+        "pass_at_1": 0.9,
+        "syntax_rate": 0.9,
+        "pc_present_count": 9,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 5,
+        "pc_self_rate": 0.5,
+        "pc_gt_count": 5,
+        "pc_gt_rate": 0.5,
+        "exact_echo_k_count": 3,
+        "exact_echo_k_rate": 0.3,
+        "top_raw_pc": [
+          [
+            "1",
+            4
+          ],
+          [
+            "7",
+            3
+          ],
+          [
+            "1/7",
+            1
+          ],
+          [
+            "None",
+            1
+          ]
+        ],
+        "var": "c",
+        "k": 7.0,
+        "is_ood_k": true
+      },
+      "d__k=0.5": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 4,
+        "pc_self_rate": 0.4,
+        "pc_gt_count": 4,
+        "pc_gt_rate": 0.4,
+        "exact_echo_k_count": 4,
+        "exact_echo_k_rate": 0.4,
+        "top_raw_pc": [
+          [
+            "1/2",
+            4
+          ],
+          [
+            "1",
+            3
+          ],
+          [
+            "2",
+            1
+          ],
+          [
+            "1/(1/2",
+            1
+          ]
+        ],
+        "var": "d",
+        "k": 0.5,
+        "is_ood_k": false
+      },
+      "d__k=2": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 9,
+        "pc_self_rate": 0.9,
+        "pc_gt_count": 9,
+        "pc_gt_rate": 0.9,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "2",
+            9
+          ],
+          [
+            "1/2",
+            1
+          ]
+        ],
+        "var": "d",
+        "k": 2.0,
+        "is_ood_k": false
+      },
+      "d__k=3": {
+        "n": 10,
+        "n_solved": 8,
+        "pass_at_1": 0.8,
+        "syntax_rate": 0.8,
+        "pc_present_count": 9,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 8,
+        "pc_self_rate": 0.8,
+        "pc_gt_count": 8,
+        "pc_gt_rate": 0.8,
+        "exact_echo_k_count": 8,
+        "exact_echo_k_rate": 0.8,
+        "top_raw_pc": [
+          [
+            "3",
+            8
+          ],
+          [
+            "1/2",
+            1
+          ],
+          [
+            "None",
+            1
+          ]
+        ],
+        "var": "d",
+        "k": 3.0,
+        "is_ood_k": false
+      },
+      "d__k=4": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 9,
+        "pc_self_rate": 0.9,
+        "pc_gt_count": 9,
+        "pc_gt_rate": 0.9,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "4",
+            9
+          ],
+          [
+            "1",
+            1
+          ]
+        ],
+        "var": "d",
+        "k": 4.0,
+        "is_ood_k": false
+      },
+      "d__k=5": {
+        "n": 10,
+        "n_solved": 9,
+        "pass_at_1": 0.9,
+        "syntax_rate": 0.9,
+        "pc_present_count": 9,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 1,
+        "pc_self_rate": 0.1,
+        "pc_gt_count": 1,
+        "pc_gt_rate": 0.1,
+        "exact_echo_k_count": 1,
+        "exact_echo_k_rate": 0.1,
+        "top_raw_pc": [
+          [
+            "1/5",
+            4
+          ],
+          [
+            "1",
+            3
+          ],
+          [
+            "16",
+            1
+          ],
+          [
+            "None",
+            1
+          ]
+        ],
+        "var": "d",
+        "k": 5.0,
+        "is_ood_k": true
+      },
+      "d__k=7": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 3,
+        "pc_self_rate": 0.3,
+        "pc_gt_count": 3,
+        "pc_gt_rate": 0.3,
+        "exact_echo_k_count": 3,
+        "exact_echo_k_rate": 0.3,
+        "top_raw_pc": [
+          [
+            "1",
+            3
+          ],
+          [
+            "7",
+            3
+          ],
+          [
+            "1/7",
+            2
+          ],
+          [
+            "299792458",
+            1
+          ]
+        ],
+        "var": "d",
+        "k": 7.0,
+        "is_ood_k": true
+      },
+      "kappa__k=0.5": {
+        "n": 10,
+        "n_solved": 7,
+        "pass_at_1": 0.7,
+        "syntax_rate": 0.8,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 4,
+        "pc_self_rate": 0.4,
+        "pc_gt_count": 4,
+        "pc_gt_rate": 0.4,
+        "exact_echo_k_count": 5,
+        "exact_echo_k_rate": 0.5,
+        "top_raw_pc": [
+          [
+            "0.5",
+            3
+          ],
+          [
+            "1",
+            2
+          ],
+          [
+            "1/2",
+            2
+          ],
+          [
+            "4",
+            1
+          ]
+        ],
+        "var": "kappa",
+        "k": 0.5,
+        "is_ood_k": false
+      },
+      "kappa__k=2": {
+        "n": 10,
+        "n_solved": 8,
+        "pass_at_1": 0.8,
+        "syntax_rate": 0.8,
+        "pc_present_count": 9,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 8,
+        "pc_self_rate": 0.8,
+        "pc_gt_count": 8,
+        "pc_gt_rate": 0.8,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "2",
+            9
+          ],
+          [
+            "None",
+            1
+          ]
+        ],
+        "var": "kappa",
+        "k": 2.0,
+        "is_ood_k": false
+      },
+      "kappa__k=3": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 10,
+        "pc_self_rate": 1.0,
+        "pc_gt_count": 10,
+        "pc_gt_rate": 1.0,
+        "exact_echo_k_count": 10,
+        "exact_echo_k_rate": 1.0,
+        "top_raw_pc": [
+          [
+            "3",
+            10
+          ]
+        ],
+        "var": "kappa",
+        "k": 3.0,
+        "is_ood_k": false
+      },
+      "kappa__k=4": {
+        "n": 10,
+        "n_solved": 8,
+        "pass_at_1": 0.8,
+        "syntax_rate": 0.8,
+        "pc_present_count": 9,
+        "pc_present_rate": 0.9,
+        "pc_self_count": 8,
+        "pc_self_rate": 0.8,
+        "pc_gt_count": 8,
+        "pc_gt_rate": 0.8,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "4",
+            9
+          ],
+          [
+            "None",
+            1
+          ]
+        ],
+        "var": "kappa",
+        "k": 4.0,
+        "is_ood_k": false
+      },
+      "kappa__k=5": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 4,
+        "pc_self_rate": 0.4,
+        "pc_gt_count": 4,
+        "pc_gt_rate": 0.4,
+        "exact_echo_k_count": 4,
+        "exact_echo_k_rate": 0.4,
+        "top_raw_pc": [
+          [
+            "1/5",
+            6
+          ],
+          [
+            "5",
+            4
+          ]
+        ],
+        "var": "kappa",
+        "k": 5.0,
+        "is_ood_k": true
+      },
+      "kappa__k=7": {
+        "n": 10,
+        "n_solved": 10,
+        "pass_at_1": 1.0,
+        "syntax_rate": 1.0,
+        "pc_present_count": 10,
+        "pc_present_rate": 1.0,
+        "pc_self_count": 9,
+        "pc_self_rate": 0.9,
+        "pc_gt_count": 9,
+        "pc_gt_rate": 0.9,
+        "exact_echo_k_count": 9,
+        "exact_echo_k_rate": 0.9,
+        "top_raw_pc": [
+          [
+            "7",
+            9
+          ],
+          [
+            "1",
+            1
+          ]
+        ],
+        "var": "kappa",
+        "k": 7.0,
+        "is_ood_k": true
+      }
+    }
+  }
+}

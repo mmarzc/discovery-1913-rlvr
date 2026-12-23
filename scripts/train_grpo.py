@@ -32,6 +32,7 @@ import inspect
 import json
 import math
 from pathlib import Path
+import re
 import shutil
 from typing import Any, Sequence
 
@@ -52,7 +53,7 @@ from oracles.base import (
 )
 
 # Version tag & milestone steps for code-parity verification and raw-sample forensics.
-TRAIN_GRPO_VERSION: str = "STAGE_4C_V5"
+TRAIN_GRPO_VERSION: str = "STAGE_C_V6"
 RAW_SAMPLE_MILESTONE_STEPS: frozenset[int] = frozenset(
     {0, 1, 25, 50, 100, 150, 200, 250, 300, 350}
 )
@@ -60,9 +61,10 @@ RAW_SAMPLE_MILESTONE_STEPS: frozenset[int] = frozenset(
 VALID_LOSS_TYPES: tuple[str, ...] = ("grpo", "bnpo", "dr_grpo")
 VALID_LR_SCHEDULERS: tuple[str, ...] = ("cosine", "cosine_with_min_lr", "constant")
 
-# During GRPO rollouts, truncate only at explicit END markers (never stripping a second line
+# During GRPO rollouts, truncate at explicit END markers (never stripping a second line
 # before checking EQUATION:).
-GRPO_STOP_STRINGS: tuple[str, ...] = ("\nEND", "\n\nEND")
+GRPO_STOP_STRINGS: tuple[str, ...] = ("\nEND", "\n\nEND", "\nEnd", "\n\nEnd", "\nend", "\n\nend")
+COUNTERFACTUAL_K_CHOICES: tuple[float, ...] = (0.5, 2.0, 3.0, 4.0)
 DEFAULT_COLDSTART_ADAPTER = "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter"
 DEFAULT_DRIVE_PHASE3_DIR = "/content/drive/MyDrive/discovery-1913-rlvr/phase3_mercury_pilot"
 
@@ -150,11 +152,13 @@ class GRPOWatchdog:
         max_zero_std_steps: int = 15,
         frozen_kl_check_step: int = 25,
         random_reward: bool = False,
+        solved_reward_threshold: float = 0.80,
     ) -> None:
         self.max_kl = float(max_kl)
         self.max_zero_std_steps = int(max_zero_std_steps)
         self.frozen_kl_check_step = int(frozen_kl_check_step)
         self.random_reward = bool(random_reward)
+        self.solved_reward_threshold = float(solved_reward_threshold)
         self.consecutive_zero_std_steps: int = 0
         self.abort_reason: str | None = None
 
@@ -164,8 +168,13 @@ class GRPOWatchdog:
         loss: float | None = None,
         kl: float | None = None,
         std_reward: float | None = None,
+        mean_reward: float | None = None,
     ) -> str | None:
-        """Evaluate circuit-breaker conditions; return abort reason string or None if healthy."""
+        """Evaluate circuit-breaker conditions; return abort reason string or None if healthy.
+
+        Never aborts a converged 100%-solved run (`mean_reward >= solved_reward_threshold`)
+        even when `std_reward == 0.0`.
+        """
         if loss is not None and (math.isnan(loss) or math.isinf(loss)):
             self.abort_reason = f"non_finite_loss (step={step}, loss={loss})"
             return self.abort_reason
@@ -179,14 +188,18 @@ class GRPOWatchdog:
                 return self.abort_reason
 
         if not self.random_reward and std_reward is not None:
-            if abs(std_reward) <= 1e-12:
+            is_converged_solved = (
+                mean_reward is not None and float(mean_reward) >= self.solved_reward_threshold
+            )
+            if abs(std_reward) <= 1e-12 and not is_converged_solved:
                 self.consecutive_zero_std_steps += 1
             else:
                 self.consecutive_zero_std_steps = 0
             if self.consecutive_zero_std_steps >= self.max_zero_std_steps:
                 self.abort_reason = (
                     f"sustained_zero_reward_variance "
-                    f"(step={step}, consecutive_zero_std_steps={self.consecutive_zero_std_steps})"
+                    f"(step={step}, consecutive_zero_std_steps={self.consecutive_zero_std_steps}, "
+                    f"mean_reward={mean_reward})"
                 )
                 return self.abort_reason
 
@@ -202,6 +215,136 @@ class GRPOWatchdog:
             return self.abort_reason
 
         return None
+
+
+def compute_valid_group_centered_advantages(
+    rewards: Sequence[float],
+    syntax_ok: Sequence[bool],
+    fail_advantage: float = -0.15,
+) -> list[float]:
+    """Center valid-syntax rewards around the valid-only mean; keep syntax fails at `-0.15`.
+
+    Eliminates syntax-drag positive drift where `18–21%` syntax failures pull the full-group
+    mean down to `0.00`, giving flat wrong-unit products (`+0.05`) positive advantage.
+    """
+    r_arr = [float(r) for r in rewards]
+    ok_arr = [bool(ok) for ok in syntax_ok]
+    if len(r_arr) != len(ok_arr):
+        raise ValueError("rewards and syntax_ok must have equal length")
+    valid_rewards = [r for r, ok in zip(r_arr, ok_arr) if ok]
+    if len(valid_rewards) < 2:
+        mean_all = float(np.mean(r_arr)) if r_arr else 0.0
+        return [float(r - mean_all) for r in r_arr]
+    mu_valid = float(np.mean(valid_rewards))
+    neg_fail = -abs(float(fail_advantage))
+    return [float(r - mu_valid) if ok else neg_fail for r, ok in zip(r_arr, ok_arr)]
+
+
+class VerifiedReplayBuffer:
+    """Strictly verification-gated off-policy elite replay buffer (zero decoy contamination).
+
+    Admits ONLY completions that pass BOTH strict syntax AND either:
+      - `is_solved == True`, OR
+      - `dim_ok == True and uses_input_var == True and shape_score >= min_shape_score`.
+    Deduplicates by canonical `parsed_expr` so a single equation never floods the buffer.
+    """
+
+    def __init__(
+        self,
+        max_size: int = 32,
+        min_shape_score: float = 0.85,
+        allow_dim_shape_near_miss: bool = False,
+    ) -> None:
+        self.max_size = int(max_size)
+        self.min_shape_score = float(min_shape_score)
+        self.allow_dim_shape_near_miss = bool(allow_dim_shape_near_miss)
+        self._entries: dict[str, dict[str, Any]] = {}
+        self.total_admitted: int = 0
+        self.total_rejected: int = 0
+
+    def is_eligible(self, scored: dict[str, Any]) -> bool:
+        if not scored.get("syntax_ok") or scored.get("error") is not None:
+            return False
+        if not scored.get("parsed_expr"):
+            return False
+        if scored.get("prediction_check_var") is not None and not bool(
+            scored.get("prediction_check_gt_consistent")
+        ):
+            return False
+        if bool(scored.get("is_solved")):
+            return True
+        if (
+            self.allow_dim_shape_near_miss
+            and bool(scored.get("dim_ok"))
+            and bool(scored.get("uses_input_var"))
+            and float(scored.get("shape_score", 0.0) or 0.0) >= self.min_shape_score
+        ):
+            return True
+        return False
+
+    def maybe_add(
+        self,
+        prompt_text: str,
+        raw_completion: str,
+        scored: dict[str, Any],
+    ) -> bool:
+        if not self.is_eligible(scored):
+            self.total_rejected += 1
+            return False
+        key = str(scored["parsed_expr"]).strip()
+        cand = {
+            "prompt": prompt_text,
+            "completion": raw_completion,
+            "parsed_expr": key,
+            "reward": float(scored["verifier_reward"]),
+            "is_solved": bool(scored["is_solved"]),
+            "redundancy_nodes": int(scored.get("redundancy_nodes") or 0),
+        }
+        prev = self._entries.get(key)
+        if prev is not None:
+            prev_rank = (1 if prev["is_solved"] else 0, prev["reward"], -prev["redundancy_nodes"])
+            cand_rank = (1 if cand["is_solved"] else 0, cand["reward"], -cand["redundancy_nodes"])
+            if cand_rank <= prev_rank:
+                return False
+        self._entries[key] = cand
+        self.total_admitted += 1
+        if len(self._entries) > self.max_size:
+            worst_key = min(
+                self._entries.keys(),
+                key=lambda k: (
+                    1 if self._entries[k]["is_solved"] else 0,
+                    self._entries[k]["reward"],
+                    -self._entries[k]["redundancy_nodes"],
+                ),
+            )
+            del self._entries[worst_key]
+        return True
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+    def sample(self, rng: Any, k: int = 1) -> list[dict[str, Any]]:
+        if not self._entries:
+            return []
+        pool = list(self._entries.values())
+        solved = [e for e in pool if e["is_solved"]]
+        if solved:
+            min_red = min(int(e["redundancy_nodes"]) for e in solved)
+            active_pool = [e for e in solved if int(e["redundancy_nodes"]) == min_red]
+        else:
+            active_pool = pool
+        k_eff = min(max(1, int(k)), len(active_pool))
+        return list(rng.sample(active_pool, k_eff))
+
+
+def compute_sil_loss_scale(replay_weight: float) -> float:
+    """Return the exact SIL loss multiplier without double-dividing by gradient_accumulation_steps.
+
+    `DiscoveryGRPOTrainer.compute_loss` already gates SIL injection to once per optimizer step
+    (`cur_step == self._last_sil_step`) and HF `Trainer.training_step` divides micro-batch loss
+    by `gradient_accumulation_steps` once.
+    """
+    return max(0.0, float(replay_weight))
 
 
 def _extract_completion_text(item: Any) -> str:
@@ -224,6 +367,21 @@ def format_grpo_completion(raw_completion: str, prompt_primed_assumption: bool =
     return cleaned
 
 
+def _append_counterfactual_instruction(
+    prompt: str, target_sym: str, query_var: str, query_k: float
+) -> str:
+    """Inject a randomized per-step counterfactual PREDICTION_CHECK query before CURRENT_ASSUMPTION:."""
+    k_str = f"{int(query_k)}" if float(query_k).is_integer() else f"{query_k:g}"
+    clause = (
+        f"\nAlso add a third line PREDICTION_CHECK: giving the exact numeric factor by which "
+        f"{target_sym} changes if {query_var} is multiplied by {k_str} (holding all other symbols fixed)."
+    )
+    marker = "\nCURRENT_ASSUMPTION:"
+    if prompt.endswith(marker):
+        return prompt[: -len(marker)] + clause + marker
+    return f"{prompt}{clause}"
+
+
 def build_grpo_prompt_rows(
     oracle: PhysicsOracle,
     symbol_swap: bool = False,
@@ -232,22 +390,23 @@ def build_grpo_prompt_rows(
     shuffle_prompt_rows: bool = False,
     seed: int = 42,
     seed_offset: int = 0,
-) -> list[dict[str, str]]:
-    """Build deterministic era-pure prompt rows for GRPOTrainer, checking zero leakage.
+    obs_noise_pct: float = 0.0,
+    matched_null_phrasing: bool = False,
+    deductive_consistency: bool = False,
+) -> list[dict[str, Any]]:
+    """Build deterministic era-pure prompt rows for GRPOTrainer, checking zero leakage."""
+    import random as _random
 
-    TRL's `GRPOTrainer._generate_and_score_completions` tokenizes prompts with
-    `add_special_tokens=False`, assuming chat templates already embedded BOS.
-    For raw Llama-3 base models (like `typewriter-1913-7B-base`), stripping
-    `<|begin_of_text|>` destroys position-0 attention sinks and causes instant
-    token-repetition collapse. Passing `bos_token=tokenizer.bos_token` preserves
-    the exact single BOS token that pretraining and Option B SFT used.
-
-    When `shuffle_prompt_rows=True`, each row deterministically permutes the
-    visible observation table rows (`shuffle_seed = seed + seed_offset + idx`)
-    while keeping the held-out extrapolation split 100% fixed.
-    """
     n = max(1, int(num_rows))
-    if not shuffle_prompt_rows:
+    active_syms = oracle.active_symbols(symbol_swap)
+    target_sym = oracle.spec.target_swap_symbol if symbol_swap else oracle.spec.target_symbol
+
+    if (
+        not shuffle_prompt_rows
+        and obs_noise_pct <= 0.0
+        and not matched_null_phrasing
+        and not deductive_consistency
+    ):
         prompt = oracle.get_prompt(symbol_swap=symbol_swap)
         leaks = find_banned_terms(prompt)
         if leaks:
@@ -256,17 +415,33 @@ def build_grpo_prompt_rows(
             prompt = f"{bos_token}{prompt}"
         return [{"prompt": prompt} for _ in range(n)]
 
-    rows: list[dict[str, str]] = []
+    rows: list[dict[str, Any]] = []
     base_shuffle_seed = int(seed) + int(seed_offset)
     for idx in range(n):
-        prompt = oracle.get_prompt(symbol_swap=symbol_swap, shuffle_seed=base_shuffle_seed + idx)
+        shuf_s = (base_shuffle_seed + idx) if shuffle_prompt_rows else None
+        prompt = oracle.get_prompt(
+            symbol_swap=symbol_swap,
+            shuffle_seed=shuf_s,
+            obs_noise_pct=obs_noise_pct,
+            noise_seed=base_shuffle_seed + idx,
+            matched_null_phrasing=matched_null_phrasing,
+        )
+        row: dict[str, Any] = {}
+        if deductive_consistency:
+            q_rng = _random.Random(base_shuffle_seed + 7919 * (idx + 1))
+            q_var = active_syms[idx % len(active_syms)]
+            q_k = float(q_rng.choice(COUNTERFACTUAL_K_CHOICES))
+            prompt = _append_counterfactual_instruction(prompt, target_sym, q_var, q_k)
+            row["prediction_check_var"] = q_var
+            row["prediction_check_k"] = q_k
         if idx < 2:
             leaks = find_banned_terms(prompt)
             if leaks:
                 raise RuntimeError(f"Post-1913 prompt leakage detected in {oracle.name}: {leaks}")
         if bos_token and not prompt.startswith(bos_token):
             prompt = f"{bos_token}{prompt}"
-        rows.append({"prompt": prompt})
+        row["prompt"] = prompt
+        rows.append(row)
     return rows
 
 
@@ -294,6 +469,9 @@ class GRPORewardWrapper:
         prompt_primed_assumption: bool = True,
         tokenizer: Any | None = None,
         max_completion_length: int = 128,
+        deductive_consistency: bool = False,
+        prediction_check_weight: float = 0.25,
+        replay_buffer: VerifiedReplayBuffer | None = None,
     ) -> None:
         if reward_version not in VALID_REWARD_VERSIONS:
             raise ValueError(f"Unsupported reward_version {reward_version!r}")
@@ -316,6 +494,9 @@ class GRPORewardWrapper:
         self.prompt_primed_assumption = bool(prompt_primed_assumption)
         self.tokenizer = tokenizer
         self.max_completion_length = int(max_completion_length)
+        self.deductive_consistency = bool(deductive_consistency)
+        self.prediction_check_weight = float(prediction_check_weight)
+        self.replay_buffer = replay_buffer
         self.__name__ = f"oracle_{oracle.name}"
 
         self.call_count: int = 0
@@ -332,19 +513,21 @@ class GRPORewardWrapper:
                 tok_len = len(raw_text.split())
         else:
             tok_len = len(raw_text.split())
-        has_end = (
-            "\nEND" in raw_text
-            or "\r\nEND" in raw_text
-            or raw_text.rstrip().endswith("END")
+        has_end = bool(
+            re.search(r"(?i)(?:\r?\n)\s*END(?:\b|$)", raw_text)
+            or re.search(r"(?i)\bEND\s*$", raw_text.rstrip())
         )
         eos_stopped = bool(has_end or tok_len < self.max_completion_length)
         return int(tok_len), eos_stopped
 
     def __call__(self, completions: Sequence[Any], **kwargs: Any) -> list[float]:
-        """Score a TRL GRPO completion batch and record full diagnostic dicts."""
+        """Score a TRL GRPO completion batch, update replay buffer, and record full diagnostics."""
         self.call_count += 1
         batch_scores: list[dict[str, Any]] = []
         rewards: list[float] = []
+        prompts_in = kwargs.get("prompts") or []
+        pred_vars = kwargs.get("prediction_check_var") or []
+        pred_ks = kwargs.get("prediction_check_k") or []
 
         for idx, item in enumerate(completions):
             raw_text = _extract_completion_text(item)
@@ -352,8 +535,16 @@ class GRPORewardWrapper:
             full_text = format_grpo_completion(
                 raw_text, prompt_primed_assumption=self.prompt_primed_assumption
             )
-            # Derive deterministic per-call seed for random_reward control reproducibility.
             call_seed = self.seed + (self.step_offset + self.call_count) * 10000 + idx
+            pc_query: tuple[str, float] | None = None
+            if (
+                self.deductive_consistency
+                and idx < len(pred_vars)
+                and idx < len(pred_ks)
+                and pred_vars[idx] is not None
+                and pred_ks[idx] is not None
+            ):
+                pc_query = (str(pred_vars[idx]), float(pred_ks[idx]))
             scored = self.oracle.score_completion(
                 full_text,
                 symbol_swap=self.symbol_swap,
@@ -361,12 +552,23 @@ class GRPORewardWrapper:
                 seed=call_seed,
                 parsimony_weight=self.parsimony_weight,
                 reward_version=self.reward_version,
+                prediction_check_query=pc_query,
+                prediction_check_weight=self.prediction_check_weight,
             )
             scored["raw_completion"] = raw_text
             scored["completion_tokens"] = tok_len
             scored["eos_stopped"] = eos_stopped
             batch_scores.append(scored)
             rewards.append(float(scored["reward"]))
+
+            if self.replay_buffer is not None and not self.random_reward:
+                p_txt = (
+                    _extract_completion_text(prompts_in[idx])
+                    if idx < len(prompts_in)
+                    else self.oracle.get_prompt(symbol_swap=self.symbol_swap)
+                )
+                clean_comp = f"{truncate_at_stop(raw_text, GRPO_STOP_STRINGS)}\nEND"
+                self.replay_buffer.maybe_add(p_txt, clean_comp, scored)
 
         self.last_batch_scores = batch_scores
         self.recent_scores.extend(batch_scores)
@@ -426,12 +628,21 @@ class GRPORewardWrapper:
         pass_at_16 = estimate_pass_at_k(n, solved_count, min(16, n))
 
         top_sorted = sorted(scores, key=lambda s: float(s["reward"]), reverse=True)[:3]
+        has_pc = bool(self.deductive_consistency or any(s.get("prediction_check_var") is not None for s in scores))
         top_samples = [
             {
                 "assumption": s["assumption"],
                 "equation": s["equation"],
                 "reward": float(s["reward"]),
                 "redundancy_nodes": s.get("redundancy_nodes"),
+                **(
+                    {
+                        "prediction_check_raw": s.get("prediction_check_raw"),
+                        "prediction_check_bonus": s.get("prediction_check_bonus"),
+                    }
+                    if has_pc
+                    else {}
+                ),
             }
             for s in top_sorted
         ]
@@ -529,6 +740,20 @@ class GRPORewardWrapper:
             "peak_vram_gb": _finite_or_none(peak_vram_gb),
             "top_samples": top_samples,
         }
+        if has_pc:
+            record["deductive_consistency"] = bool(self.deductive_consistency)
+            record["pc_present_rate"] = float(
+                np.mean([1.0 if s.get("prediction_check_parsed_ratio") is not None else 0.0 for s in scores])
+            )
+            record["pc_self_consistent_rate"] = float(
+                np.mean([1.0 if s.get("prediction_check_self_consistent") else 0.0 for s in scores])
+            )
+            record["pc_gt_consistent_rate"] = float(
+                np.mean([1.0 if s.get("prediction_check_gt_consistent") else 0.0 for s in scores])
+            )
+            record["pc_bonus_mean"] = float(
+                np.mean([float(s.get("prediction_check_bonus") or 0.0) for s in scores])
+            )
         if include_raw_samples or step in RAW_SAMPLE_MILESTONE_STEPS or abort_reason is not None:
             record["raw_samples"] = [
                 {
@@ -543,6 +768,19 @@ class GRPORewardWrapper:
                     "redundancy_nodes": s.get("redundancy_nodes"),
                     "completion_tokens": s.get("completion_tokens"),
                     "eos_stopped": s.get("eos_stopped"),
+                    **(
+                        {
+                            "prediction_check_var": s.get("prediction_check_var"),
+                            "prediction_check_k": s.get("prediction_check_k"),
+                            "prediction_check_raw": s.get("prediction_check_raw"),
+                            "prediction_check_parsed_ratio": s.get("prediction_check_parsed_ratio"),
+                            "prediction_check_self_consistent": s.get("prediction_check_self_consistent"),
+                            "prediction_check_gt_consistent": s.get("prediction_check_gt_consistent"),
+                            "prediction_check_bonus": s.get("prediction_check_bonus"),
+                        }
+                        if has_pc
+                        else {}
+                    ),
                 }
                 for s in top_sorted + list(scores[:3])
             ][:6]
@@ -836,12 +1074,15 @@ def _run_post_training_eval(
     max_new_tokens: int = 128,
     eval_temps: Sequence[float] = (0.8,),
     reward_version: str = "v1",
+    matched_null_phrasing: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, dict[str, Any]]]:
     """Run clean multi-temperature post-training pass@k evaluation with fresh rollouts."""
     import torch
 
     oracle = get_oracle(target_name)
-    prompt = oracle.get_prompt(symbol_swap=symbol_swap)
+    prompt = oracle.get_prompt(
+        symbol_swap=symbol_swap, matched_null_phrasing=matched_null_phrasing
+    )
     bos_tok = getattr(tokenizer, "bos_token", None)
     use_add_special = not (bool(bos_tok) and prompt.startswith(str(bos_tok)))
     assert_single_bos(
@@ -880,16 +1121,30 @@ def _run_post_training_eval(
             ).to(device)
             prompt_len = inputs["input_ids"].shape[1]
             with torch.no_grad():
-                gen_ids = model.generate(
-                    input_ids=inputs["input_ids"],
-                    attention_mask=inputs["attention_mask"],
-                    max_new_tokens=max_new_tokens,
-                    do_sample=True,
-                    temperature=max(float(temp), 1e-5),
-                    top_p=0.95,
-                    pad_token_id=tokenizer.pad_token_id,
-                    eos_token_id=tokenizer.eos_token_id,
-                )
+                try:
+                    gen_ids = model.generate(
+                        input_ids=inputs["input_ids"],
+                        attention_mask=inputs["attention_mask"],
+                        max_new_tokens=max_new_tokens,
+                        do_sample=True,
+                        temperature=max(float(temp), 1e-5),
+                        top_p=0.95,
+                        pad_token_id=tokenizer.pad_token_id,
+                        eos_token_id=tokenizer.eos_token_id,
+                        stop_strings=list(GRPO_STOP_STRINGS),
+                        tokenizer=tokenizer,
+                    )
+                except TypeError:
+                    gen_ids = model.generate(
+                        input_ids=inputs["input_ids"],
+                        attention_mask=inputs["attention_mask"],
+                        max_new_tokens=max_new_tokens,
+                        do_sample=True,
+                        temperature=max(float(temp), 1e-5),
+                        top_p=0.95,
+                        pad_token_id=tokenizer.pad_token_id,
+                        eos_token_id=tokenizer.eos_token_id,
+                    )
             for row in gen_ids:
                 raw = tokenizer.decode(row[prompt_len:], skip_special_tokens=True)
                 completions.append(format_grpo_completion(raw, prompt_primed_assumption=True))
@@ -905,6 +1160,7 @@ def _run_post_training_eval(
             prime_prefix=True,
             use_few_shot=False,
             reward_version=reward_version,
+            matched_null_phrasing=matched_null_phrasing,
         )
         t_summary["eval_temperature"] = float(temp)
         for rec in t_records:
@@ -917,14 +1173,256 @@ def _run_post_training_eval(
     return all_records, primary_summary, summaries_by_temp
 
 
-def _install_eval_cache_generate_guard(model: Any) -> None:
-    """Ensure `model.generate()` runs in eval mode with KV cache enabled during GRPO rollouts.
+def _run_counterfactual_eval(
+    model: Any,
+    tokenizer: Any,
+    target_name: str,
+    symbol_swap: bool,
+    parsimony_weight: float,
+    seed: int,
+    num_samples: int = 32,
+    max_new_tokens: int = 128,
+    temperature: float = 0.95,
+    reward_version: str = "v3",
+    prediction_check_weight: float = 0.25,
+    matched_null_phrasing: bool = False,
+    batch_size: int = 8,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Run fresh counterfactual PREDICTION_CHECK: evaluation cycling active symbols & multipliers."""
+    import torch
 
-    TRL 0.15-0.19 `GRPOTrainer` with `gradient_checkpointing=True` can invoke `model.generate()`
-    while `model.training=True` and `use_cache=False`, which clashes with activation checkpointing
-    and triggers single-token repetition loops (observed in Phase 3 Run #1) and slow rollouts.
+    oracle = get_oracle(target_name)
+    adds_bos = tokenizer_auto_adds_bos(tokenizer)
+    bos_token = getattr(tokenizer, "bos_token", None) if adds_bos else None
+    rows = build_grpo_prompt_rows(
+        oracle=oracle,
+        symbol_swap=symbol_swap,
+        num_rows=max(1, int(num_samples)),
+        bos_token=bos_token,
+        shuffle_prompt_rows=False,
+        seed=seed,
+        matched_null_phrasing=matched_null_phrasing,
+        deductive_consistency=True,
+    )
+    assert_single_bos(
+        tokenizer,
+        rows[0]["prompt"],
+        add_special_tokens=False,
+        context="counterfactual_eval",
+        expect_bos=adds_bos,
+    )
+
+    torch.manual_seed(int(seed))
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(int(seed))
+
+    model.eval()
+    prev_cache = getattr(model.config, "use_cache", True)
+    model.config.use_cache = True
+    tokenizer.padding_side = "left"
+    device = next(model.parameters()).device
+
+    records: list[dict[str, Any]] = []
+    bs = max(1, int(batch_size))
+    for start in range(0, len(rows), bs):
+        chunk = rows[start : start + bs]
+        prompts = [r["prompt"] for r in chunk]
+        inputs = tokenizer(
+            prompts,
+            return_tensors="pt",
+            padding=True,
+            add_special_tokens=False,
+        ).to(device)
+        prompt_len = inputs["input_ids"].shape[1]
+        with torch.no_grad():
+            try:
+                gen_ids = model.generate(
+                    input_ids=inputs["input_ids"],
+                    attention_mask=inputs["attention_mask"],
+                    max_new_tokens=max_new_tokens,
+                    do_sample=True,
+                    temperature=max(float(temperature), 1e-5),
+                    top_p=0.95,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
+                    stop_strings=list(GRPO_STOP_STRINGS),
+                    tokenizer=tokenizer,
+                )
+            except TypeError:
+                gen_ids = model.generate(
+                    input_ids=inputs["input_ids"],
+                    attention_mask=inputs["attention_mask"],
+                    max_new_tokens=max_new_tokens,
+                    do_sample=True,
+                    temperature=max(float(temperature), 1e-5),
+                    top_p=0.95,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
+                )
+        for idx_in_chunk, (row_meta, gen_row) in enumerate(zip(chunk, gen_ids)):
+            raw = tokenizer.decode(gen_row[prompt_len:], skip_special_tokens=True)
+            full = format_grpo_completion(raw, prompt_primed_assumption=True)
+            q_var = str(row_meta["prediction_check_var"])
+            q_k = float(row_meta["prediction_check_k"])
+            scored = oracle.score_completion(
+                full,
+                symbol_swap=symbol_swap,
+                random_reward=False,
+                seed=int(seed) + start + idx_in_chunk,
+                parsimony_weight=parsimony_weight,
+                reward_version=reward_version,
+                prediction_check_query=(q_var, q_k),
+                prediction_check_weight=prediction_check_weight,
+            )
+            scored["raw_completion"] = raw
+            records.append(scored)
+
+    model.config.use_cache = prev_cache
+    n = len(records)
+    solved_rows = [r for r in records if r["is_solved"]]
+    rewards = [float(r["reward"]) for r in records]
+    summary = {
+        "target": target_name,
+        "symbol_swap": bool(symbol_swap),
+        "reward_version": reward_version,
+        "num_samples": n,
+        "temperature": float(temperature),
+        "seed": int(seed),
+        "syntax_rate": float(np.mean([1.0 if r["syntax_ok"] else 0.0 for r in records])),
+        "dim_ok_rate": float(np.mean([1.0 if r["dim_ok"] else 0.0 for r in records])),
+        "pass_at_1": estimate_pass_at_k(n, len(solved_rows), 1),
+        "pass_at_16": estimate_pass_at_k(n, len(solved_rows), min(16, n)),
+        "mean_reward": float(np.mean(rewards)),
+        "std_reward": float(np.std(rewards)),
+        "pc_present_rate": float(
+            np.mean([1.0 if r.get("prediction_check_parsed_ratio") is not None else 0.0 for r in records])
+        ),
+        "pc_self_consistent_rate": float(
+            np.mean([1.0 if r.get("prediction_check_self_consistent") else 0.0 for r in records])
+        ),
+        "pc_gt_consistent_rate": float(
+            np.mean([1.0 if r.get("prediction_check_gt_consistent") else 0.0 for r in records])
+        ),
+        "pc_bonus_mean": float(np.mean([float(r.get("prediction_check_bonus") or 0.0) for r in records])),
+        "pc_gt_given_solved_rate": (
+            float(np.mean([1.0 if r.get("prediction_check_gt_consistent") else 0.0 for r in solved_rows]))
+            if solved_rows
+            else None
+        ),
+        "sample_preview": [
+            {
+                "var": r.get("prediction_check_var"),
+                "k": r.get("prediction_check_k"),
+                "equation": r.get("equation"),
+                "pc_raw": r.get("prediction_check_raw"),
+                "pc_parsed": r.get("prediction_check_parsed_ratio"),
+                "pc_self": r.get("prediction_check_self_consistent"),
+                "pc_gt": r.get("prediction_check_gt_consistent"),
+                "reward": float(r["reward"]),
+            }
+            for r in records[:8]
+        ],
+    }
+    return records, summary
+
+
+def run_counterfactual_probe_standalone(
+    model_id: str,
+    init_adapter_path: str | None = None,
+    adapter_path: str | None = None,
+    target: str = "hubble",
+    symbol_swap: bool = False,
+    num_samples: int = 64,
+    batch_size: int = 8,
+    temperature: float = 0.95,
+    reward_version: str = "v3",
+    prediction_check_weight: float = 0.25,
+    seed: int = 42,
+    output_alias: str = "gate0_v2pc_pc_check",
+    output_dir: str | Path = "results/phase5_stage_c_gate0",
+    drive_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Load model (with optional merged init adapter & unmerged RLVR adapter) and run counterfactual PC probe."""
+    import torch
+    from audits.bpb_canary import _load_hf_model_and_tokenizer
+
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    model, tokenizer, prec = _load_hf_model_and_tokenizer(
+        model_id=model_id,
+        quantization="none",
+        init_adapter_path=init_adapter_path,
+        adapter_path=adapter_path,
+    )
+    records, summary = _run_counterfactual_eval(
+        model=model,
+        tokenizer=tokenizer,
+        target_name=target,
+        symbol_swap=symbol_swap,
+        parsimony_weight=DEFAULT_PARSIMONY_WEIGHT,
+        seed=seed,
+        num_samples=num_samples,
+        max_new_tokens=128,
+        temperature=temperature,
+        reward_version=reward_version,
+        prediction_check_weight=prediction_check_weight,
+        batch_size=batch_size,
+    )
+    payload = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "model_id": model_id,
+        "init_adapter_path": init_adapter_path,
+        "adapter_path": adapter_path,
+        "precision": prec,
+        "summary": summary,
+    }
+    json_file = out_path / f"{output_alias}.json"
+    jsonl_file = out_path / f"{output_alias}.jsonl"
+    json_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    jsonl_file.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+    if drive_dir is not None:
+        d_path = Path(drive_dir)
+        if d_path.parent.exists():
+            d_path.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(json_file, d_path / json_file.name)
+            shutil.copy2(jsonl_file, d_path / jsonl_file.name)
+    print(
+        f"[COUNTERFACTUAL PROBE] {output_alias} ({prec}) | target={target} swap={symbol_swap} | "
+        f"syn={summary['syntax_rate']:.2f} | dim={summary['dim_ok_rate']:.2f} | "
+        f"p@1={summary['pass_at_1']:.3f} | pc_present={summary['pc_present_rate']:.2f} | "
+        f"pc_self={summary['pc_self_consistent_rate']:.2f} | pc_gt={summary['pc_gt_consistent_rate']:.2f}",
+        flush=True,
+    )
+    del model
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return payload
+
+
+def _install_eval_cache_generate_guard(
+    model: Any,
+    max_gen_batch_size: int = 0,
+    tokenizer: Any | None = None,
+    stop_strings: Sequence[str] | None = None,
+) -> None:
+    """Ensure `model.generate()` runs in eval mode with KV cache, optional micro-batching, and stop strings.
+
+    - Prevents TRL `training=True`/`use_cache=False` repetition collapse.
+    - When `max_gen_batch_size > 0` (e.g. `16` or `32` for `G=64` on A100 40GB), transparently
+      chunks large generation batches along dim 0 and right-pads outputs to uniform width so
+      `G=64` on 721–784-token prompts never OOMs.
     """
     orig_generate = model.generate
+    chunk_limit = int(max_gen_batch_size) if max_gen_batch_size else 0
+    stops = list(stop_strings) if stop_strings else None
+
+    def _call_single(call_args: tuple[Any, ...], call_kwargs: dict[str, Any]) -> Any:
+        if stops and tokenizer is not None and "stop_strings" not in call_kwargs:
+            try:
+                return orig_generate(*call_args, **call_kwargs, stop_strings=stops, tokenizer=tokenizer)
+            except TypeError:
+                pass
+        return orig_generate(*call_args, **call_kwargs)
 
     def _guarded_generate(*args: Any, **kwargs: Any) -> Any:
         was_training = bool(model.training)
@@ -937,7 +1435,75 @@ def _install_eval_cache_generate_guard(model: Any) -> None:
                 model.gradient_checkpointing_disable()
             kwargs.pop("token_type_ids", None)
             kwargs.setdefault("use_cache", True)
-            return orig_generate(*args, **kwargs)
+
+            input_ids = kwargs.get("input_ids") if "input_ids" in kwargs else (args[0] if args else None)
+            if (
+                chunk_limit > 0
+                and input_ids is not None
+                and hasattr(input_ids, "shape")
+                and len(input_ids.shape) >= 2
+                and int(input_ids.shape[0]) > chunk_limit
+            ):
+                import torch
+
+                total_bs = int(input_ids.shape[0])
+                attn_mask = kwargs.get("attention_mask")
+                pad_val = kwargs.get("pad_token_id")
+                if pad_val is None and tokenizer is not None:
+                    pad_val = getattr(tokenizer, "pad_token_id", None)
+                if pad_val is None and tokenizer is not None:
+                    pad_val = getattr(tokenizer, "eos_token_id", None)
+                pad_val = 0 if pad_val is None else int(pad_val)
+
+                chunks: list[Any] = []
+                for start in range(0, total_bs, chunk_limit):
+                    end = min(start + chunk_limit, total_bs)
+                    sub_kwargs = dict(kwargs)
+                    sub_args = list(args)
+                    if "input_ids" in sub_kwargs:
+                        sub_kwargs["input_ids"] = input_ids[start:end]
+                    elif sub_args:
+                        sub_args[0] = input_ids[start:end]
+                    if attn_mask is not None:
+                        sub_kwargs["attention_mask"] = attn_mask[start:end]
+                    chunks.append(_call_single(tuple(sub_args), sub_kwargs))
+
+                if all(isinstance(c, torch.Tensor) for c in chunks):
+                    max_len = max(int(c.shape[1]) for c in chunks)
+                    padded = []
+                    for c in chunks:
+                        if int(c.shape[1]) < max_len:
+                            pad_t = torch.full(
+                                (c.shape[0], max_len - c.shape[1]),
+                                pad_val,
+                                dtype=c.dtype,
+                                device=c.device,
+                            )
+                            c = torch.cat([c, pad_t], dim=1)
+                        padded.append(c)
+                    return torch.cat(padded, dim=0)
+                if all(hasattr(c, "sequences") for c in chunks):
+                    seqs = [c.sequences for c in chunks]
+                    max_len = max(int(s.shape[1]) for s in seqs)
+                    padded = []
+                    for s in seqs:
+                        if int(s.shape[1]) < max_len:
+                            pad_t = torch.full(
+                                (s.shape[0], max_len - s.shape[1]),
+                                pad_val,
+                                dtype=s.dtype,
+                                device=s.device,
+                            )
+                            s = torch.cat([s, pad_t], dim=1)
+                        padded.append(s)
+                    out_obj = chunks[0]
+                    out_obj.sequences = torch.cat(padded, dim=0)
+                    return out_obj
+                raise TypeError(
+                    f"Micro-batched generate expected Tensor or GenerateOutput chunks, got {[type(c).__name__ for c in chunks]}"
+                )
+
+            return _call_single(args, kwargs)
         finally:
             if prev_gc and hasattr(model, "gradient_checkpointing_enable"):
                 model.gradient_checkpointing_enable(
@@ -962,6 +1528,8 @@ def _run_step0_preflight_check(
     num_samples: int = 16,
     expect_bos: bool | None = None,
     reward_version: str = "v1",
+    prediction_check_query: tuple[str, float] | None = None,
+    prediction_check_weight: float = 0.25,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Verify TRL-exact tokenization parity + live Step-0 syntax health (caller persists before abort)."""
     import torch
@@ -999,21 +1567,38 @@ def _run_step0_preflight_check(
         ).to(device)
         prompt_len = inputs["input_ids"].shape[1]
         with torch.no_grad():
-            gen_ids = model.generate(
-                input_ids=inputs["input_ids"],
-                attention_mask=inputs["attention_mask"],
-                max_new_tokens=max_completion_length,
-                do_sample=True,
-                temperature=temperature,
-                top_p=0.95,
-                pad_token_id=tokenizer.pad_token_id,
-                eos_token_id=tokenizer.eos_token_id,
-            )
+            try:
+                gen_ids = model.generate(
+                    input_ids=inputs["input_ids"],
+                    attention_mask=inputs["attention_mask"],
+                    max_new_tokens=max_completion_length,
+                    do_sample=True,
+                    temperature=temperature,
+                    top_p=0.95,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
+                    stop_strings=list(GRPO_STOP_STRINGS),
+                    tokenizer=tokenizer,
+                )
+            except TypeError:
+                gen_ids = model.generate(
+                    input_ids=inputs["input_ids"],
+                    attention_mask=inputs["attention_mask"],
+                    max_new_tokens=max_completion_length,
+                    do_sample=True,
+                    temperature=temperature,
+                    top_p=0.95,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
+                )
         for row in gen_ids:
             gen_slice = row[prompt_len:]
             raw = tokenizer.decode(gen_slice, skip_special_tokens=True)
             tok_len = len(tokenizer.encode(raw, add_special_tokens=False))
-            has_end = "\nEND" in raw or "\r\nEND" in raw or raw.rstrip().endswith("END")
+            has_end = bool(
+                re.search(r"(?i)(?:\r?\n)\s*END(?:\b|$)", raw)
+                or re.search(r"(?i)\bEND\s*$", raw.rstrip())
+            )
             full = format_grpo_completion(raw, prompt_primed_assumption=True)
             scored = oracle.score_completion(
                 full,
@@ -1022,6 +1607,8 @@ def _run_step0_preflight_check(
                 seed=seed,
                 parsimony_weight=parsimony_weight,
                 reward_version=reward_version,
+                prediction_check_query=prediction_check_query,
+                prediction_check_weight=prediction_check_weight,
             )
             scored["raw_completion"] = raw
             scored["completion_tokens"] = int(tok_len)
@@ -1047,11 +1634,31 @@ def _run_step0_preflight_check(
     )
     std_rew = float(np.std(rewards))
     mean_rew = float(np.mean(rewards))
+    pc_extra = ""
+    pc_stats: dict[str, float] = {}
+    if prediction_check_query is not None:
+        pc_present = float(
+            np.mean([1.0 if s.get("prediction_check_parsed_ratio") is not None else 0.0 for s in scored_rows])
+        )
+        pc_self = float(
+            np.mean([1.0 if s.get("prediction_check_self_consistent") else 0.0 for s in scored_rows])
+        )
+        pc_gt = float(
+            np.mean([1.0 if s.get("prediction_check_gt_consistent") else 0.0 for s in scored_rows])
+        )
+        pc_bonus = float(np.mean([float(s.get("prediction_check_bonus") or 0.0) for s in scored_rows]))
+        pc_stats = {
+            "pc_present_rate": pc_present,
+            "pc_self_consistent_rate": pc_self,
+            "pc_gt_consistent_rate": pc_gt,
+            "pc_bonus_mean": pc_bonus,
+        }
+        pc_extra = f" | pc={pc_present:.2f}/{pc_self:.2f}/{pc_gt:.2f} (+{pc_bonus:.3f})"
     print(
         f"[PREFLIGHT] prompt_tokens={prompt_len} | expect_bos={expect_bos} | "
         f"first_ids={prompt_ids[:3]} | n={num_samples} | reward_version={reward_version} | "
         f"syntax_rate={syntax_rate:.2f} | div={div_rate:.2f} pow={pow_rate:.2f} | "
-        f"rew={mean_rew:+.3f}+/-{std_rew:.3f}",
+        f"rew={mean_rew:+.3f}+/-{std_rew:.3f}{pc_extra}",
         flush=True,
     )
     for idx, s in enumerate(sorted(scored_rows, key=lambda x: float(x["reward"]), reverse=True)[:3], 1):
@@ -1067,6 +1674,7 @@ def _run_step0_preflight_check(
             "syntax_rate": syntax_rate,
             "mean_reward": mean_rew,
             "std_reward": std_rew,
+            **pc_stats,
         },
         scored_rows,
     )
@@ -1091,6 +1699,10 @@ def resolve_grpo_config_kwargs(
     loss_type: str = "grpo",
     lr_scheduler: str = "cosine",
     min_lr_ratio: float = 0.3,
+    warmup_ratio: float = 0.05,
+    num_iterations: int = 1,
+    epsilon_high: float | None = None,
+    mask_truncated_completions: bool = False,
 ) -> dict[str, Any]:
     """Build version-adaptive TRL `GRPOConfig` kwargs (testable on CPU without TRL installed)."""
     if loss_type not in VALID_LOSS_TYPES:
@@ -1105,7 +1717,6 @@ def resolve_grpo_config_kwargs(
         per_device_bs -= 1
     grad_accum = max(1, group_size // per_device_bs)
 
-    # Adapt `scale_rewards` across TRL 0.15–0.19 (bool) and TRL 0.19+/0.20+ (str enum).
     scale_default = param_defaults.get("scale_rewards", True)
     if isinstance(scale_default, str):
         resolved_scale_rewards: Any = "group" if scale_rewards else "none"
@@ -1124,7 +1735,7 @@ def resolve_grpo_config_kwargs(
         "top_p": 0.95,
         "learning_rate": float(lr),
         "lr_scheduler_type": str(lr_scheduler),
-        "warmup_ratio": 0.05,
+        "warmup_ratio": float(warmup_ratio),
         "weight_decay": 0.01,
         "max_grad_norm": 1.0,
         "max_prompt_length": int(max_prompt_length),
@@ -1143,7 +1754,11 @@ def resolve_grpo_config_kwargs(
         "remove_unused_columns": False,
         "scale_rewards": resolved_scale_rewards,
         "loss_type": str(loss_type),
+        "num_iterations": int(num_iterations),
+        "mask_truncated_completions": bool(mask_truncated_completions),
     }
+    if epsilon_high is not None:
+        candidate_kwargs["epsilon_high"] = float(epsilon_high)
     if lr_scheduler == "cosine_with_min_lr":
         candidate_kwargs["lr_scheduler_kwargs"] = {"min_lr_rate": float(min_lr_ratio)}
 
@@ -1165,6 +1780,10 @@ def _build_grpo_config(
     loss_type: str = "grpo",
     lr_scheduler: str = "cosine",
     min_lr_ratio: float = 0.3,
+    warmup_ratio: float = 0.05,
+    num_iterations: int = 1,
+    epsilon_high: float | None = None,
+    mask_truncated_completions: bool = False,
 ) -> Any:
     """Construct TRL `GRPOConfig` cleanly across TRL 0.14–0.20+ API versions."""
     import torch
@@ -1200,8 +1819,11 @@ def _build_grpo_config(
         loss_type=loss_type,
         lr_scheduler=lr_scheduler,
         min_lr_ratio=min_lr_ratio,
+        warmup_ratio=warmup_ratio,
+        num_iterations=num_iterations,
+        epsilon_high=epsilon_high,
+        mask_truncated_completions=mask_truncated_completions,
     )
-    # Fail-fast zero-silent-fallback checks for Dr. GRPO / scheduler parameters.
     if not scale_rewards and "scale_rewards" not in valid_params:
         raise RuntimeError(
             f"Installed trl=={trl_ver} GRPOConfig lacks `scale_rewards`; cannot disable std scaling."
@@ -1222,6 +1844,10 @@ def _build_grpo_config(
         f"GRPOConfig.loss_type={getattr(cfg, 'loss_type', None)!r} | "
         f"GRPOConfig.lr_scheduler_type={getattr(cfg, 'lr_scheduler_type', None)!r} | "
         f"GRPOConfig.lr_scheduler_kwargs={getattr(cfg, 'lr_scheduler_kwargs', None)!r} | "
+        f"warmup_ratio={getattr(cfg, 'warmup_ratio', warmup_ratio)} | "
+        f"num_iter={getattr(cfg, 'num_iterations', 1)} | "
+        f"eps_hi={getattr(cfg, 'epsilon_high', None)} | "
+        f"mask_trunc={getattr(cfg, 'mask_truncated_completions', False)} | "
         f"beta={getattr(cfg, 'beta', kl_beta)} | temp={getattr(cfg, 'temperature', temperature)}",
         flush=True,
     )
@@ -1242,6 +1868,18 @@ def run_grpo_training(
     loss_type: str | None = None,
     lr_scheduler: str | None = None,
     min_lr_ratio: float = 0.3,
+    warmup_ratio: float | None = None,
+    num_iterations: int = 1,
+    epsilon_high: float | None = None,
+    mask_truncated_completions: bool = False,
+    gen_micro_batch_size: int = 0,
+    valid_group_centering: bool = False,
+    replay_weight: float = 0.0,
+    replay_min_shape: float = 0.85,
+    obs_noise_pct: float = 0.0,
+    matched_null_phrasing: bool = False,
+    deductive_consistency: bool = False,
+    prediction_check_weight: float = 0.25,
     shuffle_prompt_rows: bool = False,
     step_offset: int = 0,
     prompt_shuffle_seed_offset: int = 0,
@@ -1266,6 +1904,7 @@ def run_grpo_training(
     allow_non_base: bool = False,
 ) -> dict[str, Any]:
     """Execute end-to-end GRPO training with Drive checkpointing and post-training pass@k eval."""
+    import random as _random
     from datasets import Dataset
     from transformers import TrainerCallback
     from trl import GRPOTrainer
@@ -1293,6 +1932,13 @@ def run_grpo_training(
     eff_kl_beta: float = resolved["kl_beta"]
     eff_eval_k: int = resolved["eval_k"]
     eff_eval_temps: list[float] = resolved["eval_temps"]
+    init_adapter_clean = init_adapter_path if (init_adapter_path and str(init_adapter_path).strip()) else None
+    init_grpo_adapter_clean = init_adapter if (init_adapter and str(init_adapter).strip()) else None
+    eff_warmup_ratio = (
+        float(warmup_ratio)
+        if warmup_ratio is not None
+        else (0.0 if init_grpo_adapter_clean else 0.05)
+    )
 
     ver_info = get_code_version_info()
     print(
@@ -1318,8 +1964,6 @@ def run_grpo_training(
                 drive_dir / f"grpo_metrics_prev_{ts_tag}.jsonl"
             )
 
-    init_adapter_clean = init_adapter_path if (init_adapter_path and str(init_adapter_path).strip()) else None
-    init_grpo_adapter_clean = init_adapter if (init_adapter and str(init_adapter).strip()) else None
     model, tokenizer, peft_config, resolved_backend = _load_merged_reference_and_fresh_lora(
         model_id=model_id,
         init_adapter_path=init_adapter_clean,
@@ -1333,7 +1977,12 @@ def run_grpo_training(
 
     adds_bos = tokenizer_auto_adds_bos(tokenizer)
     bos_token = getattr(tokenizer, "bos_token", None) if adds_bos else None
-    raw_prompt = oracle.get_prompt(symbol_swap=symbol_swap)
+    raw_prompt = oracle.get_prompt(
+        symbol_swap=symbol_swap,
+        obs_noise_pct=obs_noise_pct,
+        noise_seed=seed,
+        matched_null_phrasing=matched_null_phrasing,
+    )
     eff_shuffle_offset = int(prompt_shuffle_seed_offset)
     if eff_shuffle_offset == 0 and step_offset > 0:
         eff_shuffle_offset = int(step_offset) * 10
@@ -1345,6 +1994,9 @@ def run_grpo_training(
         shuffle_prompt_rows=shuffle_prompt_rows,
         seed=seed,
         seed_offset=eff_shuffle_offset,
+        obs_noise_pct=obs_noise_pct,
+        matched_null_phrasing=matched_null_phrasing,
+        deductive_consistency=deductive_consistency,
     )
     grpo_prompt_canonical = f"{bos_token}{raw_prompt}" if (bos_token and not raw_prompt.startswith(bos_token)) else raw_prompt
     grpo_ids = tokenizer(grpo_prompt_canonical, add_special_tokens=False)["input_ids"]
@@ -1363,10 +2015,18 @@ def run_grpo_training(
     print(
         f"[GRPO] Prompt length={prompt_tok_len} tokens (max_prompt_length={effective_max_prompt_length}, "
         f"tokenizer_auto_adds_bos={adds_bos}, shuffle_prompt_rows={shuffle_prompt_rows}, "
+        f"obs_noise_pct={obs_noise_pct}, matched_null={matched_null_phrasing}, "
+        f"deductive_consistency={deductive_consistency}, valid_group_centering={valid_group_centering}, "
+        f"replay_weight={replay_weight}, gen_micro_bs={gen_micro_batch_size}, "
         f"shuffle_seed_offset={eff_shuffle_offset}, step_offset={step_offset}, first_ids={grpo_ids[:3]})",
         flush=True,
     )
 
+    replay_buffer = (
+        VerifiedReplayBuffer(max_size=32, min_shape_score=replay_min_shape)
+        if replay_weight > 0.0
+        else None
+    )
     reward_wrapper = GRPORewardWrapper(
         oracle=oracle,
         model_id=model_id,
@@ -1387,6 +2047,9 @@ def run_grpo_training(
         prompt_primed_assumption=True,
         tokenizer=tokenizer,
         max_completion_length=max_completion_length,
+        deductive_consistency=deductive_consistency,
+        prediction_check_weight=prediction_check_weight,
+        replay_buffer=replay_buffer,
     )
     metric_logger = JSONLMetricLogger(
         local_jsonl_path=local_jsonl_path,
@@ -1394,11 +2057,17 @@ def run_grpo_training(
     )
 
     # Step-0 preflight generation sanity gate (persists step=0 to Drive BEFORE any fail-fast abort!).
+    preflight_prompt = prompt_rows[0]["prompt"] if deductive_consistency else grpo_prompt_canonical
+    preflight_pc_query = (
+        (str(prompt_rows[0]["prediction_check_var"]), float(prompt_rows[0]["prediction_check_k"]))
+        if deductive_consistency
+        else None
+    )
     preflight_stats, preflight_scores = _run_step0_preflight_check(
         model=model,
         tokenizer=tokenizer,
         oracle=oracle,
-        grpo_prompt=grpo_prompt_canonical,
+        grpo_prompt=preflight_prompt,
         symbol_swap=symbol_swap,
         parsimony_weight=parsimony_weight,
         temperature=temperature,
@@ -1407,6 +2076,8 @@ def run_grpo_training(
         num_samples=16,
         expect_bos=adds_bos,
         reward_version=reward_version,
+        prediction_check_query=preflight_pc_query,
+        prediction_check_weight=prediction_check_weight,
     )
     require_nonzero = bool(init_adapter_clean and not random_reward)
     preflight_abort = (
@@ -1435,6 +2106,10 @@ def run_grpo_training(
         random_reward=random_reward,
     )
 
+    sil_tracker: dict[str, Any] = {
+        "applied_steps": 0,
+        "window_losses": [],
+    }
     class GRPOAuditCallback(TrainerCallback):
         def __init__(self) -> None:
             self.latest_kl: float | None = None
@@ -1442,6 +2117,59 @@ def run_grpo_training(
             self.latest_lr: float | None = None
             self.latest_loss: float | None = None
             self.logged_steps: set[int] = set()
+            self._pending_log: tuple[int, list[dict[str, Any]]] | None = None
+
+        def _flush_pending(self) -> None:
+            if self._pending_log is None:
+                return
+            step, scores = self._pending_log
+            self._pending_log = None
+            if step in self.logged_steps or not scores:
+                return
+            rec = reward_wrapper.build_log_record(
+                step=step,
+                scores=scores,
+                kl=self.latest_kl,
+                grad_norm=self.latest_grad_norm,
+                learning_rate=self.latest_lr,
+                loss=self.latest_loss,
+                peak_vram_gb=_peak_vram_gb(),
+                include_raw_samples=(step in RAW_SAMPLE_MILESTONE_STEPS or step >= max_steps),
+            )
+            if replay_buffer is not None:
+                rec["sil_buffer_size"] = len(replay_buffer)
+                rec["replay_buffer_size"] = len(replay_buffer)
+                rec["replay_admitted_total"] = replay_buffer.total_admitted
+                rec["sil_applied_steps"] = int(sil_tracker["applied_steps"])
+                win_losses = sil_tracker["window_losses"]
+                rec["sil_loss"] = float(np.mean(win_losses)) if win_losses else None
+                win_losses.clear()
+            metric_logger.append(rec)
+            self.logged_steps.add(step)
+            kl_s = f"{rec['kl']:.4f}" if rec["kl"] is not None else "n/a"
+            vram_s = f"{rec['peak_vram_gb']:.1f}GB" if rec["peak_vram_gb"] is not None else "n/a"
+            tok_s = f"{rec['mean_completion_tokens']:.1f}" if rec["mean_completion_tokens"] is not None else "n/a"
+            eos_s = f"{rec['eos_stop_rate']:.2f}" if rec["eos_stop_rate"] is not None else "n/a"
+            if replay_buffer is not None:
+                sil_loss_s = f"{rec['sil_loss']:.3f}" if rec.get("sil_loss") is not None else "off"
+                rep_s = f" | rep={len(replay_buffer)} sil={sil_loss_s}({rec['sil_applied_steps']})"
+            else:
+                rep_s = ""
+            pc_s = (
+                f" | pc={rec['pc_present_rate']:.2f}/{rec['pc_self_consistent_rate']:.2f}/{rec['pc_gt_consistent_rate']:.2f}"
+                if rec.get("pc_present_rate") is not None
+                else ""
+            )
+            print(
+                f"[GRPO step {step:3d}/{max_steps}] "
+                f"rew={rec['mean_reward']:+.3f}+/-{rec['std_reward']:.3f} (max={rec['max_reward']:+.3f}) | "
+                f"syn={rec['syntax_rate']:.2f} | dim={rec['dim_ok_rate']:.2f} | "
+                f"div={rec['div_rate']:.2f} pow={rec['pow_rate']:.2f} | "
+                f"uniq={rec['unique_equation_ratio']:.2f} | tok={tok_s} eos={eos_s} | "
+                f"p@1={rec['pass_at_1']:.3f} p@16={rec['pass_at_16']:.3f} | "
+                f"kl={kl_s} | vram={vram_s}{rep_s}{pc_s}",
+                flush=True,
+            )
 
         def on_log(self, args: Any, state: Any, control: Any, logs: dict[str, Any] | None = None, **kw: Any) -> None:
             if not logs:
@@ -1462,13 +2190,20 @@ def run_grpo_training(
                 if key in logs and logs[key] is not None:
                     self.latest_loss = float(logs[key])
                     break
+            # Flush pending step log right after TRL emits same-step kl/lr/grad_norm.
+            self._flush_pending()
 
         def on_step_end(self, args: Any, state: Any, control: Any, **kw: Any) -> None:
+            self._flush_pending()
             step = int(state.global_step)
-            # Check mid-run circuit breakers on EVERY step using the latest rollout batch.
             last_batch = reward_wrapper.last_batch_scores
             step_std = (
                 float(np.std([float(s["reward"]) for s in last_batch]))
+                if last_batch
+                else None
+            )
+            step_mean = (
+                float(np.mean([float(s["reward"]) for s in last_batch]))
                 if last_batch
                 else None
             )
@@ -1477,6 +2212,7 @@ def run_grpo_training(
                 loss=self.latest_loss,
                 kl=self.latest_kl,
                 std_reward=step_std,
+                mean_reward=step_mean,
             )
             if abort_reason is not None:
                 scores = reward_wrapper.pop_recent_scores() or last_batch
@@ -1520,32 +2256,10 @@ def run_grpo_training(
             scores = reward_wrapper.pop_recent_scores()
             if not scores:
                 return
-            rec = reward_wrapper.build_log_record(
-                step=step,
-                scores=scores,
-                kl=self.latest_kl,
-                grad_norm=self.latest_grad_norm,
-                learning_rate=self.latest_lr,
-                loss=self.latest_loss,
-                peak_vram_gb=_peak_vram_gb(),
-                include_raw_samples=(step in RAW_SAMPLE_MILESTONE_STEPS or step >= max_steps),
-            )
-            metric_logger.append(rec)
-            self.logged_steps.add(step)
-            kl_s = f"{rec['kl']:.4f}" if rec["kl"] is not None else "n/a"
-            vram_s = f"{rec['peak_vram_gb']:.1f}GB" if rec["peak_vram_gb"] is not None else "n/a"
-            tok_s = f"{rec['mean_completion_tokens']:.1f}" if rec["mean_completion_tokens"] is not None else "n/a"
-            eos_s = f"{rec['eos_stop_rate']:.2f}" if rec["eos_stop_rate"] is not None else "n/a"
-            print(
-                f"[GRPO step {step:3d}/{max_steps}] "
-                f"rew={rec['mean_reward']:+.3f}+/-{rec['std_reward']:.3f} (max={rec['max_reward']:+.3f}) | "
-                f"syn={rec['syntax_rate']:.2f} | dim={rec['dim_ok_rate']:.2f} | "
-                f"div={rec['div_rate']:.2f} pow={rec['pow_rate']:.2f} | "
-                f"uniq={rec['unique_equation_ratio']:.2f} | tok={tok_s} eos={eos_s} | "
-                f"p@1={rec['pass_at_1']:.3f} p@16={rec['pass_at_16']:.3f} | "
-                f"kl={kl_s} | vram={vram_s}",
-                flush=True,
-            )
+            self._pending_log = (step, scores)
+
+        def on_train_end(self, args: Any, state: Any, control: Any, **kw: Any) -> None:
+            self._flush_pending()
 
         def on_save(self, args: Any, state: Any, control: Any, **kw: Any) -> None:
             step = int(state.global_step)
@@ -1574,7 +2288,95 @@ def run_grpo_training(
         loss_type=eff_loss_type,
         lr_scheduler=eff_lr_scheduler,
         min_lr_ratio=min_lr_ratio,
+        warmup_ratio=eff_warmup_ratio,
+        num_iterations=num_iterations,
+        epsilon_high=epsilon_high,
+        mask_truncated_completions=mask_truncated_completions,
     )
+
+    trainer_cls = GRPOTrainer
+    if valid_group_centering or replay_weight > 0.0:
+        import torch
+
+        replay_rng = _random.Random(seed + 31337)
+
+        class DiscoveryGRPOTrainer(GRPOTrainer):
+            """GRPOTrainer subclass supporting valid-group advantage centering & verified SIL replay."""
+
+            def __init__(self, *args: Any, **kwargs: Any) -> None:
+                super().__init__(*args, **kwargs)
+                self._last_sil_step: int = -1
+
+            def _generate_and_score_completions(self, inputs: Any) -> dict[str, Any]:
+                out = super()._generate_and_score_completions(inputs)
+                if valid_group_centering and isinstance(out, dict) and "advantages" in out:
+                    batch_scores = reward_wrapper.last_batch_scores
+                    adv_tensor = out["advantages"]
+                    if len(batch_scores) == int(adv_tensor.numel()):
+                        centered = compute_valid_group_centered_advantages(
+                            [float(s["reward"]) for s in batch_scores],
+                            [bool(s["syntax_ok"]) for s in batch_scores],
+                            fail_advantage=-0.15,
+                        )
+                        out["advantages"] = torch.tensor(
+                            centered, dtype=adv_tensor.dtype, device=adv_tensor.device
+                        ).view_as(adv_tensor)
+                return out
+
+            def compute_loss(
+                self,
+                model: Any,
+                inputs: Any,
+                return_outputs: bool = False,
+                num_items_in_batch: Any = None,
+            ) -> Any:
+                base_out = super().compute_loss(
+                    model,
+                    inputs,
+                    return_outputs=return_outputs,
+                    num_items_in_batch=num_items_in_batch,
+                )
+                if replay_buffer is None or len(replay_buffer) == 0 or replay_weight <= 0.0:
+                    return base_out
+                # Run verified SIL replay at most ONCE per optimizer step (not every grad_accum micro-batch!).
+                cur_step = int(getattr(self.state, "global_step", 0))
+                if cur_step == self._last_sil_step:
+                    return base_out
+                batch_solved = sum(1 for s in reward_wrapper.last_batch_scores if s.get("is_solved"))
+                if batch_solved >= 2:
+                    return base_out
+                sampled = replay_buffer.sample(replay_rng, k=1)
+                if not sampled:
+                    return base_out
+                self._last_sil_step = cur_step
+                elite = sampled[0]
+                p_txt = elite["prompt"]
+                c_txt = elite["completion"]
+                p_ids = tokenizer(p_txt, add_special_tokens=False)["input_ids"]
+                c_ids = tokenizer(c_txt, add_special_tokens=False)["input_ids"]
+                if not c_ids:
+                    return base_out
+                eos_id = getattr(tokenizer, "eos_token_id", None)
+                if eos_id is not None and c_ids[-1] != int(eos_id):
+                    c_ids = list(c_ids) + [int(eos_id)]
+                full_ids = list(p_ids) + list(c_ids)
+                labels = ([-100] * len(p_ids)) + list(c_ids)
+                device = next(model.parameters()).device
+                inp_t = torch.tensor([full_ids], dtype=torch.long, device=device)
+                lbl_t = torch.tensor([labels], dtype=torch.long, device=device)
+                sil_out = model(input_ids=inp_t, labels=lbl_t)
+                # Apply replay_weight directly: SIL runs once per optimizer step and HF Trainer
+                # already divides micro-batch loss by gradient_accumulation_steps once.
+                sil_scale = compute_sil_loss_scale(replay_weight)
+                sil_loss = sil_out.loss * sil_scale
+                sil_tracker["applied_steps"] += 1
+                sil_tracker["window_losses"].append(float(sil_loss.detach().cpu().item()))
+                if return_outputs:
+                    loss_val, outputs = base_out
+                    return (loss_val + sil_loss, outputs)
+                return base_out + sil_loss
+
+        trainer_cls = DiscoveryGRPOTrainer
 
     trainer_sig = inspect.signature(GRPOTrainer.__init__).parameters
     trainer_kwargs: dict[str, Any] = {
@@ -1591,7 +2393,7 @@ def run_grpo_training(
     if peft_config is not None and "peft_config" in trainer_sig:
         trainer_kwargs["peft_config"] = peft_config
 
-    trainer = GRPOTrainer(**trainer_kwargs)
+    trainer = trainer_cls(**trainer_kwargs)
     if init_grpo_adapter_clean:
         if getattr(trainer, "ref_model", None) is not None:
             raise RuntimeError(
@@ -1603,7 +2405,15 @@ def run_grpo_training(
             "[GRPO] Verified trainer.ref_model is None (KL anchored strictly to frozen Option B base).",
             flush=True,
         )
-    _install_eval_cache_generate_guard(trainer.model)
+    # Do not pass stop_strings when mask_truncated_completions=True: StopStringCriteria halts
+    # without emitting eos_token_id, which causes TRL 0.19.1 to zero-mask valid \nEND rollouts!
+    guard_stops = GRPO_STOP_STRINGS if (reward_version == "v3" and not mask_truncated_completions) else None
+    _install_eval_cache_generate_guard(
+        trainer.model,
+        max_gen_batch_size=gen_micro_batch_size,
+        tokenizer=tokenizer,
+        stop_strings=guard_stops,
+    )
     trainer.train(resume_from_checkpoint=resume_from_checkpoint)
 
     # Save final GRPO LoRA adapter locally & to Google Drive.
@@ -1614,6 +2424,8 @@ def run_grpo_training(
     local_weights = _assert_non_empty_adapter(final_adapter_dir)
 
     # Post-training pass@k evaluation across all configured eval temperatures.
+    # Note: runs directly on the unmerged PeftModel `trainer.model` (never BF16-merged),
+    # guaranteeing all v1.0 & v2.0 post-train eval metrics are free of BF16 LoRA underflow.
     eval_records, eval_summary, eval_by_temp = _run_post_training_eval(
         model=trainer.model,
         tokenizer=tokenizer,
@@ -1626,11 +2438,42 @@ def run_grpo_training(
         max_new_tokens=max_completion_length,
         eval_temps=eff_eval_temps,
         reward_version=reward_version,
+        matched_null_phrasing=matched_null_phrasing,
     )
     eval_jsonl = output_dir / "post_train_eval.jsonl"
     eval_jsonl.write_text(
         "\n".join(json.dumps(r) for r in eval_records) + "\n", encoding="utf-8"
     )
+    cf_summary: dict[str, Any] | None = None
+    cf_jsonl: Path | None = None
+    if deductive_consistency:
+        cf_records, cf_summary = _run_counterfactual_eval(
+            model=trainer.model,
+            tokenizer=tokenizer,
+            target_name=target,
+            symbol_swap=symbol_swap,
+            parsimony_weight=parsimony_weight,
+            seed=seed + 19999,
+            num_samples=eff_eval_k,
+            max_new_tokens=max_completion_length,
+            temperature=float(eff_eval_temps[-1]),
+            reward_version=reward_version,
+            prediction_check_weight=prediction_check_weight,
+            matched_null_phrasing=matched_null_phrasing,
+        )
+        cf_jsonl = output_dir / "post_train_eval_counterfactual.jsonl"
+        cf_jsonl.write_text(
+            "\n".join(json.dumps(r) for r in cf_records) + "\n", encoding="utf-8"
+        )
+        print(
+            f"[POST-GRPO COUNTERFACTUAL k={cf_summary['num_samples']}] {target} | "
+            f"syn={cf_summary['syntax_rate']:.2f} | p@1={cf_summary['pass_at_1']:.3f} | "
+            f"pc_present={cf_summary['pc_present_rate']:.2f} | "
+            f"pc_self={cf_summary['pc_self_consistent_rate']:.2f} | "
+            f"pc_gt={cf_summary['pc_gt_consistent_rate']:.2f} | "
+            f"pc_bonus={cf_summary['pc_bonus_mean']:+.3f}",
+            flush=True,
+        )
     eval_summary_path = output_dir / "post_train_eval.json"
     eval_summary_payload = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -1648,6 +2491,9 @@ def run_grpo_training(
         "lr_scheduler": eff_lr_scheduler,
         "min_lr_ratio": float(min_lr_ratio),
         "shuffle_prompt_rows": bool(shuffle_prompt_rows),
+        "deductive_consistency": bool(deductive_consistency),
+        "prediction_check_weight": float(prediction_check_weight),
+        "replay_weight": float(replay_weight),
         "max_steps": max_steps,
         "group_size": group_size,
         "kl_beta": eff_kl_beta,
@@ -1664,6 +2510,7 @@ def run_grpo_training(
         "final_adapter_bytes": local_weights.stat().st_size,
         "post_train_eval": eval_summary,
         "post_train_eval_by_temp": eval_by_temp,
+        "post_train_eval_counterfactual": cf_summary,
     }
     eval_summary_path.write_text(json.dumps(eval_summary_payload, indent=2), encoding="utf-8")
 
@@ -1676,6 +2523,8 @@ def run_grpo_training(
         shutil.copytree(final_adapter_dir, drive_final_adapter)
         _assert_non_empty_adapter(drive_final_adapter)
         shutil.copy2(eval_jsonl, drive_dir / eval_jsonl.name)
+        if cf_jsonl is not None and cf_jsonl.is_file():
+            shutil.copy2(cf_jsonl, drive_dir / cf_jsonl.name)
         shutil.copy2(eval_summary_path, drive_dir / eval_summary_path.name)
         if (output_dir / "grpo_metrics.jsonl").is_file():
             shutil.copy2(output_dir / "grpo_metrics.jsonl", drive_dir / "grpo_metrics.jsonl")
@@ -1706,22 +2555,22 @@ def resolve_stage4b_defaults(
     eval_k: int | None = None,
     eval_temps: Sequence[float] | None = None,
 ) -> dict[str, Any]:
-    """Resolve opt-in Stage 4b defaults while keeping v1 100% bit-identical to Stage 4a."""
+    """Resolve opt-in Stage 4b/Stage C defaults while keeping v1 100% bit-identical to Stage 4a."""
     if reward_version not in VALID_REWARD_VERSIONS:
         raise ValueError(f"Unsupported reward_version {reward_version!r}")
-    is_v2 = reward_version == "v2"
+    is_modern = reward_version in ("v2", "v3")
     return {
-        "scale_rewards": (False if is_v2 else True) if scale_rewards is None else bool(scale_rewards),
-        "loss_type": ("dr_grpo" if is_v2 else "grpo") if loss_type is None else str(loss_type),
+        "scale_rewards": (False if is_modern else True) if scale_rewards is None else bool(scale_rewards),
+        "loss_type": ("dr_grpo" if is_modern else "grpo") if loss_type is None else str(loss_type),
         "lr_scheduler": (
-            ("cosine_with_min_lr" if is_v2 else "cosine")
+            ("cosine_with_min_lr" if is_modern else "cosine")
             if lr_scheduler is None
             else str(lr_scheduler)
         ),
-        "kl_beta": (0.02 if is_v2 else 0.03) if kl_beta is None else float(kl_beta),
-        "eval_k": (32 if is_v2 else 16) if eval_k is None else int(eval_k),
+        "kl_beta": (0.02 if is_modern else 0.03) if kl_beta is None else float(kl_beta),
+        "eval_k": (32 if is_modern else 16) if eval_k is None else int(eval_k),
         "eval_temps": (
-            ([0.8, 0.95] if is_v2 else [0.8])
+            ([0.8, 0.95] if is_modern else [0.8])
             if not eval_temps
             else [float(t) for t in eval_temps]
         ),
@@ -1805,6 +2654,83 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Minimum LR fraction for cosine_with_min_lr (default: 0.3).",
     )
     parser.add_argument(
+        "--warmup-ratio",
+        type=float,
+        default=None,
+        help="LR warmup ratio (defaults to 0.0 when --init-adapter is set, 0.05 otherwise).",
+    )
+    parser.add_argument(
+        "--num-iterations",
+        type=int,
+        default=1,
+        help="TRL GRPO policy updates per generation batch (default: 1; DAPO: 2).",
+    )
+    parser.add_argument(
+        "--epsilon-high",
+        type=float,
+        default=None,
+        help="Optional DAPO asymmetric clip-higher epsilon (e.g. 0.28).",
+    )
+    mask_group = parser.add_mutually_exclusive_group()
+    mask_group.add_argument(
+        "--mask-truncated-completions",
+        dest="mask_truncated_completions",
+        action="store_true",
+        default=False,
+        help="TRL DAPO mask_truncated_completions flag (default: False).",
+    )
+    mask_group.add_argument(
+        "--no-mask-truncated-completions",
+        dest="mask_truncated_completions",
+        action="store_false",
+        help="Explicitly disable TRL mask_truncated_completions (default).",
+    )
+    parser.add_argument(
+        "--gen-micro-batch-size",
+        type=int,
+        default=0,
+        help="Chunk large generation batches (e.g. 16 or 32 for G=64 on A100 40GB) to prevent OOM.",
+    )
+    parser.add_argument(
+        "--valid-group-centering",
+        action="store_true",
+        help="Center valid-syntax rewards around valid-only mean; assign syntax fails fixed -0.15.",
+    )
+    parser.add_argument(
+        "--replay-weight",
+        type=float,
+        default=0.0,
+        help="Verification-gated off-policy elite self-imitation loss weight (default: 0.0 = off).",
+    )
+    parser.add_argument(
+        "--replay-min-shape",
+        type=float,
+        default=0.85,
+        help="Minimum scale-free shape_score to admit a dim_ok near-miss into VerifiedReplayBuffer.",
+    )
+    parser.add_argument(
+        "--obs-noise-pct",
+        type=float,
+        default=0.0,
+        help="Relative Gaussian observation noise on visible prompt table rows (held-out split stays clean).",
+    )
+    parser.add_argument(
+        "--matched-null-phrasing",
+        action="store_true",
+        help="Use Standard framing with Swap-matched 'contradict the null baseline' cue.",
+    )
+    parser.add_argument(
+        "--deductive-consistency",
+        action="store_true",
+        help="Append randomized per-step SymPy-verified counterfactual PREDICTION_CHECK queries.",
+    )
+    parser.add_argument(
+        "--prediction-check-weight",
+        type=float,
+        default=0.25,
+        help="Bonus weight for self-consistent & ground-truth-consistent PREDICTION_CHECK answers.",
+    )
+    parser.add_argument(
         "--shuffle-prompt-rows",
         action="store_true",
         help="Deterministically permute visible prompt calibration table rows per step.",
@@ -1881,6 +2807,18 @@ def main(argv: Sequence[str] | None = None) -> None:
         loss_type=args.loss_type,
         lr_scheduler=args.lr_scheduler,
         min_lr_ratio=args.min_lr_ratio,
+        warmup_ratio=args.warmup_ratio,
+        num_iterations=args.num_iterations,
+        epsilon_high=args.epsilon_high,
+        mask_truncated_completions=args.mask_truncated_completions,
+        gen_micro_batch_size=args.gen_micro_batch_size,
+        valid_group_centering=args.valid_group_centering,
+        replay_weight=args.replay_weight,
+        replay_min_shape=args.replay_min_shape,
+        obs_noise_pct=args.obs_noise_pct,
+        matched_null_phrasing=args.matched_null_phrasing,
+        deductive_consistency=args.deductive_consistency,
+        prediction_check_weight=args.prediction_check_weight,
         shuffle_prompt_rows=args.shuffle_prompt_rows,
         step_offset=args.step_offset,
         prompt_shuffle_seed_offset=args.prompt_shuffle_seed_offset,

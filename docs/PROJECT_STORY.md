@@ -155,13 +155,70 @@ To separate 1913 prior resistance from raw 7B symbolic-reasoning limits — and 
 
 ---
 
-## Act 6 — Engineering Discipline, Compute Efficiency & Future Directions
+## Act 6 — Phase 5 v2.0 Extension (Stage B & B-Fix): Skeptic Forensics, Hardened BPB v2, `BF16` Merge-Underflow Catch, & Zero OOD Transfer (`~6.28 CU` on L4)
 
-Across **20 GPU runs** spanning Phase 2 through our complete **3-seed (`42, 43, 44`)** Stage 4d matrix, disciplined local CPU testing (`80/80` unit & anti-cheat tests), cheap L4 diagnostics (`0.40 CU` Option A catch, `0.57 CU` Qwen2.5-7B audit), live monitoring (`Step 50` BOS/512 catch), and strict `drive.flush_and_unmount()` + `runtime.unassign()` automation kept total compute spend to **`154.19 CU`** — right at the floor of our `150–400 CU` target budget, with **`2,106.07 CU`** unused (`0` active sessions).
+After locking our v1.0 20-run baseline (`154.19 CU`), we subjected the entire experiment to an independent adversarial review asking four hard reviewer questions:
+1. *Does `1913-7B` really have zero latent probability on harder laws (`pass@512`), or did `k=16` just miss them?*
+2. *Could v1.0's BPB cliff be inflated by Python code inside prose or date clues in contexts — and how does a post-1929 historical model (`typewriter-1938-3B`) compare?*
+3. *When `1913-7B` solves Hubble (`97–100%`), does it transfer that law to unseen OOD conceptual questions (`B3`), or is its internal world model completely unchanged?*
+4. *Can we actually break the division wall (`h/p`, `k0/x1`) and cure Belief–Equation Decoupling with deterministic counterfactual verification?*
+
+### Three Critical Methodological Catches Before Spending a Single A100 CU
+1. **Hardened BPB v2 Suite (`29` probes) & Multi-Era Check (`fig13A`):** Stripping code from prose, balancing `5 vs 5` formulas, and adding `8` date-free factual cloze probes confirmed `typewriter-1913-7B-base` + `Cold-Start v2.0` maintains a **`+0.522–0.523 BPB` prose cliff** and **`+0.808–0.825 BPB` date-free cloze cliff** (`Qwen2.5-7B`: `-0.021` prose / `+0.181` cloze; `typewriter-1938-3B` showed noisy 3B-scale cliffs `+0.457` prose / `+0.597` cloze / `-0.212` formula).
+2. **`pass@512` Amplification Boundary & Prompt-Cue Refutation:** Sampling `k=512` from `Option B v1.0` confirmed `hubble` Std (`5/512 = 0.98%`) and `hubble` Swap (`15/512 = 2.93%`) sat above the `G=16` threshold, while `de_broglie`, `synthetic_2var_div`, and `synthetic_3var` ALL hit **`0/512` (`0.0%`)** — a hard division floor in `Option B v1.0`! A matched-phrasing Hubble control (`4/512` vs `5/512`, `p = 1.0000`, `88.8%` vs `23.0%` distractor-`c` pull) refuted the `"contradict"` wording confound.
+3. **The `BF16` LoRA Merge-Underflow Bug (`fig13B`):** When our first Stage B post-RL eval called `merge_and_unload()` on v1.0 Hubble adapters in `bfloat16`, accuracy inexplicably dropped (`96.9% → 52.3%` Std; `100% → 73.4%` Swap). Weight-delta forensics exposed the exact numerical cause: low-LR (`1e-5`) RLVR LoRA updates have **`median |ΔW| ≈ 4e-6`**, which is `15×` smaller than `bfloat16`'s rounding step (`ULP/2 ≈ 6e-5`), rounding **`91.9%`** of ΔW entries to zero! Switching evaluation to unmerged `PeftModel` with `float32` LoRA weights (`autocast_adapter_dtype=True`) immediately recovered **`90.6%` (`116/128`)** and **`93.0%` (`119/128`)**, while high-LR SFT cold-start adapters (`lr=1.5e-4`, `median |ΔW| = 4.7–5.0e-5`) were verified BF16 merge-safe (`cos = 0.980`, `ΔBPB = -0.0024`).
+4. **Dead-Zero Unmerged OOD Conceptual Transfer Across All 6 v1.0 Hubble Adapters (`fig11`):** Evaluated unmerged in `float32` across `18` contrastive BPB pairs and `80` 100%-FP-free free-text probes (`48` disjoint OOD), all 6 v1.0 Hubble Std/Swap adapters sat flat at **`ΔΔBPB = -0.0065 to -0.0028`** and **`20–25/80`** free-text alignment vs. `20/80` pre-RL baseline (compared to modern `Qwen2.5-7B`'s `47/80 = 58.8%`).
+
+![Hardened BPB v2 and BF16 Merge-Underflow Forensics](figures/fig13_bpb_v2_era_cliff_and_bf16_forensics.png)
+
+---
+
+## Act 7 — Stage C Batch 1 & Batch 2: Shattering the Division Wall & Pure On-Policy Replication (`~79.32 CU` across Gates + 6 A100 Runs)
+
+To break past `Option B v1.0`'s `0/512` division wall without leaking a single post-1913 fact, we built **Stage C (`STAGE_C_V6`)**:
+- **`Cold-Start v2.0` (`scripts/pre1913_coldstart_v2.py`):** `64` strictly pre-1913 pure-`[M,L,T]` training laws (`59.4%` containing `/`, `40.6%` pure `*`, zero post-1913 leaks, verified EOS supervision on `\nEND`, BF16 merge fidelity `cos = 0.978–0.980`, BPB v2 prose cliff `+0.522` / cloze `+0.808`). Gate 0 lifted pre-RL `p_0` from `0/512` to `12/128 (9.38%)` on `de_broglie` Std and `1/128 (0.78%)` on leak-free `synthetic_2var_div` Swap (`k0/x1`) and `de_broglie` Swap (`k0/x1`).
+- **Reward v3 + Valid-Group Centering (VGC) + `G=32`:** Strict single-equation parser (blocking multi-equation spam), scale-free Gaussian log-ratio shape bridge (`exp(-3 * std^2)`), fractional-axis L1 penalty (closing `sqrt` valleys), and VGC (centering valid-syntax rewards around the valid-only mean so syntax failures can't give wrong-unit products positive advantage).
+
+### Results: 4-for-4 Division-Law Sweep & Pure On-Policy Proof (`fig10`)
+1. **`synthetic_2var_div` Swap (`k0/x1`, 100% synthetic zero-leakage — where clean `Qwen2.5-7B = 0/32`):** **`64/64 (100.0%)`** exact minimal solves (`32/32` @ `T=0.80`, `32/32` @ `T=0.95`, `red = 0`, `KL_ss = 0.286`).
+2. **`de_broglie` Swap (`k0/x1`, anti-Planck-overlap control — where `Qwen2.5-7B = 0/32`):** **`62/64 (96.9%)`** exact minimal solves (`32/32` @ `T=0.80`, `30/32` @ `T=0.95`, `red = 0`, `KL_ss = 0.244`).
+3. **`de_broglie` Std (`h/p`, 2-seed replication):**
+   - **Seed 42 (Batch 1, only `4` early SIL steps):** **`56/64 (87.5%)`** (`30/32` `T=0.80`, `26/32` `T=0.95`, `0` wrong formulas, `KL_ss = 0.074`, `56/56` unique assumptions, **`54/56 = 96.4%`** hand-audited decoupled).
+   - **Seed 43 (Batch 2 Run 2c, 100% PURE ON-POLICY `--replay-weight 0.0`, `0` SIL steps):** **`61/64 (95.3%)`** (`32/32 = 100.0%` `T=0.80`, `29/32 = 90.6%` `T=0.95`, `0` wrong formulas, **`KL_ss = 0.067`**, `61/61` unique assumptions, **`61/61 = 100.0%`** hand-audited decoupled)!
+   - **Secondary RLVR Finding — SIL Prose Cloning:** On the two low-`p_0` (`0.78%`) Swap runs in Batch 1, `VerifiedReplayBuffer`'s `12–14` full-completion CE steps cloned the first self-generated assumption (`59/64` and `58/62` clones). Removing SIL completely (`--replay-weight 0.0`) in Batch 2 proved pure on-policy Dr. GRPO + VGC + Reward v3 beats SIL (`95.3%` vs. `87.5%`) at `4×` lower KL with `100%` unique assumptions!
+
+![Stage C Division-Wall Breakthrough](figures/fig10_division_wall_breakthrough.png)
+
+---
+
+## Act 8 — Causal Counterfactual RLVR (`+DC` vs. `-DC`): The Opposite-Sign Goodharting Crossover (`~29.3 CU` A100 + Final L4 Audit)
+
+Can deterministic counterfactual verification cure Belief–Equation Decoupling? Using `option_b_v2_pc` (`ep6`, trained with a 3rd `PREDICTION_CHECK:` line and validated in Gate 1b), we ran a strictly paired causal experiment on `hubble` Std (`seed=42`, `--replay-weight 0.0`, identical 3-line prompts and per-step counterfactual query schedule `{kappa, d, c} × {0.5, 2, 3, 4}`):
+- **Run 2a (`+DC`, `--prediction-check-weight 0.25`):** Awards `+0.25` bonus when `PREDICTION_CHECK:` matches both the emitted equation and ground truth (`max = +1.50`).
+- **Run 2b (`-DC`, `--prediction-check-weight 0.0`):** Strict reward-only control (`0.00` counterfactual bonus).
+
+Then our final lean L4 audit (`~0.68 CU`) evaluated BOTH adapters unmerged in `float32` alongside the pre-RL `option_b_v2_pc` baseline on (1) **Part 1 B3 OOD Conceptual Transfer** and (2) **Part 2 Balanced `k=180` Counterfactual Grid** (`10` samples × `3` vars `{kappa, d, c}` × `6` multipliers `{0.5, 2, 3, 4}` in-dist + **`{5, 7}` unseen OOD** = `540` rollouts):
+
+1. **Zero OOD Conceptual Transfer (`fig11`):** Both `+DC` (`ΔΔBPB = -0.0034`, `FT = 19/80 = 23.8%`, `disjoint_ood = 13/48 = 27.1%`) and `-DC` (`ΔΔBPB = -0.0023`, `FT = 21/80 = 26.2%` clean) stayed dead-flat on baseline (`19/80`, `13/48`) despite confirmed non-zero pair-level logit shifts (`max|ΔBPB| = 0.027–0.039`) and `96.7%` in-distribution solve rate.
+2. **Zero Cure of Belief–Equation Decoupling:** Hand-audited decoupling across all solved balanced-CF rollouts was **`171/174 (98.3%)` on `+DC`** (`98.9%` strict; `95.4%` automated) vs. **`163/167 (97.6%)` on `-DC`** (`98.8%` strict; `92.8%` automated) — `+DC` emitted *more* explicit classical contradictions (`66.1%` vs. `60.5%`).
+3. **Statistically Significant Opposite-Sign Goodharting Crossover (`fig12`):**
+   - Because `echo-k` (`PREDICTION_CHECK: k`) earns `2/3` (`66.7%`) of the counterfactual bonus on `v = kappa * d` at near-zero KL, `+DC` sharpened `exact_echo_k` from `62.2%` (`-DC`) → **`77.8%` (`140/180`, `p = 0.00183`; vs. baseline `45.0%`, `p = 2.14e-10`)**.
+   - On **active variables (`d, kappa`)**, where `echo-k` matches ground truth, `+DC` **gained `+15.0 pp`** (`79.2%` vs. `64.2%`, **`p = 0.0146`**; in-dist `88.8%` vs. `75.0%`, `p = 0.0390`).
+   - On **distractor `var = c` (true ratio `= 1`)**, where `echo-k` is WRONG, `-DC`'s equation convergence (`d * kappa`, `c` absent) let nascent invariance fire `26.7%` clean (`16/60`; `17/60 = 28.3%` raw) — and `+DC` **actively crushed it down to `4/60 = 6.7%`** (**`-20.0 pp` clean, `p = 0.00597`**; **`-21.7 pp` raw, `p = 0.00320`**; `c_half` echoing jumped `3/10 → 9/10`, **`p = 0.0198`**; `c_in_dist_int` hit `29/30 = 96.7%` `echo-k` and `0/30` correct)!
+   - Net overall `pc_gt` canceled out completely (`55.0%` vs. `52.2%`, **`p = 0.6725`**).
+
+![Unmerged Float32 OOD Conceptual Transfer Null](figures/fig11_ood_conceptual_transfer_null.png)
+![Counterfactual RLVR Opposite-Sign Goodharting Crossover](figures/fig12_counterfactual_goodharting_crossover.png)
+
+---
+
+## Act 9 — Complete Compute Discipline & Future Directions
+
+Across **28 GPU sessions / 32 runs** spanning v1.0 (`154.19 CU`) and v2.0 (`~86.28 CU` = `~9.51 CU` across 6 L4 audit/gate sessions + `~76.77 CU` across 6 full `G=32` A100 Stage C RLVR runs), disciplined local CPU testing (**`108/108`** unit, anti-cheat, transfer, and balanced-CF tests), cheap L4 pre-gates (`0.46–1.18 CU` saving ~50+ CU of wasted A100 runs), mandatory independent Skeptic audits, and strict `drive.flush_and_unmount()` + `runtime.unassign()` automation kept grand total spend to **`~240.5 CU`** — comfortably inside our `150–400 CU` budget (`0` active sessions).
 
 ![Chronological Compute Budget and Milestones](figures/fig07_compute_and_milestones.png)
 
 ### Future Directions
-1. **Modern Raw-Base GRPO on Non-Memorized Targets:** Because raw `Qwen/Qwen2.5-7B` already achieves `69–94%` syntax and `77–93%` `div_rate` without cold-start SFT, running Dr. GRPO directly on `de_broglie --symbol-swap` and `synthetic_3var` (~16–18 CU on A100 Standard) is a clean follow-up to test whether modern base pretraining shifts the H2 on-policy amplification boundary on non-memorized laws.
-2. **Process-Coupled / Bidirectional Belief Verification:** Our two-mechanism decoupling finding (`52.6%` explicit contradiction under 1913 prose + `52.9%` ungrounded neutral prose drift under `--symbol-swap`) motivates adding deterministic belief–equation consistency constraints (e.g., verifying sign/monotonicity claims extracted from `CURRENT_ASSUMPTION:` against symbolic partial derivatives of `EQUATION:`) without introducing an LLM judge.
-3. **Larger Group Sizes & Search-Augmented RLVR for `p_0 = 0` Laws:** Breaking past the `p_0 = 0` ceiling on `synthetic_3var` (`3 * m * u / w^2`) and 5-variable `mercury` GR likely requires larger rollout groups (`G = 64–256`), multi-turn symbolic-feedback refinement, or evolutionary/MCTS proposal hybrids paired with deterministic dimensional search.
+1. **Invariance-Weighted & Anti-Echo Counterfactual Rewards:** Re-balance counterfactual RLVR to 50/50 active-vs.-distractor (or include inverse/quadratic laws like `h/p` where `echo-k` scores `0%`) and penalize wrong distractor echoes below zero so syntactic prompt-copying has negative expected reward.
+2. **Multi-Turn Symbolic-Feedback RLVR for `p_0 = 0` Nonlinear Laws (`synthetic_3var`, `mercury`):** Give the model deterministic dimensional-residual and log-ratio diagnostics across 2–3 refinement turns, or pair symbolic search hybrids with `G = 64–128` rollouts.
+3. **Mechanistic Weight-Diffing & Activation Patching:** Inspect our archived `float32` LoRA adapters (`option_b_v2_pc`, `+DC`, `-DC`, `de_broglie_std_s43_nosil`) to locate the exact circuit boundary separating newly amplified equation syntax from frozen 1913 world-model prose.

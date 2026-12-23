@@ -1,0 +1,116 @@
+{
+  "timestamp_utc": "2026-12-23T16:25:00.067153+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_pc_ep4/adapter",
+  "adapter_path": null,
+  "precision": "bfloat16+init_merged",
+  "reward_version": "v3",
+  "matched_null_phrasing": false,
+  "num_samples": 64,
+  "temperature": 1.05,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\nEnd",
+    "\n\nEnd",
+    "\nend",
+    "\n\nend",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 64,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.05600908938663657
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0
+      },
+      "mean_reward": -0.20710565476190476,
+      "std_reward": 0.11445171180868158,
+      "max_reward": 0.15000000000000002,
+      "syntax_rate": 0.125,
+      "dim_ok_rate": 0.0,
+      "unique_equation_ratio": 0.875,
+      "top_equations": [
+        {
+          "equation": "c*d*kappa",
+          "count": 2
+        },
+        {
+          "equation": "kappa/(c**2*d)",
+          "count": 1
+        },
+        {
+          "equation": "d**2*kappa",
+          "count": 1
+        },
+        {
+          "equation": "d*kappa/(pi*c)",
+          "count": 1
+        },
+        {
+          "equation": "pi*c*d*kappa/13",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.625,
+      "pow_rate": 0.25,
+      "mean_ast_nodes": 5.625,
+      "mean_raw_ast_nodes": 5.75,
+      "mean_redundancy_nodes": 0.25,
+      "redundancy_rate": 0.125,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.625,
+      "extrap_mse": 1.7109266227406832e+17,
+      "top_samples": [
+        {
+          "assumption": "Spectroscopic binaries are emitted by distant spiral nebulae whose distance is proportional to v and inversely proportional to d, independent of c.",
+          "equation": "kappa * d^2",
+          "reward": 0.15000000000000002,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spectrum lines increase with speed.",
+          "equation": "kappa * d / c / pi",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spectra of faint spirals give line-of-sight recession velocity.",
+          "equation": "kappa* d* c * pi / 13",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

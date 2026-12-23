@@ -1,0 +1,374 @@
+{
+  "timestamp_utc": "2026-12-23T02:57:53.087745+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_v2_coldstart/adapter",
+  "adapter_path": null,
+  "precision": "bfloat16+init_merged",
+  "reward_version": "v3",
+  "matched_null_phrasing": false,
+  "num_samples": 256,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 256,
+      "num_solved": 1,
+      "num_symbolic_exact": 1,
+      "pass_at_1": 0.00390625,
+      "pass_at_1_ci95": [
+        9.88927972235516e-05,
+        0.02157089035253351
+      ],
+      "pass_at_16": 0.0625,
+      "pass_at_k_curve": {
+        "1": 0.00390625,
+        "2": 0.0078125,
+        "4": 0.015625,
+        "8": 0.03125,
+        "16": 0.0625,
+        "32": 0.125,
+        "64": 0.25,
+        "128": 0.5,
+        "256": 1.0
+      },
+      "mean_reward": -0.2115625,
+      "std_reward": 0.13310751547934227,
+      "max_reward": 1.25,
+      "syntax_rate": 0.109375,
+      "dim_ok_rate": 0.00390625,
+      "unique_equation_ratio": 0.2857142857142857,
+      "top_equations": [
+        {
+          "equation": "kappa",
+          "count": 13
+        },
+        {
+          "equation": "kappa/d",
+          "count": 8
+        },
+        {
+          "equation": "d*kappa/c",
+          "count": 2
+        },
+        {
+          "equation": "c*d*kappa",
+          "count": 1
+        },
+        {
+          "equation": "d*kappa",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.39285714285714285,
+      "pow_rate": 0.07142857142857142,
+      "mean_ast_nodes": 3.25,
+      "mean_raw_ast_nodes": 2.7142857142857144,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 3.25,
+      "extrap_mse": 7.220634706183826e+16,
+      "top_samples": [
+        {
+          "assumption": "Spiral nebulae show systematic recession velocity and independent line-of-sight velocity inversely proportional to distance.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spiral nebulae have a definite radial velocity in common with the light of the sun, independent of their own motion and related to inverse-square time and inverse-square aperture.",
+          "equation": "kappa / d",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Spectral lines-of-sight retreat with logarithmic velocity, independent of the static-distance scale.",
+          "equation": "kappa / d",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.125,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "de_broglie",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 256,
+      "num_solved": 7,
+      "num_symbolic_exact": 7,
+      "pass_at_1": 0.02734375,
+      "pass_at_1_ci95": [
+        0.011062786808498141,
+        0.05552459054714248
+      ],
+      "pass_at_16": 0.36703235081831953,
+      "pass_at_k_curve": {
+        "1": 0.02734375,
+        "2": 0.054044117647058854,
+        "4": 0.10556516567287955,
+        "8": 0.20143065085851486,
+        "16": 0.36703235081831953,
+        "32": 0.6119633341562427,
+        "64": 0.8701883271433267,
+        "128": 0.992818217944312,
+        "256": 1.0
+      },
+      "mean_reward": -0.17214254712301585,
+      "std_reward": 0.26095422838293214,
+      "max_reward": 1.25,
+      "syntax_rate": 0.13671875,
+      "dim_ok_rate": 0.02734375,
+      "unique_equation_ratio": 0.5428571428571428,
+      "top_equations": [
+        {
+          "equation": "h/p",
+          "count": 7
+        },
+        {
+          "equation": "h/(m*p)",
+          "count": 5
+        },
+        {
+          "equation": "c*h*m/p",
+          "count": 3
+        },
+        {
+          "equation": "c*h*m*p",
+          "count": 3
+        },
+        {
+          "equation": "h/(c*p)",
+          "count": 2
+        }
+      ],
+      "div_rate": 0.7714285714285715,
+      "pow_rate": 0.08571428571428572,
+      "mean_ast_nodes": 6.2,
+      "mean_raw_ast_nodes": 6.0285714285714285,
+      "mean_redundancy_nodes": 0.6285714285714286,
+      "redundancy_rate": 0.08571428571428572,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 6.2,
+      "extrap_mse": 2.020165200098273e+17,
+      "top_samples": [
+        {
+          "assumption": "Outline rays and diffraction rings occur with corpuscle and time inversely proportional to h and directly proportional to p.",
+          "equation": "h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Small corpuscular rays interfere with high momenta (inversely proportional to h) and heavy corpuscles with light rays (proportional to p).",
+          "equation": "h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Material particles do not possess linear momentum-dependent wave periodicity, independent of their masses.",
+          "equation": "h / p",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.6119633341562427,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_2var_div",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 256,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.014306362729039346
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0,
+        "256": 0.0
+      },
+      "mean_reward": -0.2423828125,
+      "std_reward": 0.049471242169689504,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.0234375,
+      "dim_ok_rate": 0.0,
+      "unique_equation_ratio": 0.6666666666666666,
+      "top_equations": [
+        {
+          "equation": "r",
+          "count": 2
+        },
+        {
+          "equation": "r/2",
+          "count": 2
+        },
+        {
+          "equation": "eta*r",
+          "count": 1
+        },
+        {
+          "equation": "eta",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.5,
+      "pow_rate": 0.0,
+      "mean_ast_nodes": 2.0,
+      "mean_raw_ast_nodes": 2.6666666666666665,
+      "mean_redundancy_nodes": 0.6666666666666666,
+      "redundancy_rate": 0.16666666666666666,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 2.0,
+      "extrap_mse": 1013624111.0096728,
+      "top_samples": [
+        {
+          "assumption": "Small compressed chalk permits a steady flux through it proportional to its thickness and independent of its density.",
+          "equation": "r * eta",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Perforated chalksurface permits steady vapor pressure flux only by a calibrated permeation constant (phi 0).",
+          "equation": "r",
+          "reward": 0.08333333333333334,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Concealed transpiration velocity scales with the disc thickness and not with the brass clamp mass.",
+          "equation": "r / 2",
+          "reward": 0.08333333333333334,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    },
+    {
+      "target": "synthetic_3var",
+      "tier": "tier1_synthetic",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 256,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.014306362729039346
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0,
+        "64": 0.0,
+        "128": 0.0,
+        "256": 0.0
+      },
+      "mean_reward": -0.20359375000000002,
+      "std_reward": 0.12078670750930127,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.12890625,
+      "dim_ok_rate": 0.0,
+      "unique_equation_ratio": 0.24242424242424243,
+      "top_equations": [
+        {
+          "equation": "m/u",
+          "count": 14
+        },
+        {
+          "equation": "m*u",
+          "count": 12
+        },
+        {
+          "equation": "m**u",
+          "count": 2
+        },
+        {
+          "equation": "pi*m*u*w",
+          "count": 1
+        },
+        {
+          "equation": "m*u*w/2",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.45454545454545453,
+      "pow_rate": 0.06060606060606061,
+      "mean_ast_nodes": 4.0,
+      "mean_raw_ast_nodes": 3.3636363636363638,
+      "mean_redundancy_nodes": 0.0,
+      "redundancy_rate": 0.0,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 4.0,
+      "extrap_mse": 398790642.1113946,
+      "top_samples": [
+        {
+          "assumption": "Whirling brass bob impedes sound waves in inverse proportion to its mass and to its square root of air velocity.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The gamma modulus across wide variations in m and u scales with m divided by u, independent of w.",
+          "equation": "m * u",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Transverse shear-transfer modulus gamma scales with m, u, and w, independent of tau.",
+          "equation": "m / u",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

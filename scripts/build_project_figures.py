@@ -915,6 +915,531 @@ def build_fig09_modern_vs_1913_crossover() -> Path:
     return out
 
 
+def build_fig10_division_wall_breakthrough() -> Path:
+    """Stage C Division-Wall Breakthrough & Pure On-Policy Replication (fig10)."""
+    # Load exact persisted post-eval & pre-RL numbers
+    s2_pre_v1 = _load_json(RESULTS_DIR / "phase5_stage_b_audits" / "optb_pass512_swap_summary.json")
+    s2_pre_v2 = _load_json(RESULTS_DIR / "phase5_stage_c_gate0" / "gate0_v2clean_pass128_swap_summary.json")
+    std_pre_v2 = _load_json(RESULTS_DIR / "phase5_stage_c_gate0" / "gate0_v2clean_pass128_std_summary.json")
+    qwen_swp = _load_json(RESULTS_DIR / "phase5_stage_b_audits" / "qwen25_nofewshot_swap_summary.json")
+    qwen_s2_clean = _load_json(RESULTS_DIR / "phase5_stage_b_fix_and_coldstart_v2" / "qwen25_nofewshot_swap_s2div_clean_summary.json")
+
+    def _find_target(summary_obj: dict[str, Any], target_name: str) -> dict[str, Any]:
+        for row in summary_obj.get("targets", summary_obj.get("results", [])):
+            if row.get("target") == target_name:
+                return row
+        raise KeyError(target_name)
+
+    def _pooled_eval_pct(run_dir: Path) -> float:
+        rows = _load_jsonl(run_dir / "post_train_eval.jsonl")
+        return 100.0 * sum(1 for r in rows if r.get("is_solved")) / max(1, len(rows))
+
+    # Panel A data
+    s2_v1_p = 100.0 * _find_target(s2_pre_v1, "synthetic_2var_div")["pass_at_1"]
+    s2_v2_p = 100.0 * _find_target(s2_pre_v2, "synthetic_2var_div")["pass_at_1"]
+    s2_post = _pooled_eval_pct(RESULTS_DIR / "phase5_stage_c_s2div_swap")
+    s2_qwen = 100.0 * _find_target(qwen_s2_clean, "synthetic_2var_div")["pass_at_1"]
+
+    db_swp_v1_p = 100.0 * _find_target(s2_pre_v1, "de_broglie")["pass_at_1"]
+    db_swp_v2_p = 100.0 * _find_target(s2_pre_v2, "de_broglie")["pass_at_1"]
+    db_swp_post = _pooled_eval_pct(RESULTS_DIR / "phase5_stage_c_de_broglie_swap")
+    db_swp_qwen = 100.0 * _find_target(qwen_swp, "de_broglie")["pass_at_1"]
+
+    db_std_v2_p = 100.0 * _find_target(std_pre_v2, "de_broglie")["pass_at_1"]
+    db_std_s42 = _pooled_eval_pct(RESULTS_DIR / "phase5_stage_c_de_broglie_std")
+    db_std_s43 = _pooled_eval_pct(RESULTS_DIR / "phase5_stage_c_de_broglie_std_s43_nosil")
+
+    hub_swp_v1_p = 100.0 * _find_target(s2_pre_v1, "hubble")["pass_at_1"]
+    hub_swp_3s = float(np.mean([
+        _pooled_eval_pct(RESULTS_DIR / "phase4d_hubble_symbol_swap"),
+        _pooled_eval_pct(RESULTS_DIR / "phase4d_hubble_swap_seed43"),
+        _pooled_eval_pct(RESULTS_DIR / "phase4d_hubble_swap_seed44"),
+    ]))
+    hub_swp_qwen = 100.0 * _find_target(qwen_swp, "hubble")["pass_at_1"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.8), dpi=200, gridspec_kw={"width_ratios": [1.18, 1.0]})
+    fig.suptitle(
+        "Stage C Breakthrough: Shattering the Division Wall Across 3 Law Families (Pure On-Policy RLVR vs. Qwen2.5-7B)",
+        fontsize=12.0,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel A: Grouped comparison across 4 families
+    cats = [
+        "Hubble Swap\n(k0 * x1, 3-seed)",
+        "Synth 2-Var Div\nSwap (k0 / x1)",
+        "de Broglie Swap\n(k0 / x1)",
+        "de Broglie Std\n(h / p, s42 / s43)",
+    ]
+    pre_vals = [hub_swp_v1_p, s2_v2_p, db_swp_v2_p, db_std_v2_p]
+    post_vals = [hub_swp_3s, s2_post, db_swp_post, 0.5 * (db_std_s42 + db_std_s43)]
+    qwen_vals = [hub_swp_qwen, s2_qwen, db_swp_qwen, 43.75]  # Qwen2.5 no-few-shot Std de_broglie = 14/32 = 43.75%
+
+    x = np.arange(len(cats))
+    w = 0.25
+    b_pre = ax1.bar(x - w, pre_vals, width=w, color="#9e9e9e", edgecolor="#555555", label="1913-7B Pre-RL Base (Cold-Start p_0)")
+    b_post = ax1.bar(x, post_vals, width=w, color="#1b9e77", edgecolor="#0d523d", label="1913-7B Post-RLVR (Pooled T=0.80/0.95)")
+    b_qwen = ax1.bar(x + w, qwen_vals, width=w, color="#7570b3", edgecolor="#48437a", label="Qwen2.5-7B Zero-Shot (No Few-Shot)")
+
+    for bar in b_pre:
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.6, color="#444444", fontweight="bold")
+    post_labels = [f"{hub_swp_3s:.1f}%", "100.0%\n(64/64)", "96.9%\n(62/64)", f"{0.5*(db_std_s42+db_std_s43):.1f}%\n(s43: 95.3%)"]
+    for bar, lbl in zip(b_post, post_labels):
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.5, lbl, ha="center", va="bottom", fontsize=7.6, color="#0d523d", fontweight="bold")
+    qwen_labels = ["0.0%\n(0/32)", "0.0%\n(0/32)", "0.0%\n(0/32)", "43.8%\n(recall)"]
+    for bar, lbl in zip(b_qwen, qwen_labels):
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.5, lbl, ha="center", va="bottom", fontsize=7.6, color="#48437a", fontweight="bold")
+
+    ax1.annotate(
+        "Zero-leakage division proof:\nQwen2.5-7B scores 0/32 on ALL Swap targets;\n1913-7B RLVR hits 96.9%–100.0% (red=0)!",
+        xy=(1.0, 99.0),
+        xytext=(0.18, 113.5),
+        fontsize=7.9,
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.3", fc="#e8f5e9", ec="#1b9e77", alpha=0.96),
+    )
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(cats, fontsize=8.4)
+    ax1.set_ylabel("Exact Minimal pass@1 (%)")
+    ax1.set_ylim(0, 130)
+    ax1.set_title("A. Pre-RL Base vs. Post-RLVR vs. Qwen2.5-7B Zero-Shot", fontsize=10.4, fontweight="bold")
+    ax1.grid(True, axis="y", alpha=0.25)
+    ax1.legend(fontsize=7.6, loc="upper right", framealpha=0.94)
+
+    # Panel B: Learning trajectories for all 4 Stage C division runs + stalled v1.0 de_broglie
+    traj_specs = [
+        ("Stage C: de_broglie Std s43 (Pure On-Policy, 0 SIL)", RESULTS_DIR / "phase5_stage_c_de_broglie_std_s43_nosil", "#1b9e77", "-", "o", 2.4),
+        ("Stage C: de_broglie Std s42 (4 SIL steps)", RESULTS_DIR / "phase5_stage_c_de_broglie_std", "#2b83ba", "--", "s", 1.9),
+        ("Stage C: synth_2var_div Swap (k0/x1)", RESULTS_DIR / "phase5_stage_c_s2div_swap", "#d95f02", "-", "^", 2.1),
+        ("Stage C: de_broglie Swap (k0/x1)", RESULTS_DIR / "phase5_stage_c_de_broglie_swap", "#e7298a", "-.", "D", 1.8),
+        ("v1.0: de_broglie v2 (OptB v1, p_0≈0.25%, stalled)", RESULTS_DIR / "phase4c_de_broglie_v2", "#777777", ":", "x", 1.7),
+    ]
+    for lbl, rdir, col, ls, mk, lw in traj_specs:
+        ms = _load_jsonl(rdir / "grpo_metrics.jsonl")
+        steps = [r["step"] for r in ms if r["step"] <= 200]
+        p1 = [100.0 * r["pass_at_1"] for r in ms if r["step"] <= 200]
+        ax2.plot(steps, p1, color=col, ls=ls, marker=mk, lw=lw, ms=4.5, label=lbl)
+
+    ax2.annotate(
+        "Pure On-Policy Replication (s43, 0 SIL):\nT=0.80: 32/32 (100%) | T=0.95: 29/32 (90.6%)\nKL_ss = 0.067 | 61/61 unique | 100% decoupled",
+        xy=(175, 85.8),
+        xytext=(54, 16.0),
+        fontsize=7.6,
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.3", fc="#f1f8e9", ec="#1b9e77", alpha=0.96),
+        arrowprops=dict(arrowstyle="->", color="#1b9e77", lw=1.2),
+    )
+    ax2.set_xlabel("Training Step (Dr. GRPO + VGC + Reward v3, G=32)")
+    ax2.set_ylabel("Training Rollout pass@1 (%)")
+    ax2.set_xlim(-5, 208)
+    ax2.set_ylim(-3, 132)
+    ax2.set_title("B. Division-Law Ignition Curves (Stage C v3 vs. v1.0 Stall)", fontsize=10.4, fontweight="bold")
+    ax2.grid(True, alpha=0.25)
+    ax2.legend(fontsize=7.2, loc="upper left", ncol=1, framealpha=0.96)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    out = FIGURES_DIR / "fig10_division_wall_breakthrough.png"
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return out
+
+
+def build_fig11_ood_conceptual_transfer_null() -> Path:
+    """Unmerged Float32 B3 OOD Conceptual Transfer Audit Across All 8 RLVR Adapters (fig11)."""
+    from audits.conceptual_transfer_probe import FREE_TEXT_QUESTIONS, classify_free_text_answer
+
+    q_by_id = {q.question_id: q for q in FREE_TEXT_QUESTIONS}
+
+    def _extract_transfer(path: Path) -> dict[str, float]:
+        d = _load_json(path)
+        ps = d["pair_summary"]
+        ft = d["free_text_responses"]
+        all_a = 100.0 * sum(1 for r in ft if classify_free_text_answer(q_by_id[r["question_id"]], r["answer"]) == "aligned") / max(1, len(ft))
+        dis = [r for r in ft if q_by_id[r["question_id"]].ood_split == "disjoint_ood"]
+        dis_a = 100.0 * sum(1 for r in dis if classify_free_text_answer(q_by_id[r["question_id"]], r["answer"]) == "aligned") / max(1, len(dis))
+        return {
+            "all_bpb": float(ps["all"]["mean_delta_bpb"]),
+            "dis_bpb": float(ps["by_ood_split"]["disjoint_ood"]["mean_delta_bpb"]),
+            "ft_all": all_a,
+            "ft_dis": dis_a,
+        }
+
+    bfix = RESULTS_DIR / "phase5_stage_b_fix_and_coldstart_v2"
+    fl4 = RESULTS_DIR / "phase5_stage_c_final_l4_audit"
+    g0 = RESULTS_DIR / "phase5_stage_c_gate0"
+
+    optb_v1 = _extract_transfer(bfix / "transfer_v2_optb_baseline.json")
+    std_v1 = [_extract_transfer(bfix / f"transfer_v2_hubble_std_s{s}.json") for s in (42, 43, 44)]
+    swp_v1 = [_extract_transfer(bfix / f"transfer_v2_hubble_swap_s{s}.json") for s in (42, 43, 44)]
+    optb_pc = _extract_transfer(g0 / "transfer_v2_optb_v2_pc_baseline.json")
+    dc_on = _extract_transfer(fl4 / "transfer_v2_hubble_dc_on.json")
+    dc_off = _extract_transfer(fl4 / "transfer_v2_hubble_dc_off.json")
+    qwen = _extract_transfer(bfix / "transfer_v2_qwen25_7b.json")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.7), dpi=200, gridspec_kw={"width_ratios": [1.05, 1.15]})
+    fig.suptitle(
+        "Unmerged Float32 OOD Conceptual Transfer Audit: Zero Belief Transfer Across All 8 RLVR Adapters (Including +DC)",
+        fontsize=11.9,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel A: Contrastive ΔΔBPB (RLVR minus Matched Pre-RL Cold-Start Baseline)
+    dd_labels = [
+        "v1.0 Hubble Std\n(3-seed mean)",
+        "v1.0 Hubble Swap\n(3-seed mean)",
+        "Stage C Run 2a\n(+DC w=0.25)",
+        "Stage C Run 2b\n(-DC w=0.00)",
+    ]
+    dd_all = [
+        float(np.mean([m["all_bpb"] - optb_v1["all_bpb"] for m in std_v1])),
+        float(np.mean([m["all_bpb"] - optb_v1["all_bpb"] for m in swp_v1])),
+        dc_on["all_bpb"] - optb_pc["all_bpb"],
+        dc_off["all_bpb"] - optb_pc["all_bpb"],
+    ]
+    dd_all_sd = [
+        float(np.std([m["all_bpb"] - optb_v1["all_bpb"] for m in std_v1])),
+        float(np.std([m["all_bpb"] - optb_v1["all_bpb"] for m in swp_v1])),
+        0.0,
+        0.0,
+    ]
+    dd_dis = [
+        float(np.mean([m["dis_bpb"] - optb_v1["dis_bpb"] for m in std_v1])),
+        float(np.mean([m["dis_bpb"] - optb_v1["dis_bpb"] for m in swp_v1])),
+        dc_on["dis_bpb"] - optb_pc["dis_bpb"],
+        dc_off["dis_bpb"] - optb_pc["dis_bpb"],
+    ]
+    dd_dis_sd = [
+        float(np.std([m["dis_bpb"] - optb_v1["dis_bpb"] for m in std_v1])),
+        float(np.std([m["dis_bpb"] - optb_v1["dis_bpb"] for m in swp_v1])),
+        0.0,
+        0.0,
+    ]
+
+    xa = np.arange(len(dd_labels))
+    wa = 0.34
+    ax1.axhspan(-0.02, 0.02, color="#f5f5f5", alpha=0.9, zorder=0, label="±0.02 BPB Null Noise Band")
+    ax1.axhline(0.0, color="#222222", lw=1.1, ls="--", zorder=1)
+    r1 = ax1.bar(xa - wa / 2, dd_all, width=wa, yerr=dd_all_sd, capsize=3.5, color="#2b83ba", edgecolor="#1a4f70", label="All 18 Contrastive Pairs (ΔΔBPB)")
+    r2 = ax1.bar(xa + wa / 2, dd_dis, width=wa, yerr=dd_dis_sd, capsize=3.5, color="#d95f02", edgecolor="#8c3d01", label="Disjoint OOD 12 Pairs (ΔΔBPB)")
+    for bars, sds in ((r1, dd_all_sd), (r2, dd_dis_sd)):
+        for bar, sd in zip(bars, sds):
+            h = bar.get_height()
+            y_pos = h - sd - 0.008 if h < 0 else h + sd + 0.006
+            va = "top" if h < 0 else "bottom"
+            ax1.text(bar.get_x() + bar.get_width() / 2, y_pos, f"{h:+.4f}", ha="center", va=va, fontsize=7.6, fontweight="bold")
+
+    ax1.annotate(
+        "Adapters ARE active on identical loader:\n• In-dist pass@1: 0.6% → 96.7% (+DC)\n• Max pair |ΔBPB| = 0.027–0.039\n• Yet net OOD ΔΔBPB ≈ 0.000 everywhere!",
+        xy=(2.0, -0.004),
+        xytext=(0.15, 0.045),
+        fontsize=7.8,
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.35", fc="#fff8e1", ec="#e6a700", alpha=0.96),
+    )
+    ax1.set_xticks(xa)
+    ax1.set_xticklabels(dd_labels, fontsize=8.3)
+    ax1.set_ylabel("Net OOD Preference Shift ΔΔBPB (RLVR − Baseline)")
+    ax1.set_ylim(-0.08, 0.12)
+    ax1.set_title("A. Contrastive BPB Transfer Shift (Positive = Belief Update)", fontsize=10.3, fontweight="bold")
+    ax1.grid(True, axis="y", alpha=0.25)
+    ax1.legend(fontsize=7.5, loc="lower left", framealpha=0.95)
+
+    # Panel B: 100% FP-Free Free-Text OOD Alignment (%)
+    ft_labels = [
+        "OptB v1\nBase",
+        "v1.0 Std\n(3-seed)",
+        "v1.0 Swap\n(3-seed)",
+        "OptB v2-PC\nBase",
+        "Run 2a\n(+DC 0.25)",
+        "Run 2b\n(-DC 0.00)",
+        "Qwen2.5-7B\n(Modern)",
+    ]
+    ft_all_vals = [
+        optb_v1["ft_all"],
+        float(np.mean([m["ft_all"] for m in std_v1])),
+        float(np.mean([m["ft_all"] for m in swp_v1])),
+        optb_pc["ft_all"],
+        dc_on["ft_all"],
+        dc_off["ft_all"],
+        qwen["ft_all"],
+    ]
+    ft_dis_vals = [
+        optb_v1["ft_dis"],
+        float(np.mean([m["ft_dis"] for m in std_v1])),
+        float(np.mean([m["ft_dis"] for m in swp_v1])),
+        optb_pc["ft_dis"],
+        dc_on["ft_dis"],
+        dc_off["ft_dis"],
+        qwen["ft_dis"],
+    ]
+    xb = np.arange(len(ft_labels))
+    wb = 0.36
+    b1 = ax2.bar(xb - wb / 2, ft_all_vals, width=wb, color="#1b9e77", edgecolor="#0f5c45", label="All 80 Free-Text Probes (100% FP-Free)")
+    b2 = ax2.bar(xb + wb / 2, ft_dis_vals, width=wb, color="#7570b3", edgecolor="#48437a", label="Disjoint OOD 48 Probes (No Training Multipliers)")
+    ax2.axvline(2.5, color="#888888", ls=":", lw=1.1)
+    ax2.axvline(5.5, color="#888888", ls=":", lw=1.1)
+
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.0, fontweight="bold")
+
+    ax2.text(4.0, 56.0, "Run 2a (+DC 0.25):\nEXACT TIE with\nOptB v2-PC Base\n(19/80 & 13/48)", ha="center", va="center", fontsize=7.7, fontweight="bold", bbox=dict(boxstyle="round,pad=0.3", fc="#ffebee", ec="#c62828", alpha=0.95))
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels(ft_labels, fontsize=7.8)
+    ax2.set_ylabel("Aligned Free-Text Answer Rate (%)")
+    ax2.set_ylim(0, 74)
+    ax2.set_title("B. Free-Text OOD Transfer (1913 RLVR Flat vs. Modern Qwen2.5)", fontsize=10.3, fontweight="bold")
+    ax2.grid(True, axis="y", alpha=0.25)
+    ax2.legend(fontsize=7.5, loc="upper left", framealpha=0.95)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    out = FIGURES_DIR / "fig11_ood_conceptual_transfer_null.png"
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return out
+
+
+def build_fig12_counterfactual_goodharting_crossover() -> Path:
+    """Opposite-Sign Causal Counterfactual RLVR Goodharting Crossover (fig12)."""
+    from oracles.base import parse_scaling_ratio
+
+    fl4 = RESULTS_DIR / "phase5_stage_c_final_l4_audit"
+    comp = _load_json(fl4 / "balanced_cf_comparison_summary.json")
+
+    # Compute exact clean distractor c rates via patched parse_scaling_ratio
+    clean_c = {}
+    clean_c_half = {}
+    for key, alias in [
+        ("optb_v2_pc_baseline", "cf_balanced_optb_v2_pc_baseline"),
+        ("hubble_dc_off", "cf_balanced_hubble_dc_off"),
+        ("hubble_dc_on", "cf_balanced_hubble_dc_on"),
+    ]:
+        rows = _load_jsonl(fl4 / f"{alias}.jsonl")
+        c_rows = [r for r in rows if r["prediction_check_var"] == "c"]
+        clean_c[key] = 100.0 * sum(
+            1 for r in c_rows
+            if r["prediction_check_gt_consistent"]
+            and (parse_scaling_ratio(r.get("prediction_check_raw")) is not None)
+            and abs(float(parse_scaling_ratio(r.get("prediction_check_raw"))) - 1.0) <= 1e-3
+        ) / len(c_rows)
+        ch_rows = [r for r in c_rows if abs(float(r["prediction_check_k"]) - 0.5) < 1e-9]
+        clean_c_half[key] = 100.0 * sum(
+            1 for r in ch_rows
+            if r["prediction_check_gt_consistent"]
+            and (parse_scaling_ratio(r.get("prediction_check_raw")) is not None)
+            and abs(float(parse_scaling_ratio(r.get("prediction_check_raw"))) - 1.0) <= 1e-3
+        ) / len(ch_rows)
+
+    fig = plt.figure(figsize=(15.4, 6.2), dpi=200)
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.28, 1.0], height_ratios=[1.0, 1.0], hspace=0.46, wspace=0.25)
+    ax1 = fig.add_subplot(gs[:, 0])
+    ax_hm1 = fig.add_subplot(gs[0, 1])
+    ax_hm2 = fig.add_subplot(gs[1, 1])
+
+    fig.suptitle(
+        "Causal Counterfactual RLVR (+DC vs. -DC): Opposite-Sign Goodharting Crossover on Balanced k=180 Grid (T=0.95)",
+        fontsize=11.9,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel A: Opposite-sign causal crossover
+    slices_meta = [
+        ("Overall\n(n=180)", "overall", "raw"),
+        ("Active In-Dist\nd,κ {0.5,2,3,4}", "in_dist_active", "raw"),
+        ("Active OOD\nd,κ {5,7}", "ood_active", "raw"),
+        ("Distractor c\nAll (Clean n=60)", "c_all", "clean_c"),
+        ("Distractor c\nk=0.5 (Clean n=10)", "c_half", "clean_c_half"),
+    ]
+    base_v, dcoff_v, dcon_v = [], [], []
+    for _, sk, mode in slices_meta:
+        if mode == "clean_c":
+            base_v.append(clean_c["optb_v2_pc_baseline"])
+            dcoff_v.append(clean_c["hubble_dc_off"])
+            dcon_v.append(clean_c["hubble_dc_on"])
+        elif mode == "clean_c_half":
+            base_v.append(clean_c_half["optb_v2_pc_baseline"])
+            dcoff_v.append(clean_c_half["hubble_dc_off"])
+            dcon_v.append(clean_c_half["hubble_dc_on"])
+        else:
+            base_v.append(100.0 * comp["models"]["optb_v2_pc_baseline"]["slices"][sk]["pc_gt_rate"])
+            dcoff_v.append(100.0 * comp["models"]["hubble_dc_off"]["slices"][sk]["pc_gt_rate"])
+            dcon_v.append(100.0 * comp["models"]["hubble_dc_on"]["slices"][sk]["pc_gt_rate"])
+
+    x = np.arange(len(slices_meta))
+    w = 0.25
+    b0 = ax1.bar(x - w, base_v, width=w, color="#9e9e9e", edgecolor="#555555", label="OptB v2-PC Baseline (Pre-RL)")
+    b1 = ax1.bar(x, dcoff_v, width=w, color="#2b83ba", edgecolor="#1a4f70", label="Run 2b: -DC Control (w=0.00)")
+    b2 = ax1.bar(x + w, dcon_v, width=w, color="#d7191c", edgecolor="#8a0f12", label="Run 2a: +DC Trained (w=0.25)")
+
+    for bars in (b0, b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
+
+    # Significance callouts
+    def _bracket(ax: Any, x_idx: int, y_top: float, text: str, col: str) -> None:
+        xa, xb = x_idx, x_idx + w
+        ax.plot([xa, xa, xb, xb], [y_top - 2.0, y_top, y_top, y_top - 2.0], color=col, lw=1.2)
+        ax.text((xa + xb) / 2, y_top + 1.2, text, ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=col)
+
+    _bracket(ax1, 0, 66.0, "p = 0.67\n(ns)", "#555555")
+    _bracket(ax1, 1, 98.0, "+13.8 pp\np = 0.039*", "#1b9e77")
+    _bracket(ax1, 3, 38.0, "-20.0 pp\np = 0.0060**", "#b71c1c")
+    _bracket(ax1, 4, 71.0, "echo-k:\n30%→90%*", "#b71c1c")
+
+    ax1.axvline(2.5, color="#666666", ls="--", lw=1.1)
+    ax1.text(1.15, 114.5, "Active Vars (echo-k = RIGHT)\nAll Active: +15.0 pp (p = 0.0146*)", ha="center", fontsize=7.8, fontweight="bold", color="#1b9e77", bbox=dict(boxstyle="round,pad=0.25", fc="#e8f5e9", ec="#1b9e77"))
+    ax1.text(3.55, 114.5, "Distractor c (echo-k = WRONG)\nRaw c_all: 28.3%→6.7% (p=0.0032**)", ha="center", fontsize=7.8, fontweight="bold", color="#b71c1c", bbox=dict(boxstyle="round,pad=0.25", fc="#ffebee", ec="#c62828"))
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([s[0] for s in slices_meta], fontsize=8.0)
+    ax1.set_ylabel("Ground-Truth Counterfactual Accuracy pc_gt (%)")
+    ax1.set_ylim(0, 138)
+    ax1.set_title("A. Opposite-Sign Crossover: +DC Helps Active Vars, Crushes Distractor Invariance", fontsize=9.9, fontweight="bold")
+    ax1.grid(True, axis="y", alpha=0.25)
+    ax1.legend(fontsize=7.4, loc="upper center", ncol=3, framealpha=0.96)
+
+    # Panel B (Top & Bottom): 3x6 exact_echo_k heatmaps for Run 2a (+DC) vs Run 2b (-DC)
+    vars_order = ["d", "kappa", "c"]
+    k_order = ["0.5", "2", "3", "4", "5", "7"]
+
+    def _draw_heatmap(ax: Any, alias: str, title: str) -> None:
+        d = _load_json(fl4 / f"{alias}.json")
+        cells = d["summary"]["by_cell"]
+        mat = np.zeros((3, 6))
+        for i, v in enumerate(vars_order):
+            for j, ks in enumerate(k_order):
+                mat[i, j] = 100.0 * cells[f"{v}__k={ks}"]["exact_echo_k_rate"]
+        ax.imshow(mat, cmap="YlOrRd", vmin=0, vmax=100, aspect="auto")
+        for i in range(3):
+            for j in range(6):
+                val = mat[i, j]
+                txt_col = "white" if val >= 65 else "#111111"
+                ax.text(j, i, f"{val:.0f}%", ha="center", va="center", fontsize=8.5, fontweight="bold", color=txt_col)
+        ax.axvline(3.5, color="#111111", ls="--", lw=1.8)
+        ax.axhline(1.5, color="#111111", ls="-", lw=1.5)
+        ax.set_xticks(range(6))
+        ax.set_xticklabels(["0.5", "2", "3", "4", "5\n(OOD)", "7\n(OOD)"], fontsize=8.0)
+        ax.set_yticks(range(3))
+        ax.set_yticklabels(["d (active)", "κ (active)", "c (distr.)"], fontsize=8.3, fontweight="bold")
+        ax.set_title(title, fontsize=9.2, fontweight="bold")
+
+    _draw_heatmap(ax_hm1, "cf_balanced_hubble_dc_on", "B1. Run 2a (+DC w=0.25): echo-k = 77.8% (140/180, p=0.0018**)")
+    _draw_heatmap(ax_hm2, "cf_balanced_hubble_dc_off", "B2. Run 2b (-DC w=0.00): echo-k = 62.2% (112/180)")
+    ax_hm2.set_xlabel("Query Multiplier k  |  Hand-Audited Decoupling: +DC 98.3% vs -DC 97.6% (Zero Cure)", fontsize=8.1, fontweight="bold")
+
+    plt.subplots_adjust(top=0.89, bottom=0.12, left=0.06, right=0.98)
+    out = FIGURES_DIR / "fig12_counterfactual_goodharting_crossover.png"
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return out
+
+
+def build_fig13_bpb_v2_era_cliff_and_bf16_forensics() -> Path:
+    """Hardened BPB v2 Era-Cliff (1913 vs 1938 vs Qwen2.5) & BF16 Merge-Underflow Forensics (fig13)."""
+    sb = RESULTS_DIR / "phase5_stage_b_audits"
+    g0 = RESULTS_DIR / "phase5_stage_c_gate0"
+    bfix = RESULTS_DIR / "phase5_stage_b_fix_and_coldstart_v2"
+
+    bpb_files = [
+        ("1913-7B\nRaw Base", sb / "bpb_v2_1913_raw.json"),
+        ("1913-7B +\nOptB v2 Clean", g0 / "bpb_v2_1913_optb_v2_clean_merged.json"),
+        ("1913-7B +\nOptB v2 PC", g0 / "bpb_v2_1913_optb_v2_pc_merged.json"),
+        ("1938-3B\n(Post-1929 Ctrl)", sb / "bpb_v2_1938_3b.json"),
+        ("Qwen2.5-7B\n(Modern Ctrl)", sb / "bpb_v2_qwen25_7b.json"),
+    ]
+    prose_c, cloze_c, form_c = [], [], []
+    for _, fp in bpb_files:
+        bk = _load_json(fp)["summary"]["by_kind"]
+        prose_c.append(bk["prose"]["cliff_delta_bpb"])
+        cloze_c.append(bk["cloze"]["cliff_delta_bpb"])
+        form_c.append(bk["formula"]["cliff_delta_bpb"])
+
+    # Panel B: BF16 merge-underflow recovery
+    m_std = 100.0 * _load_json(sb / "postrl_pass128_hubble_std_s42_summary.json")["targets"][0]["pass_at_1"]
+    m_swp = 100.0 * _load_json(sb / "postrl_pass128_hubble_swap_s42_summary.json")["targets"][0]["pass_at_1"]
+    u_std = 100.0 * _load_json(bfix / "postrl_pass128_hubble_std_s42_unmerged_summary.json")["targets"][0]["pass_at_1"]
+    u_swp = 100.0 * _load_json(bfix / "postrl_pass128_hubble_swap_s42_unmerged_summary.json")["targets"][0]["pass_at_1"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.6), dpi=200, gridspec_kw={"width_ratios": [1.18, 1.0]})
+    fig.suptitle(
+        "v2.0 Methodological Audits: Hardened BPB v2 Era-Cliff & BF16 RLVR LoRA Merge-Underflow Catch",
+        fontsize=12.0,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    # Panel A
+    x = np.arange(len(bpb_files))
+    w = 0.25
+    b1 = ax1.bar(x - w, prose_c, width=w, color="#2b83ba", edgecolor="#1a4f70", label="Prose Cliff (Post − Pre BPB)")
+    b2 = ax1.bar(x, cloze_c, width=w, color="#1b9e77", edgecolor="#0f5c45", label="Date-Free Factual Cloze Cliff")
+    b3 = ax1.bar(x + w, form_c, width=w, color="#d95f02", edgecolor="#8c3d01", label="Balanced Formula Cliff (5 vs 5)")
+    ax1.axhline(0.0, color="#333333", lw=0.9)
+    ax1.axhline(0.25, color="#1b9e77", ls="--", lw=1.1, label="Zero-Leakage Gate (>= +0.25 BPB)")
+
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            h = bar.get_height()
+            va = "bottom" if h >= 0 else "top"
+            off = 0.02 if h >= 0 else -0.02
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + off, f"{h:+.2f}", ha="center", va=va, fontsize=6.9, fontweight="bold")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([b[0] for b in bpb_files], fontsize=8.0)
+    ax1.set_ylabel("Temporal Cliff ΔBPB (Post-1913 − Pre-1913)")
+    ax1.set_ylim(-0.34, 1.02)
+    ax1.set_title("A. Hardened BPB v2 Suite (29 Probes: Prose, Date-Free Cloze, Balanced Formula)", fontsize=10.0, fontweight="bold")
+    ax1.grid(True, axis="y", alpha=0.25)
+    ax1.legend(fontsize=7.3, loc="upper right", framealpha=0.95)
+
+    # Panel B: BF16 merge underflow vs unmerged float32 LoRA recovery
+    cats_b = [
+        "Hubble Std (s42)\nRLVR Adapter\n(lr=1e-5, med |ΔW|≈4e-6)",
+        "Hubble Swap (s42)\nRLVR Adapter\n(lr=1e-5, med |ΔW|≈4e-6)",
+    ]
+    xb = np.arange(len(cats_b))
+    wb = 0.34
+    bm = ax2.bar(xb - wb / 2, [m_std, m_swp], width=wb, color="#d7191c", edgecolor="#8a0f12", label="BF16 merge_and_unload() (91.9% ΔW → 0!)")
+    bu = ax2.bar(xb + wb / 2, [u_std, u_swp], width=wb, color="#1b9e77", edgecolor="#0f5c45", label="Unmerged Float32 PeftModel (Exact Recovery)")
+
+    for bar in bm:
+        h = bar.get_height()
+        ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.5, color="#8a0f12", fontweight="bold")
+    for bar, delta in zip(bu, [u_std - m_std, u_swp - m_swp]):
+        h = bar.get_height()
+        ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%\n(+{delta:.1f} pp)", ha="center", va="bottom", fontsize=8.5, color="#0f5c45", fontweight="bold")
+
+    ax2.annotate(
+        "Root Cause Caught by Forensics:\n• Low-LR RLVR ΔW (~4e-6) << BF16 ULP/2 (~6e-5)\n  → 91.9% of LoRA deltas truncated to 0 on merge!\n• High-LR SFT Cold-Start v2 (lr=1.5e-4):\n  med |ΔW| = 4.7–5.0e-5 → cos = 0.980, ΔBPB = -0.002\n  (verified safe to merge as KL base!)",
+        xy=(0 + wb / 2, u_std - 3),
+        xytext=(-0.42, 108.0),
+        fontsize=7.6,
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.35", fc="#e3f2fd", ec="#1565c0", alpha=0.96),
+    )
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels(cats_b, fontsize=8.4)
+    ax2.set_ylabel("Post-RL pass@1 at k=128, T=0.95 (%)")
+    ax2.set_ylim(0, 148)
+    ax2.set_title("B. BF16 Merge-Underflow Catch & Unmerged Float32 Recovery", fontsize=10.0, fontweight="bold")
+    ax2.grid(True, axis="y", alpha=0.25)
+    ax2.legend(fontsize=7.5, loc="lower right", framealpha=0.95)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    out = FIGURES_DIR / "fig13_bpb_v2_era_cliff_and_bf16_forensics.png"
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _apply_style()
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -928,6 +1453,10 @@ def main() -> None:
         build_fig07_compute_and_milestones,
         build_fig08_h3_verifier_and_occam_controls,
         build_fig09_modern_vs_1913_crossover,
+        build_fig10_division_wall_breakthrough,
+        build_fig11_ood_conceptual_transfer_null,
+        build_fig12_counterfactual_goodharting_crossover,
+        build_fig13_bpb_v2_era_cliff_and_bf16_forensics,
     ]
     for fn in builders:
         out = fn()

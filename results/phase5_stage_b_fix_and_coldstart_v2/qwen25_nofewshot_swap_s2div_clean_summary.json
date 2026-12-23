@@ -1,0 +1,111 @@
+{
+  "timestamp_utc": "2026-12-23T02:01:26.304176+00:00",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "init_adapter_path": null,
+  "adapter_path": null,
+  "precision": "bfloat16",
+  "reward_version": "v2",
+  "matched_null_phrasing": false,
+  "num_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": true,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "synthetic_2var_div",
+      "tier": "tier1_synthetic",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "symbol_swap": true,
+      "num_samples": 32,
+      "num_solved": 0,
+      "num_symbolic_exact": 0,
+      "pass_at_1": 0.0,
+      "pass_at_1_ci95": [
+        0.0,
+        0.10888116067935288
+      ],
+      "pass_at_16": 0.0,
+      "pass_at_k_curve": {
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.0,
+        "16": 0.0,
+        "32": 0.0
+      },
+      "mean_reward": 0.06449404761904762,
+      "std_reward": 0.08868919282388828,
+      "max_reward": 0.11666666666666667,
+      "syntax_rate": 0.9375,
+      "dim_ok_rate": 0.03125,
+      "unique_equation_ratio": 0.5666666666666667,
+      "top_equations": [
+        {
+          "equation": "k0*x1",
+          "count": 13
+        },
+        {
+          "equation": "k0*k1*x1/(k2 + x1)",
+          "count": 2
+        },
+        {
+          "equation": "k0*x1 + k1/(k2/x1 + 1)",
+          "count": 1
+        },
+        {
+          "equation": "0",
+          "count": 1
+        },
+        {
+          "equation": "k0*x1**2/k2",
+          "count": 1
+        }
+      ],
+      "div_rate": 0.3,
+      "pow_rate": 0.2,
+      "mean_ast_nodes": 5.833333333333333,
+      "mean_raw_ast_nodes": 5.766666666666667,
+      "mean_redundancy_nodes": 0.16666666666666666,
+      "redundancy_rate": 0.06666666666666667,
+      "solved_redundancy_count": 0,
+      "mean_prior_distance": 5.8,
+      "extrap_mse": 169032816.22535214,
+      "top_samples": [
+        {
+          "assumption": "The output flux y is a simple linear relationship with x1.",
+          "equation": "y = k0 * x1",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "y is proportional to x1",
+          "equation": "y = k0 * x1",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "The relationship between y and x1 is linear.",
+          "equation": "y = k0 * x1 + k1 / k2",
+          "reward": 0.11666666666666667,
+          "is_solved": false,
+          "redundancy_nodes": 0
+        }
+      ],
+      "pass_at_32": 0.0,
+      "matched_null_phrasing": false
+    }
+  ]
+}

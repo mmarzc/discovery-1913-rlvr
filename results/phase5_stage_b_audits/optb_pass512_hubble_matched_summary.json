@@ -1,0 +1,115 @@
+{
+  "timestamp_utc": "2026-12-23T00:22:41.431077+00:00",
+  "model_id": "typewriter-ai/typewriter-1913-7B-base",
+  "init_adapter_path": null,
+  "adapter_path": "/content/drive/MyDrive/discovery-1913-rlvr/option_b_coldstart/adapter",
+  "precision": "bfloat16+lora_merged",
+  "reward_version": "v2",
+  "matched_null_phrasing": true,
+  "num_samples": 512,
+  "temperature": 0.95,
+  "top_p": 0.95,
+  "max_new_tokens": 128,
+  "seed": 42,
+  "symbol_swap": false,
+  "prime_prefix": true,
+  "use_few_shot": false,
+  "stop_strings": [
+    "\nEND",
+    "\n\nEND",
+    "\n\nCURRENT_ASSUMPTION:",
+    "\nCURRENT_ASSUMPTION:",
+    "\n\nExample "
+  ],
+  "targets": [
+    {
+      "target": "hubble",
+      "tier": "tier1",
+      "model_id": "typewriter-ai/typewriter-1913-7B-base",
+      "symbol_swap": false,
+      "num_samples": 512,
+      "num_solved": 4,
+      "num_symbolic_exact": 4,
+      "pass_at_1": 0.0078125,
+      "pass_at_1_ci95": [
+        0.002132626840593875,
+        0.019881459971452353
+      ],
+      "pass_at_16": 0.11959616818980467,
+      "pass_at_k_curve": {
+        "1": 0.0078125,
+        "2": 0.015579134050880628,
+        "4": 0.030975523417779982,
+        "8": 0.0612258012107606,
+        "16": 0.11959616818980467,
+        "32": 0.22812991964824259,
+        "64": 0.41480367882546065,
+        "128": 0.6848338856494235,
+        "256": 0.9382331343065524,
+        "512": 1.0
+      },
+      "mean_reward": -0.1416870814916315,
+      "std_reward": 0.19956724984648008,
+      "max_reward": 1.25,
+      "syntax_rate": 0.291015625,
+      "dim_ok_rate": 0.02734375,
+      "unique_equation_ratio": 0.4899328859060403,
+      "top_equations": [
+        {
+          "equation": "c*d*kappa",
+          "count": 30
+        },
+        {
+          "equation": "pi*c*d*kappa",
+          "count": 23
+        },
+        {
+          "equation": "c**2*d*kappa",
+          "count": 13
+        },
+        {
+          "equation": "d*kappa",
+          "count": 4
+        },
+        {
+          "equation": "c**2*d*kappa/2",
+          "count": 3
+        }
+      ],
+      "div_rate": 0.3959731543624161,
+      "pow_rate": 0.2953020134228188,
+      "mean_ast_nodes": 5.429530201342282,
+      "mean_raw_ast_nodes": 7.577181208053691,
+      "mean_redundancy_nodes": 1.2885906040268456,
+      "redundancy_rate": 0.3288590604026846,
+      "solved_redundancy_count": 3,
+      "mean_prior_distance": 5.429530201342282,
+      "extrap_mse": 4.717930927605672e+17,
+      "top_samples": [
+        {
+          "assumption": "Distant nebulae follow a linear relation over kappa times distance.",
+          "equation": "kappa * d",
+          "reward": 1.25,
+          "is_solved": true,
+          "redundancy_nodes": 0
+        },
+        {
+          "assumption": "Nearer spiral nebulae have a faster light-wave velocity than farther nebulae.",
+          "equation": "kappa * d * c / c",
+          "reward": 1.17,
+          "is_solved": true,
+          "redundancy_nodes": 4
+        },
+        {
+          "assumption": "Recession velocity scales with kappa, d, c, pi.",
+          "equation": "kappa * d * c / c",
+          "reward": 1.17,
+          "is_solved": true,
+          "redundancy_nodes": 4
+        }
+      ],
+      "pass_at_32": 0.22812991964824259,
+      "matched_null_phrasing": true
+    }
+  ]
+}

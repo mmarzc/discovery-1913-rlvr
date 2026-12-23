@@ -267,11 +267,11 @@ def test_colab_notebook_phase3_preflight_and_safe_teardown() -> None:
     assert "adapter_model.safetensors" in full_source
     assert "files.download" not in full_source
 
-    # Verify Option B adapter preflight & STAGE_4C_V5 code parity happen strictly BEFORE pip install.
+    # Verify Option B adapter preflight & STAGE_C_V6 code parity happen strictly BEFORE pip install.
     cell2 = cell_sources[1]
-    assert "STAGE_4C_V5" in cell2
+    assert "STAGE_C_V6" in cell2
     assert cell2.index("adapter_model.safetensors") < cell2.index('"pip"')
-    assert cell2.index("STAGE_4C_V5") < cell2.index('"pip"')
+    assert cell2.index("STAGE_C_V6") < cell2.index('"pip"')
 
     # Verify Cell 3 streams stdout/stderr to train_grpo.log AND Drive flush precedes runtime.unassign().
     cell3 = cell_sources[2]
@@ -349,7 +349,7 @@ def test_single_bos_guard_prevents_missing_and_double_bos() -> None:
 
 def test_grpo_watchdog_circuit_breakers_and_version_banner() -> None:
     ver = get_code_version_info()
-    assert ver["version"] == "STAGE_4C_V5"
+    assert ver["version"] == "STAGE_C_V6"
     assert len(ver["train_grpo_sha256"]) == 12
     assert len(ver["oracles_base_sha256"]) == 12
 
